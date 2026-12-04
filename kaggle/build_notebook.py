@@ -1,0 +1,76 @@
+"""Build kaggle/out/gga_submission.ipynb from the starter's setup cell + this workspace's package.
+
+    python kaggle/build_notebook.py [--demo-seconds 0] [--reply-seconds 0]
+
+Notebook layout (run top to bottom on Kaggle, accelerator RTX Pro 6000, Internet off, inputs: the competition
+data + nace-ai/drex-max):
+  1. setup      - verbatim from the Drex Max starter (Chromium + Xvfb + loads `model`)
+  2. package    - writes src/gga_agent/*.py to /kaggle/working/gga_pkg and /kaggle/working/agent.py
+  3. (optional) - short live demo game; leave off for submission, it counts toward the 15-minute startup
+  4. serve      - starts the inference server (unconditionally, as the competition requires)
+"""
+import argparse
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE.parent / 'src' / 'gga_agent'
+STARTER = HERE / 'starter' / 'gga-starter-drex-max-decision-model.ipynb'
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--demo-seconds', type=float, default=0)
+ap.add_argument('--reply-seconds', type=float, default=0.0)
+a = ap.parse_args()
+
+nb_in = json.loads(STARTER.read_text())
+setup = ''.join(nb_in['cells'][1]['source'])
+
+files = {str(p.relative_to(SRC.parent)): p.read_text() for p in sorted(SRC.rglob('*.py'))}
+package_cell = f'''import os, sys
+from pathlib import Path
+FILES = {json.dumps(files)}
+root = Path('/kaggle/working/gga_pkg')
+for rel, text in FILES.items():
+    f = root / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text)
+os.environ.setdefault('GGA_POLICY', 'auto')
+os.environ.setdefault('GGA_REPLY_SECONDS', '{a.reply_seconds}')
+Path('/kaggle/working/agent.py').write_text(
+    "import sys\\nsys.path.insert(0, '/kaggle/working/gga_pkg')\\nfrom gga_agent.agent import Agent\\n")
+sys.path.insert(0, '/kaggle/working/gga_pkg')
+import gga_agent.agent
+print('package written:', sorted(FILES))
+'''
+
+demo_cell = f'''from gga.game import Game
+game = Game('off_line'); game.initialize({{'minutes': {a.demo_seconds / 60}}})
+from gga_agent.agent import Agent
+agent, tools = Agent(), game.tools()
+while not game.is_terminal():
+    obs = game.get_observation()
+    act = agent.step(obs, tools)
+    game.handle_tool(act.tool, act.params)
+game.stop()
+'''
+
+serve_cell = '''from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
+GGAInferenceServer().run()
+'''
+
+
+def cell(kind, text):
+    base = {'cell_type': kind, 'metadata': {}, 'source': text.splitlines(keepends=True)}
+    return base | ({'outputs': [], 'execution_count': None} if kind == 'code' else {})
+
+
+cells = [cell('markdown', '# GGA submission: Drex Max + gga_agent package\nBuilt by kaggle/build_notebook.py. Edit the package, not this notebook.'),
+         cell('code', setup), cell('code', package_cell)]
+if a.demo_seconds > 0:
+    cells.append(cell('code', demo_cell))
+cells.append(cell('code', serve_cell))
+out = HERE / 'out'
+out.mkdir(exist_ok=True)
+nb = {'cells': cells, 'metadata': nb_in.get('metadata', {}), 'nbformat': 4, 'nbformat_minor': nb_in.get('nbformat_minor', 5)}
+(out / 'gga_submission.ipynb').write_text(json.dumps(nb, indent=1))
+print('wrote', out / 'gga_submission.ipynb', f'({len(files)} package files, demo={a.demo_seconds}s)')
