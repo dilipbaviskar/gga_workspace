@@ -42,7 +42,7 @@ class Agent:
     def _new_game(self, obs):
         info = obs.info or {}
         text = f"{info.get('description', '')} {info.get('controls', '')}"
-        self.options = build_options(text, info.get('width', 1600), info.get('height', 1000))
+        self.options = build_options(text, info.get('width', 1600), info.get('height', 1000), mode=config.OPTIONS)
         self.bad, self.last_choice, self.recovery_i = set(), 'none', 0
         self.stuck.reset()
         self.policy.new_game(self.options, info)
@@ -99,6 +99,7 @@ class Agent:
         if used > config.STEP_SOFT_LIMIT_S:
             print(f'[gga_agent] slow decision {used:.1f}s at game {self.tracker.game_index} turn {turn}', flush=True)
         self.tel.write(game=self.tracker.game_index, turn=turn, t=round(obs.elapsed_s, 2), event=event, choice=label,
+                       policy=self.policy.name,
                        conf=round(conf, 3), stuck=bool(is_stuck), latency=round(used, 3), n_bad=len(self.bad),
                        last_ok=(obs.last_action or {}).get('ok'))
         action.meta.update({'choice': label, 'conf': round(conf, 3)})

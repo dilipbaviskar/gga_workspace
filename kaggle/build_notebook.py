@@ -1,6 +1,6 @@
 """Build kaggle/out/gga_submission.ipynb from the starter's setup cell + this workspace's package.
 
-    python kaggle/build_notebook.py [--demo-seconds 0] [--reply-seconds 0]
+    python kaggle/build_notebook.py [--demo-seconds 0] [--reply-seconds 0] [--game off_line] [--env KEY=VALUE ...]
 
 Notebook layout (run top to bottom on Kaggle, accelerator RTX Pro 6000, Internet off, inputs: the competition
 data + nace-ai/drex-max):
@@ -20,12 +20,23 @@ STARTER = HERE / 'starter' / 'gga-starter-drex-max-decision-model.ipynb'
 ap = argparse.ArgumentParser()
 ap.add_argument('--demo-seconds', type=float, default=0)
 ap.add_argument('--reply-seconds', type=float, default=0.0)
+ap.add_argument('--game', default='off_line', help='comma-separated game names for the demo cell')
+ap.add_argument('--env', action='append', default=[], metavar='KEY=VALUE',
+                help='force an env var before package import (repeatable); beats setdefault defaults')
 a = ap.parse_args()
+
+env_pairs = []
+for kv in a.env:
+    key, _, val = kv.partition('=')
+    if not key or not _:
+        ap.error(f'--env expects KEY=VALUE, got {kv!r}')
+    env_pairs.append((key, val))
 
 nb_in = json.loads(STARTER.read_text())
 setup = ''.join(nb_in['cells'][1]['source'])
 
-files = {str(p.relative_to(SRC.parent)): p.read_text() for p in sorted(SRC.rglob('*.py'))}
+files = {p.relative_to(SRC.parent).as_posix(): p.read_text() for p in sorted(SRC.rglob('*.py'))}
+env_lines = ''.join(f"os.environ[{json.dumps(k)}] = {json.dumps(v)}\n" for k, v in env_pairs)
 package_cell = f'''import os, sys
 from pathlib import Path
 FILES = {json.dumps(files)}
@@ -34,7 +45,7 @@ for rel, text in FILES.items():
     f = root / rel
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(text)
-os.environ.setdefault('GGA_POLICY', 'auto')
+{env_lines}os.environ.setdefault('GGA_POLICY', 'auto')
 os.environ.setdefault('GGA_REPLY_SECONDS', '{a.reply_seconds}')
 Path('/kaggle/working/agent.py').write_text(
     "import sys\\nsys.path.insert(0, '/kaggle/working/gga_pkg')\\nfrom gga_agent.agent import Agent\\n")
@@ -43,15 +54,20 @@ import gga_agent.agent
 print('package written:', sorted(FILES))
 '''
 
+games = json.dumps([g.strip() for g in a.game.split(',') if g.strip()])
 demo_cell = f'''from gga.game import Game
-game = Game('off_line'); game.initialize({{'minutes': {a.demo_seconds / 60}}})
 from gga_agent.agent import Agent
-agent, tools = Agent(), game.tools()
-while not game.is_terminal():
-    obs = game.get_observation()
-    act = agent.step(obs, tools)
-    game.handle_tool(act.tool, act.params)
-game.stop()
+agent = None
+for name in {games}:
+    game = Game(name); game.initialize({{'minutes': {a.demo_seconds / 60}}})
+    tools = game.tools()
+    if agent is None:
+        agent = Agent()
+    while not game.is_terminal():
+        obs = game.get_observation()
+        act = agent.step(obs, tools)
+        game.handle_tool(act.tool, act.params)
+    game.stop()
 '''
 
 serve_cell = '''from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer

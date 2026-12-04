@@ -1,4 +1,5 @@
 import io
+import json
 import sys
 import types
 
@@ -6,6 +7,7 @@ import numpy as np
 from PIL import Image
 from gga.protocol import Observation, validate
 
+import _env
 from gga_agent import config
 from gga_agent.agent import Agent
 from gga_agent.action_space import build_options, parse_controls
@@ -31,10 +33,41 @@ def test_parse_controls():
     assert set('wasd') <= set(p['keys']) and 'r' in p['keys'] and p['hold_mouse']
 
 
+def _briefs():
+    games = json.loads((_env.DATASET / 'games.json').read_text())['games']
+    return {name: f"{g['description']} {g['controls']}" for name, g in games.items()}
+
+
 def test_options_validate_and_cap():
     for text in ('', INFO['controls'], 'Click to pop bubbles.'):
         opts = build_options(text)
         assert 1 < len(opts) <= 255
+
+
+def test_options_modes_on_real_briefs():
+    briefs = _briefs()
+    assert set(briefs) == {'asteroid_capitalist', 'blarglike', 'cavebots', 'off_line'}
+    for name, text in briefs.items():
+        for mode in ('full', 'basic'):
+            opts = build_options(text, 1600, 900, mode=mode)
+            assert 1 < len(opts) <= 255, (name, mode, len(opts))
+        basic = build_options(text, 1600, 900, mode='basic')
+        assert not any(n.startswith(('right click', 'aim and hold', 'hover ')) for n in basic)
+        assert 'wait' in basic and any(n.startswith('hold ') for n in basic) \
+            and any(n.startswith('click ') for n in basic)
+    # full mode must still expose the new-style families where the brief calls for them
+    cave = build_options(briefs['cavebots'], 1600, 900)
+    assert any(n.startswith('right click') for n in cave) and any(n.startswith('hover ') for n in cave)
+    ast = build_options(briefs['asteroid_capitalist'], 1600, 900)
+    assert any(n.startswith('aim and hold') for n in ast)
+
+
+def test_agent_uses_config_options_mode(monkeypatch):
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'OPTIONS', 'basic')
+    a = Agent()
+    a.step(obs(0.2), None)
+    assert a.options and not any(n.startswith(('right click', 'aim and hold', 'hover ')) for n in a.options)
 
 
 def test_tracker_new_game_and_restart():

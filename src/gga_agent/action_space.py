@@ -72,7 +72,11 @@ def _cells(cols, rows):
     return [((c + 0.5) / cols, (r + 0.5) / rows) for r in range(rows) for c in range(cols)]
 
 
-def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS) -> dict:
+BASIC_GRID = 195           # starter's 15x13 click grid
+
+
+def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS,
+                  mode: str = 'full') -> dict:
     info = parse_controls(text)
     aspect = width / height
     opts: dict[str, dict] = {'wait': {'kind': 'wait'}}
@@ -81,6 +85,12 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
     ordered = list(dict.fromkeys([*info['keys'], *BASE_KEYS]))
     for k in ordered:
         opts[f'hold {k}'] = {'kind': 'keys', 'keys': [k]}
+    if mode == 'basic':
+        # starter-equivalent: singles + a plain click grid, no combos or mouse macros
+        cols, rows = best_grid(min(BASIC_GRID, max_slots - len(opts)), aspect)
+        for fx, fy in _cells(cols, rows):
+            opts[f'click {fx:.0%} {fy:.0%}'] = {'kind': 'click', 'fx': fx, 'fy': fy}
+        return dict(list(opts.items())[:max_slots])
     # 2) combos: diagonals + movement-with-Space, only for keys the game uses
     arrows_in = all(a in ordered for a in ARROWS)
     wasd_in = all(k in ordered for k in 'wasd')
