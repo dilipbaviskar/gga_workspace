@@ -1,5 +1,11 @@
 Your next step is to submit the unmodified Drex Max starter as a baseline, and to run the workspace's Drex policy only on Kaggle, where the model exists. Nothing else in the workspace has been tested against the real model, so the baseline is the first real measurement.
 
+export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe models get nace-ai/drex-max 2>&1 | grep -E
+ │   '"slug"|"framework"|"versionNumber"|"url"' | head -40
+
+ mkdir -p kaggle/baseline_push && cp kaggle/starter/gga-starter-drex-max-decision-model.ipynb kaggle/baseline_push/ && ls kaggle/baseline_push
+ │ gga-starter-drex-max-decision-model.ipynb
+
 Step 1: Get the inputs attached (today)
 
 Unzip generalist-gaming-agent.zip into dataset/ in the workspace, so the path matches the README.
