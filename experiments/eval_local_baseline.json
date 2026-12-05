@@ -1,0 +1,119 @@
+{
+  "run_dirs": [
+    "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent"
+  ],
+  "episodes": [
+    {
+      "game": "asteroid_capitalist",
+      "status": "ok",
+      "steps": 298,
+      "score": null,
+      "latency_median": 0.015,
+      "latency_p95": 0.026,
+      "latency_max": 0.134,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          290
+        ],
+        [
+          "press_key",
+          5
+        ],
+        [
+          "click",
+          3
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/asteroid_capitalist/video/page@1185d19946f3edb295b2cd6286c78d2f.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/asteroid_capitalist"
+    },
+    {
+      "game": "blarglike",
+      "status": "ok",
+      "steps": 298,
+      "score": null,
+      "latency_median": 0.023,
+      "latency_p95": 0.033,
+      "latency_max": 0.072,
+      "refused": 0,
+      "motion_pct": 42.8,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          255
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/blarglike/video/page@315538bceb0d31da935db631064b15fb.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/blarglike"
+    },
+    {
+      "game": "cavebots",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.013,
+      "latency_p95": 0.022,
+      "latency_max": 0.032,
+      "refused": 0,
+      "motion_pct": 6.4,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          257
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          12
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/cavebots/video/page@0af8ce230832a857b2f22af76bfd9136.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/cavebots"
+    },
+    {
+      "game": "off_line",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.005,
+      "latency_p95": 0.009,
+      "latency_max": 0.017,
+      "refused": 0,
+      "motion_pct": 34.6,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          260
+        ],
+        [
+          "press_key",
+          28
+        ],
+        [
+          "click",
+          11
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/off_line/video/page@d14751471b827376c3073dffe543cfef.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/dataset/runs/20261205_071429_gga_workspace_agent/off_line"
+    }
+  ]
+}

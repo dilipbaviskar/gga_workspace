@@ -1,0 +1,151 @@
+{
+  "comment": "GGA unseen-generalisation testbed (plan Step 1.4): open-source HTML5 games across genres, served by the same gga harness. Not part of the competition; for local agent validation only.",
+  "default_viewport": [1600, 1000],
+  "default_minutes": 2,
+  "games": {
+    "tb_asteroids": {
+      "title": "Asteroids (HTML5)",
+      "genre": "Action",
+      "description": "Classic asteroids shmup. Destroy rocks and the saucer; survive as long as possible.",
+      "controls": "Arrow keys or WASD to thrust and rotate, Space to fire.",
+      "entry": "Action/asteroids/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_breakout": {
+      "title": "Breakout",
+      "genre": "Arcade",
+      "description": "Paddle-and-ball brick breaker across multiple levels.",
+      "controls": "Left and Right arrow keys (or A/D) to move the paddle.",
+      "entry": "Arcade/breakout/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_pong": {
+      "title": "Pong",
+      "genre": "Arcade",
+      "description": "Two-paddle pong vs the computer.",
+      "controls": "Up and Down arrow keys (or W/S) to move your paddle.",
+      "entry": "Arcade/pong/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_snake": {
+      "title": "Snakes",
+      "genre": "Arcade",
+      "description": "Snake-style collect-and-grow game with levels.",
+      "controls": "Arrow keys to steer.",
+      "entry": "Arcade/snake/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_pacman": {
+      "title": "Pac-Man",
+      "genre": "Arcade",
+      "description": "Classic maze game: eat dots, avoid ghosts.",
+      "controls": "Arrow keys to move.",
+      "entry": "Arcade/pacman/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_tetris": {
+      "title": "Tetris",
+      "genre": "Puzzle",
+      "description": "Falling-block stacking puzzle.",
+      "controls": "Arrow keys: Left/Right move, Up rotates, Down soft-drops.",
+      "entry": "Puzzle/tetris/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_2048": {
+      "title": "2048",
+      "genre": "Puzzle",
+      "description": "Slide numbered tiles to merge them toward 2048.",
+      "controls": "Arrow keys to slide tiles.",
+      "entry": "Puzzle/g2048/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_hextris": {
+      "title": "Hextris",
+      "genre": "Puzzle",
+      "description": "Tetris-like game on a hexagonal grid.",
+      "controls": "Arrow keys / WASD to move, Space to drop.",
+      "entry": "Puzzle/hextris/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_boulderdash": {
+      "title": "Boulderdash",
+      "genre": "Puzzle",
+      "description": "Dig through caves, collect gems, dodge boulders and enemies.",
+      "controls": "Arrow keys to move and dig.",
+      "entry": "Puzzle/boulderdash/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_tiny_platformer": {
+      "title": "Tiny Platformer",
+      "genre": "Platformer",
+      "description": "Minimal side-scrolling platformer.",
+      "controls": "Arrow keys / A,D to run, Space or Up to jump.",
+      "entry": "Platformer/tiny-platformer/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_tower_platformer": {
+      "title": "Tower Platformer",
+      "genre": "Platformer",
+      "description": "Prototype rotating-tower platformer.",
+      "controls": "Arrow keys to move and jump.",
+      "entry": "Platformer/tower-platformer/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_outrun": {
+      "title": "Outrun-style Racer",
+      "genre": "Racing",
+      "description": "Pseudo-3D road racer.",
+      "controls": "Arrow keys or A/D to steer.",
+      "entry": "Racing/outrun/v4.final.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_delta": {
+      "title": "Delta",
+      "genre": "Action",
+      "description": "Vertical shoot-em-up in the style of the C64 classic.",
+      "controls": "Arrow keys to move, Space or Ctrl to fire.",
+      "entry": "Action/delta/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_gauntlet": {
+      "title": "Gauntlet-style Arena",
+      "genre": "Action",
+      "description": "Top-down arena shooter with levels and enemies.",
+      "controls": "Arrow keys to move, Space or Ctrl to shoot.",
+      "entry": "Action/gauntlet/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_chess": {
+      "title": "Chess",
+      "genre": "Strategy",
+      "description": "Full chess game vs the computer with move list.",
+      "controls": "Click a piece then click a destination square to move; drag also works.",
+      "entry": "Strategy/chess/chess.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_roulette": {
+      "title": "Roulette",
+      "genre": "Simulation",
+      "description": "Casino-style roulette wheel.",
+      "controls": "Click the betting layout and spin controls with the mouse.",
+      "entry": "Simulation/roulette/index.html",
+      "split": "testbed",
+      "minutes": 2
+    }
+  }
+}

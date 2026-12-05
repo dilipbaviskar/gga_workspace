@@ -1,0 +1,455 @@
+{
+  "run_dirs": [
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent"
+  ],
+  "episodes": [
+    {
+      "game": "tb_2048",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.011,
+      "latency_p95": 0.014,
+      "latency_max": 0.104,
+      "refused": 0,
+      "motion_pct": 14.4,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          256
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_2048/video/page@3908e1c0d2366600dd2b03cbad38cf15.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_2048"
+    },
+    {
+      "game": "tb_asteroids",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.011,
+      "latency_p95": 0.015,
+      "latency_max": 0.027,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_asteroids/video/page@1ca25ea5f8582dc3c673ba4356c6afde.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_asteroids"
+    },
+    {
+      "game": "tb_boulderdash",
+      "status": "ok",
+      "steps": 295,
+      "score": null,
+      "latency_median": 0.021,
+      "latency_p95": 0.03,
+      "latency_max": 0.115,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          251
+        ],
+        [
+          "press_key",
+          31
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_boulderdash/video/page@99df7277ce8447239c7b1c7d82fa10b0.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_boulderdash"
+    },
+    {
+      "game": "tb_breakout",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.018,
+      "latency_p95": 0.026,
+      "latency_max": 0.069,
+      "refused": 0,
+      "motion_pct": 56.4,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_breakout/video/page@96c1ff061b60eb7d55fac9583baf0eac.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_breakout"
+    },
+    {
+      "game": "tb_chess",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.018,
+      "latency_p95": 0.024,
+      "latency_max": 0.065,
+      "refused": 0,
+      "motion_pct": 3.7,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_chess/video/page@b3b4dfc0bf5d437b9fe8bfdfa0ce2331.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_chess"
+    },
+    {
+      "game": "tb_delta",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.013,
+      "latency_p95": 0.015,
+      "latency_max": 0.088,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          280
+        ],
+        [
+          "press_key",
+          14
+        ],
+        [
+          "click",
+          5
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_delta/video/page@c17961ec4ca88a83e2775258ec044956.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_delta"
+    },
+    {
+      "game": "tb_gauntlet",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.014,
+      "latency_p95": 0.019,
+      "latency_max": 0.025,
+      "refused": 0,
+      "motion_pct": 83.6,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_gauntlet/video/page@cbcc6e8f508fdfbf66286a4c5e457fa5.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_gauntlet"
+    },
+    {
+      "game": "tb_hextris",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.018,
+      "latency_max": 0.049,
+      "refused": 0,
+      "motion_pct": 80.9,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          279
+        ],
+        [
+          "press_key",
+          14
+        ],
+        [
+          "click",
+          6
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_hextris/video/page@5cb40f63f837cece7d51f7048b434280.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_hextris"
+    },
+    {
+      "game": "tb_outrun",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.014,
+      "latency_p95": 0.018,
+      "latency_max": 0.042,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          257
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          12
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_outrun/video/page@67126f88199f00c8b5a00e2d53708e6a.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_outrun"
+    },
+    {
+      "game": "tb_pacman",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.013,
+      "latency_max": 0.016,
+      "refused": 0,
+      "motion_pct": 97.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_pacman/video/page@2588c77b15c043baa8b623416db6e738.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_pacman"
+    },
+    {
+      "game": "tb_pong",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.015,
+      "latency_max": 0.085,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_pong/video/page@2b6fc8eaf706182d375124708a25c312.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_pong"
+    },
+    {
+      "game": "tb_roulette",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.014,
+      "latency_max": 0.018,
+      "refused": 0,
+      "motion_pct": 0.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_roulette/video/page@3847e73a78e524c5a01ddc3d763d0fea.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_roulette"
+    },
+    {
+      "game": "tb_snake",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.015,
+      "latency_max": 0.021,
+      "refused": 0,
+      "motion_pct": 55.4,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          257
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          12
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_snake/video/page@278e97433fa643e725155833f390b7f6.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_snake"
+    },
+    {
+      "game": "tb_tetris",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.013,
+      "latency_p95": 0.015,
+      "latency_max": 0.018,
+      "refused": 0,
+      "motion_pct": 39.6,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          256
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tetris/video/page@c70137edb8535d0edc6114d45eb395ef.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tetris"
+    },
+    {
+      "game": "tb_tiny_platformer",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.012,
+      "latency_p95": 0.016,
+      "latency_max": 0.023,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          254
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tiny_platformer/video/page@80e370df5abe0c0e792c452a15571678.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tiny_platformer"
+    },
+    {
+      "game": "tb_tower_platformer",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.014,
+      "latency_p95": 0.021,
+      "latency_max": 0.025,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          296
+        ],
+        [
+          "press_key",
+          2
+        ],
+        [
+          "click",
+          1
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tower_platformer/video/page@736cabcced911b355633aa72faaf233f.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261205_073315_gga_workspace_agent/tb_tower_platformer"
+    }
+  ]
+}

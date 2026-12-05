@@ -7,3 +7,5 @@ dataset/*
 kaggle/out/
 .venv/
 .devin/
+testbed/assets/
+testbed/runs/
