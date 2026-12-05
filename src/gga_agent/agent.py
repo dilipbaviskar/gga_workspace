@@ -75,11 +75,25 @@ class Agent:
 
     def _step(self, obs, tools):
         t0 = time.time()
+        prof = {} if config.STEP_PROF else None
+
+        def mark(name, t1):
+            if prof is not None:
+                prof[name] = prof.get(name, 0.0) + (time.perf_counter() - t1) * 1e3
+
+        t1 = time.perf_counter()
         event = self.tracker.update(obs)
+        mark('tracker', t1)
         if event == 'new_game' or not self.options:
+            t1 = time.perf_counter()
             self._new_game(obs)
+            mark('new_game', t1)
+        t1 = time.perf_counter()
         self._note_last_action(obs)
+        mark('note_last', t1)
+        t1 = time.perf_counter()
         is_stuck = config.STUCK_ENABLED and self.stuck.update(obs.image)
+        mark('stuck', t1)
         turn = self.tracker.turn
         w, h = obs.info.get('width', 1600), obs.info.get('height', 1000)
         conf, label = 0.0, ''
@@ -89,18 +103,27 @@ class Agent:
             action, label = self._recover(obs)
         else:
             ctx = {'previous_action': self.last_choice, 'bad': self.bad}
+            t1 = time.perf_counter()
             name, conf = self.policy.choose(obs, self.options, ctx)
+            mark('choose', t1)
+            t1 = time.perf_counter()
             self.last_choice, label = name, name
             action = to_action(self.options[name], w, h)
+            mark('to_action', t1)
         used = time.time() - t0
         if used < config.REPLY_SECONDS:
             time.sleep(config.REPLY_SECONDS - used)
         used = time.time() - t0
         if used > config.STEP_SOFT_LIMIT_S:
             print(f'[gga_agent] slow decision {used:.1f}s at game {self.tracker.game_index} turn {turn}', flush=True)
+        t1 = time.perf_counter()
         self.tel.write(game=self.tracker.game_index, turn=turn, t=round(obs.elapsed_s, 2), event=event, choice=label,
                        policy=self.policy.name,
                        conf=round(conf, 3), stuck=bool(is_stuck), latency=round(used, 3), n_bad=len(self.bad),
                        last_ok=(obs.last_action or {}).get('ok'))
+        mark('telemetry', t1)
+        if prof is not None:
+            parts = ' '.join(f'{k}={v:.1f}' for k, v in prof.items())
+            print(f"[stepprof] g{self.tracker.game_index} t{turn} total={(time.time()-t0)*1e3:.1f}ms {parts}", flush=True)
         action.meta.update({'choice': label, 'conf': round(conf, 3)})
         return action

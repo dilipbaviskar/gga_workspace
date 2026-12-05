@@ -1324,3 +1324,282 @@ at what step we are currently in phase 2 ?
  Also worth noting: the LLM anchor at 0.093 is a big gap over Drex's 0.069 — reinforces the System-1/System-2 thesis (or that raw reasoning quality matters more than reflex speed here).
 
  Want me to build+push a 384px latprof kernel now?
+
+ Conclusions so far
+
+ Scores (public LB)
+
+ ┌─────────────────────────┬───────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ config                  │ score │ takeaway                                                                                          │
+ ├─────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Gemma 4 31B LLM starter │ 0.093 │ reasoning quality beats reflex speed — best score by far                                          │
+ ├─────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Drex @512 (exp2)        │ 0.069 │ best Drex result; 512px is strictly better than 768                                               │
+ ├─────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Drex starter @768       │ 0.062 │ anchor                                                                                            │
+ ├─────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ exp1 full @768          │ 0.055 │ opener+stuck+full-options package hurt at 768 — likely because 0.9s latency made fresh info stale │
+ └─────────────────────────┴───────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ Latency (the core Phase 2 finding)
+
+   • Decision latency is prefill-bound: 768px → ~1.0s median, 512px → ~0.42s (2.5× faster). Vision tokens scale ~quadratically with image side.
+   • 200ms budget still not met at 512; remaining levers in flight:  torch.compile  (running), 8-bit backbone (queued), possibly 384px.
+   •  [latprof]  stage split was unrecoverable (Kaggle drops notebook stdout) — fixed to write  agent_logs/latprof.log ; the two in-flight runs will finally show prepare vs forward split.
+
+ What we know works / doesn't
+
+   • ✅ New-style action names (aim-and-hold, right-click) work end-to-end through Drex
+   • ✅ 512px: faster and higher scoring — adopted as default
+   • ❌ Full option set + extras at 768 scored below plain starter — confounded by latency; worth retesting at 512
+   • ❌ Local scripted-policy runs can't predict Drex scores (latency ~0.01s vs real ~0.4–1s)
+
+ Strategic picture
+
+   • The 0.093 vs 0.069 gap says the ceiling is reasoning, not speed — supports the System-1 (Drex) / System-2 (VLM planner) architecture.
+   • Phase 2 goalpost: get Drex reliably <0.5s (512+compile/8bit likely gets there), then decide whether remaining gap justifies the async planner (Phase 3).
+
+ Open / in flight
+
+   •  gga-fastcompile-drex  RUNNING,  gga-latprof-drex-8bit  QUEUED → L2/L3 verdicts
+   • 384px latprof — proposed, not yet pushed
+   • Exp 5 ( GGA_OPTIONS=basic ) telemetry unanalyzed — free L1b data point
+   • ~4 submissions/day remaining budget; next submission candidate should probably be 512 + winning latency lever
+
+ Want me to push the 384px latprof probe, or wait for the two running kernels first?
+
+ please help me to understand whether we can start W5 and brief steps you will follow to confirm
+
+ Yes — W5 is unblocked and safe to start now. It doesn't depend on the in-flight kernels: it measures everything around  policy.choose , which is policy-independent. Let me look at the
+ actual code first so the steps are concrete.
+
+ ✓ grep -n "def _step\|def step\|sleep\|Telemetry\|\.write\|tracker\|stuck" src/gga_agent/agent.py | head -30; ls src/gga_agent/
+ ✓ Read .\src\gga_agent\agent.py · 106 lines
+ ✓ Read .\src\gga_agent\telemetry.py · 23 lines
+
+ Yes, W5 can start now — it's fully unblocked. Here's why and how I'd confirm it.
+
+ Why it's safe to start
+
+ W5 measures everything in  Agent._step  outside  policy.choose  — game tracking, stuck detection, telemetry, sleeps. That code path is identical whether the policy is Drex, drexfast, or
+ scripted, so we don't need the in-flight kernels or the real model to measure it. Local runs with the scripted policy exercise the exact same  _step  code.
+
+ What the code already shows (static read)
+
+ Looking at  _step  (agent.py:76-105), the per-turn overhead outside  choose  is:
+
+   •  tracker.update(obs)  — boundary/turn detection
+   •  _new_game  (only on game start) —  build_options , the one potentially expensive call, but once per game not per turn
+   •  _note_last_action  — dict lookups, trivial
+   •  stuck.update(obs.image)  — 64×36 grayscale diff, should be sub-ms
+   •  to_action  — dict lookup + coordinate scaling
+   •  tel.write  — one  json.dumps  + line-buffered append
+   •  time.sleep(REPLY_SECONDS - used)  — dead code when  REPLY_SECONDS=0 :  used < 0  is never true, so no sleep fires. Worth confirming the default is still 0 in  config.py .
+
+ Steps I'd follow to confirm
+
+   1. Static checks — verify  REPLY_SECONDS  default is 0, no other  sleep / wait  calls in the package,  Telemetry  opens with  buffering=1  (it does — line-buffered, so no data-loss
+      risk if we later batch it).
+   2. Micro-benchmarks in isolation (no harness needed, ~1 min):
+      •  StuckDetector.update  on a real frame pulled from  dataset/runs  screenshots
+      •  Telemetry.write  × 10k iterations
+      •  GameTracker.update  +  to_action  on synthetic obs
+      • This gives exact per-stage costs without any game running.
+   3. End-to-end instrumented local run — add an env-gated  GGA_STEP_PROF=1  timer around each stage in  _step  (same pattern as  GGA_LATENCY_PROF  in drex.py, ~15 lines, zero cost when
+      off), then run  scripts/run_local.py  on a sample game with the scripted policy and read the breakdown.
+   4. Decision rule — if total non-model overhead is <20ms (expected), W5 closes as "verified, no change needed" and we only revisit  Telemetry.write  buffering if it ever shows >5ms. If
+      something surprises (e.g.  stuck.update  doing a full-res diff), fix it there.
+   5. Verify — pytest suite +  check_actions.py  clean, then log the measured numbers in  execution-logs.md .
+
+ One caveat worth stating: at 512px + compile, if forward lands ~200ms, then 10–20ms of Python overhead is 5–10% of budget — worth knowing exactly, which is what this measures.
+
+ Want me to proceed with steps 1–3?
+## 2026-12-05 — W5 done: non-model overhead verified ~1-2ms/turn
+
+- Static: REPLY_SECONDS=0 default (sleep branch dead code), no other sleeps, telemetry buffering=1.
+- Micro-bench (synthetic 1600x1000 JPEG): stuck.update 21.7ms -> applied Image.draft() fix -> 10.5ms;
+  telemetry.write 0.007ms; tracker/to_action <0.01ms.
+- Added GGA_STEP_PROF=1 [stepprof] per-stage timing in agent.py::_step (env-gated, off by default).
+- Real runs: off_line 298 turns med total 1.3ms; cavebots (1600x900) 299 turns med 1.7ms
+  (stuck 1.1ms, telemetry 0.6ms). Real JPEGs decode far faster than synthetic noise frame.
+- Conclusion: overhead ~0.5-1% of 200ms budget; only change kept is the draft() headroom fix.
+- pytest 8/8, check_actions clean. W5 closed in Phase 2-W3-4.md.
+
+
+
+Yes — W5 is unblocked and safe to start now. It doesn't depend on the in-flight kernels: it measures everything around  policy.choose , which is policy-independent. Let me look at the
+ actual code first so the steps are concrete.
+
+ ✓ grep -n "def _step\|def step\|sleep\|Telemetry\|\.write\|tracker\|stuck" src/gga_agent/agent.py | head -30; ls src/gga_agent/
+ ✓ Read .\src\gga_agent\agent.py · 106 lines
+ ✓ Read .\src\gga_agent\telemetry.py · 23 lines
+
+ Yes, W5 can start now — it's fully unblocked. Here's why and how I'd confirm it.
+
+ Why it's safe to start
+
+ W5 measures everything in  Agent._step  outside  policy.choose  — game tracking, stuck detection, telemetry, sleeps. That code path is identical whether the policy is Drex, drexfast, or
+ scripted, so we don't need the in-flight kernels or the real model to measure it. Local runs with the scripted policy exercise the exact same  _step  code.
+
+ What the code already shows (static read)
+
+ Looking at  _step  (agent.py:76-105), the per-turn overhead outside  choose  is:
+
+   •  tracker.update(obs)  — boundary/turn detection
+   •  _new_game  (only on game start) —  build_options , the one potentially expensive call, but once per game not per turn
+   •  _note_last_action  — dict lookups, trivial
+   •  stuck.update(obs.image)  — 64×36 grayscale diff, should be sub-ms
+   •  to_action  — dict lookup + coordinate scaling
+   •  tel.write  — one  json.dumps  + line-buffered append
+   •  time.sleep(REPLY_SECONDS - used)  — dead code when  REPLY_SECONDS=0 :  used < 0  is never true, so no sleep fires. Worth confirming the default is still 0 in  config.py .
+
+ Steps I'd follow to confirm
+
+   1. Static checks — verify  REPLY_SECONDS  default is 0, no other  sleep / wait  calls in the package,  Telemetry  opens with  buffering=1  (it does — line-buffered, so no data-loss
+      risk if we later batch it).
+   2. Micro-benchmarks in isolation (no harness needed, ~1 min):
+      •  StuckDetector.update  on a real frame pulled from  dataset/runs  screenshots
+      •  Telemetry.write  × 10k iterations
+      •  GameTracker.update  +  to_action  on synthetic obs
+      • This gives exact per-stage costs without any game running.
+   3. End-to-end instrumented local run — add an env-gated  GGA_STEP_PROF=1  timer around each stage in  _step  (same pattern as  GGA_LATENCY_PROF  in drex.py, ~15 lines, zero cost when
+      off), then run  scripts/run_local.py  on a sample game with the scripted policy and read the breakdown.
+   4. Decision rule — if total non-model overhead is <20ms (expected), W5 closes as "verified, no change needed" and we only revisit  Telemetry.write  buffering if it ever shows >5ms. If
+      something surprises (e.g.  stuck.update  doing a full-res diff), fix it there.
+   5. Verify — pytest suite +  check_actions.py  clean, then log the measured numbers in  execution-logs.md .
+
+ One caveat worth stating: at 512px + compile, if forward lands ~200ms, then 10–20ms of Python overhead is 5–10% of budget — worth knowing exactly, which is what this measures.
+
+ Want me to proceed with steps 1–3?
+
+❭ yes
+
+ ● Updated todo list (5 items)
+ │ ● 1. Static checks: REPLY_SECONDS default, sleeps, telemetry buffering
+ │ ○ 2. Micro-benchmarks: stuck.update, telemetry.write, tracker.update, to_action
+ │ ○ 3. Add GGA_STEP_PROF instrumentation to agent.py _step
+ │ ○ 4. Run instrumented local game (scripted policy), collect breakdown
+ └ ○ 5. Verify pytest + check_actions, log results
+
+ ✓ grep -rn "sleep\|REPLY_SECONDS" src/gga_agent/config.py src/gga_agent/*.py | grep -v agent.py; grep -n "REPLY_SECONDS\|STEP_SOFT" src/gga_agent/config.py
+ ✓ Read .\src\gga_agent\stuck.py · 31 lines
+ ✓ Read .\src\gga_agent\game_state.py · 26 lines
+ ✓ find dataset -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" | head -10; find dataset/runs -type f | head -20
+ ✗ .venv/bin/python - <<'EOF' (+43 lines) · Exited with code 1
+ ✓ cat scripts/_env.py 2>/dev/null | head -30; ls dataset/gga | head
+ ✓ .venv/bin/python - <<'EOF' (+47 lines)
+ ✓ ls -la dataset/runs/20261205_051255_minimal_agent/off_line/final.jpg; .venv/bin/python -c "from PIL import Image; im=Image.open('dataset/runs/20261205_051255_minimal_agent/off_line/fi…
+ ✓ .venv/bin/python - <<'EOF' (+30 lines) · Running in background shell db8114
+ ✓ Read shell db8114
+ ✓ Read .\src\gga_agent\config.py · 21 lines
+ ✓ Edited .\src\gga_agent\config.py +1
+ ✓ Edited .\src\gga_agent\stuck.py +6 -1
+
+ Now the  _step  instrumentation:
+
+ ✓ Edited .\src\gga_agent\agent.py +20 -2
+
+ That edit came out messy — let me rewrite  _step  cleanly.
+
+ ✓ Read .\src\gga_agent\agent.py · 49 lines
+ ✓ Edited .\src\gga_agent\agent.py +21 -16
+ ✓ .venv/bin/python -m pytest tests -x -q 2>&1 | tail -5; head -40 scripts/run_local.py
+
+ Tests pass (8/8). Now the instrumented local run — 1 minute of  off_line  with the scripted policy:
+
+ ✓ GGA_STEP_PROF=1 .venv/bin/python scripts/run_local.py --game off_line --minutes 1 --policy scripted 2>&1 | tail -40 · Running in background shell 08b07f
+ ✓ Read shell 08b07f
+ ✓ grep "stepprof" dataset/runs/20261205_140825_gga_workspace_agent/agent.log | head -20; grep -c stepprof dataset/runs/20261205_140825_gga_workspace_agent/agent.log
+ ✓ .venv/bin/python - <<'EOF' (+13 lines)
+ ✓ .venv/bin/python - <<'EOF' (+13 lines)
+ ✓ grep -rn "viewport\|window_size\|1600\|1000\|resize" dataset/gga/game.py dataset/gga/browser.py 2>/dev/null | head -15; .venv/bin/python -c " (+1 line)
+ ✓ .venv/bin/python - <<'EOF' (+5 lines)
+ ✓ GGA_STEP_PROF=1 .venv/bin/python scripts/run_local.py --game cavebots --minutes 1 --policy scripted 2>&1 | tail -10 · Running in background shell ad2848
+ ✓ Read shell ad2848
+ ✓ grep stepprof dataset/runs/20261205_141026_gga_workspace_agent/agent.log | .venv/bin/python -c " (+7 lines)
+ ✓ grep -rn "jpeg\|JPEG\|quality\|screenshot\|resize\|thumbnail" dataset/gga/game.py dataset/gga/browser.py dataset/gga/lockstep.py 2>/dev/null | grep -iv "resize_on_load\|viewport" | he…
+ ✓ ls -la dataset/runs/20261205_141026_gga_workspace_agent/cavebots/ 2>/dev/null | head; .venv/bin/python -c "from PIL import Image; im=Image.open('dataset/runs/20261205_141026_gga_works…
+ ✓ .venv/bin/python scripts/check_actions.py 2>&1 | tail -5
+
+ ● Updated todo list (5 items)
+ │ ✓ 1. Static checks: REPLY_SECONDS default, sleeps, telemetry buffering
+ │ ✓ 2. Micro-benchmarks: stuck.update, telemetry.write, tracker.update, to_action
+ │ ✓ 3. Add GGA_STEP_PROF instrumentation to agent.py _step
+ │ ✓ 4. Run instrumented local game (scripted policy), collect breakdown
+ └ ● 5. Verify pytest + check_actions, log results
+
+ ✓ Edited .\Phase 2-W3-4.md +19 -7
+ ✓ Ran command · Exited with code 0
+
+ W5 is done — and the answer is better than expected.
+
+ Result: non-model overhead is ~1–2 ms/turn
+
+ ┌────────────────────────────────────────────────────┬──────────────────────────────────┬────────────────────┐
+ │ stage                                              │ cavebots (1600×900, real frames) │ off_line (640×640) │
+ ├────────────────────────────────────────────────────┼──────────────────────────────────┼────────────────────┤
+ │ stuck.update (JPEG decode + diff)                  │ 1.1 ms                           │ 0.7 ms             │
+ ├────────────────────────────────────────────────────┼──────────────────────────────────┼────────────────────┤
+ │ telemetry.write                                    │ 0.6 ms                           │ 0.6 ms             │
+ ├────────────────────────────────────────────────────┼──────────────────────────────────┼────────────────────┤
+ │ tracker / note_last / choose(scripted) / to_action │ ≈0                               │ ≈0                 │
+ ├────────────────────────────────────────────────────┼──────────────────────────────────┼────────────────────┤
+ │ total per turn                                     │ 1.7 ms median                    │ 1.3 ms median      │
+ └────────────────────────────────────────────────────┴──────────────────────────────────┴────────────────────┘
+
+ That's ~0.5–1% of a 200ms budget — nothing to trim. Specific findings:
+
+   •  time.sleep  is dead code —  REPLY_SECONDS=0  means  used < 0  is never true; no other sleeps exist in the package.
+   • Telemetry is line-buffered at 0.007ms/write — batching unnecessary.
+   •  build_options  (~1–2ms) runs once per game, not per turn.
+   • One fix kept anyway:  stuck.thumb  now uses  Image.draft()  — ~2× faster JPEG decode worst-case (10.5ms vs 21.7ms on a synthetic 1.6MP noise frame). Real frames decode in ~1ms so
+     it's headroom, not a hot path — but free insurance.
+
+ What I added
+
+   •  GGA_STEP_PROF=1  env flag →  [stepprof]  per-stage timing in  _step  (same pattern as  GGA_LATENCY_PROF , zero cost when off) — so the same breakdown will be available on Kaggle
+     runs.
+   • Verified: pytest 8/8,  check_actions  clean. Logged in  Phase 2-W3-4.md  +  execution-logs.md .
+
+ Phase 2 remaining: the two in-flight lever runs (fastcompile RUNNING, drex-8bit QUEUED), optional 384px probe, and the Exp 5/L1b telemetry analysis.
+
+
+  Based on  Phase 2-W3-4.md , the decision log, and a fresh check of Kaggle status, here's where Phase 2 stands and what's left.
+
+ Done
+
+   • W1 — model code read ( drex_max/model.py ): 27B Qwen3.5, no KV cache, bf16
+   • W2 —  [latprof]  instrumentation; runs at 768 (med 1.035s) and 512 (med 0.421s, p95 0.425s — already meets the <0.5s G2 target)
+   • W4 plumbing —  drex_fast.py ,  --setup-variant drex8bit|drexcompile ,  latprof.log  now written into agent_logs
+   • W5 — non-model overhead verified ~1–2ms/turn, nothing to trim
+   • W6 — planner seam reserved
+
+ Remaining
+
+   1. fastcompile (L3) result —  gga-fastcompile-drex  is still RUNNING. When it completes: pull  agent_logs , compare median latency vs the 0.421s@512 baseline, then decide if compile is a keeper.
+   2. drex-8bit failed —  gga-latprof-drex-8bit  ended in ERROR (log file is 0 bytes, same stdout-capture issue). Almost certainly bitsandbytes missing/incompatible on the RTX Pro 6000. Needs either a setup-cell fix or L2 gets
+      dropped — worth checking the kernel's error page on kaggle.com since the CLI can't retrieve the traceback.
+   3. New data since last log: exp2 scored 0.069 public LB — better than baseline 0.062 and exp1 0.055, so img512 is a quality win, not just a speed win. Gemma anchor scored 0.093.
+   4. Optional 384px probe — only if you want the latency/quality curve extended.
+   5. Exp5/L1b telemetry analysis — option-count trim (~65 vs 255 options) latency delta.
+   6. Pick the Phase 2 submission candidate — likely  drexfast  @512 (+compile if it verifies), since 512 alone already hits the latency gate; then log results and close out.
+
+ Want me to keep polling fastcompile and dig into the 8bit failure?
+
+## 2026-12-05 — drex-8bit failure diagnosed; offline bnb wheel fix pushed
+
+- Pulled `kaggle/8bit_out`: kernel actually COMPLETE; `8bit_status.txt` shows the
+  fail-soft path worked and `DecisionModel(weights, load_in_8bit=True)` raised
+  `ImportError('Using bitsandbytes 8-bit quantization requires bitsandbytes:
+  pip install -U bitsandbytes>=0.46.1')`. It then fell back to bf16, so the run was
+  valid latency data but not an L2 test.
+- `dataset/kit/wheels` has no bnb wheel and the Kaggle image has no usable bnb.
+  Downloaded PyPI `bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl` and verified
+  SHA-256 `55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283`.
+- Created private Kaggle dataset `dilipbdilipb/gga-bnb-wheel` with that wheel.
+- Updated `kaggle/build_notebook.py --setup-variant drex8bit`: locate the wheel under
+  `/kaggle/input`, verify SHA-256, `pip install --no-index --no-deps`, then load 8-bit;
+  failures still fall back to bf16 and write `8bit_status.txt`.
+- Attached the dataset in `kaggle/drex8bit_push/kernel-metadata.json`, rebuilt the
+  notebook, syntax-checked all cells, ran pytest 8/8 + check_actions clean, and pushed
+  kernel v3 (`dilipbdilipb/gga-latprof-drex-8bit`) — QUEUED at last check.

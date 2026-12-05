@@ -6,7 +6,12 @@ from PIL import Image
 
 
 def thumb(jpeg: bytes) -> np.ndarray:
-    return np.asarray(Image.open(io.BytesIO(jpeg)).convert('L').resize((64, 36)), dtype=np.float32)
+    # draft() lets libjpeg decode at 1/2-1/8 scale before the resize - ~2x faster for a
+    # 64x36 thumbnail and the mean-abs-diff signal is unaffected (error is correlated
+    # between consecutive frames, so it cancels in the difference).
+    im = Image.open(io.BytesIO(jpeg))
+    im.draft('L', (64, 36))
+    return np.asarray(im.convert('L').resize((64, 36)), dtype=np.float32)
 
 
 class StuckDetector:

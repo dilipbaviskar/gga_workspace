@@ -187,15 +187,27 @@ For L2/L3 the *model construction* also changes → that happens in the notebook
 `build_notebook.py` gets a `--setup-variant drex8bit|drexcompile` flag that patches the setup
 cell text (the starter cell ends with `model = DecisionModel(weights)` — replaceable).
 
-### W5 — Non-model overhead trim (small, safe, do alongside)
+### W5 — Non-model overhead trim — ✅ DONE (2026-12-05, verified ~1–2 ms/turn)
 
-In `agent.py::_step`, before `policy.choose`:
+Measured with `GGA_STEP_PROF=1` ([stepprof] lines, env-gated, zero cost when off) on
+local scripted runs + isolated micro-benchmarks:
 
-- `GameTracker.update`, `stuck.update` (64×36 diff), `_note_last_action` are already cheap —
-  verify with `[latprof]`-style total-step timing vs `predict` time; expect <20 ms combined.
-- `to_action` + telemetry `write` (jsonl append) — measure; if `Telemetry.write` shows up,
-  buffer writes (flush every N lines or on game boundary).
-- Confirm no accidental `time.sleep` remains: `REPLY_SECONDS` default is already 0; keep it.
+- `off_line` (640×640, 298 turns): total med **1.3 ms** — stuck 0.7, telemetry 0.6,
+  everything else ≈0.
+- `cavebots` (1600×900, 299 turns): total med **1.7 ms** — stuck 1.1, telemetry 0.6.
+- Isolated: `tracker.update`/`to_action`/`note_last` <0.01 ms; `telemetry.write`
+  0.007 ms; `stuck.update` = JPEG decode + 64×36 diff.
+- `REPLY_SECONDS=0` → the `time.sleep` branch is dead code (`used < 0` never true).
+  No other sleeps in the package.
+- **Fix applied anyway:** `stuck.thumb` now uses `Image.draft('L',(64,36))` — libjpeg
+  decodes at reduced DCT scale, ~2× faster worst case (21.7→10.5 ms on a synthetic
+  1.6 MP noise frame; real frames ~1 ms so this is headroom, not a hot path).
+  Draft error is correlated frame-to-frame so it cancels in the mean-abs-diff.
+- `Telemetry.write` is line-buffered (`buffering=1`) at 0.007 ms — no batching needed.
+- `build_options` runs once per game (`new_game` ≈1–2 ms) — not a per-turn cost.
+
+Conclusion: non-model overhead is ~1–2 ms/turn ≈ 0.5–1% of a 200 ms budget. Nothing
+else to trim; revisit only if STEP_PROF ever shows a surprise on Kaggle.
 
 ### W6 — Async/System-2 boundary check (do NOT build the planner here)
 
@@ -306,6 +318,14 @@ queue, because every subsequent experiment inherits the speedup.
   Status at push: QUEUED. Push dir: `kaggle/drex8bit_push/`. If bitsandbytes is absent
   from the image the setup cell fails loudly — expected outcome is either a latency
   number or a clean bnb ImportError.
-- Pending: `gga-fastcompile-drex` output → L3 (torch.compile) go/no-go; drex8bit run
-  in flight (L2); exp2 (img512) `agent_logs` for the submission-side latency delta;
+- 2026-12-05: **drex8bit root cause found + L2 retry pushed.** The first fail-soft run
+  completed but fell back to bf16: `8bit_status.txt` showed Transformers requires
+  `bitsandbytes>=0.46.1`, which is absent from the Kaggle image and cannot be fetched
+  with internet off. Created private dataset `dilipbdilipb/gga-bnb-wheel` containing the
+  PyPI `bitsandbytes-0.50.2` manylinux wheel (SHA-256 verified against PyPI). The
+  `drex8bit` setup variant now hash-checks that wheel under `/kaggle/input`, installs it
+  with `pip --no-index --no-deps`, then attempts `load_in_8bit=True`; any failure still
+  falls back to bf16 and records `8bit_status.txt`. Kernel v3 pushed QUEUED.
+- Pending: `gga-fastcompile-drex` output → L3 (torch.compile) go/no-go; drex8bit v3
+  run in flight (L2); exp2 (img512) `agent_logs` for the submission-side latency delta;
   LLM anchor score → architectural context only, does not gate this work.

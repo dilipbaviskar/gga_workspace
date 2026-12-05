@@ -16,6 +16,7 @@ STUCK_TURNS = _f('GGA_STUCK_TURNS', 6)                   # unchanged screens bef
 STUCK_THRESHOLD = _f('GGA_STUCK_THRESHOLD', 1.0)         # mean abs pixel diff on 64x36 thumbnail
 IMAGE_MAX_SIDE = _f('GGA_IMAGE_MAX_SIDE', 768)           # starter value
 LATENCY_PROF = os.environ.get('GGA_LATENCY_PROF', '0') == '1'  # print per-stage [latprof] timings
+STEP_PROF = os.environ.get('GGA_STEP_PROF', '0') == '1'        # print per-stage [stepprof] timings around policy.choose
 STEP_SOFT_LIMIT_S = _f('GGA_STEP_SOFT_LIMIT_S', 20.0)    # warn in log when a decision is this slow (hard limit is 90 s)
 LOG = os.environ.get('GGA_AGENT_LOG', '1') == '1'
 LOG_DIR = os.environ.get('GGA_AGENT_LOG_DIR', 'agent_logs')

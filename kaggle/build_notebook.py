@@ -40,8 +40,26 @@ setup = ''.join(nb_in['cells'][1]['source'])
 _MODEL_LINE = '        model = DecisionModel(weights)\n'
 _VARIANTS = {
     'base': _MODEL_LINE,
-    # L2: 8-bit backbone via bitsandbytes (needs bnb in the Kaggle image - unverified, fails loudly at setup if absent)
-    'drex8bit': '        model = DecisionModel(weights, load_in_8bit=True)\n',
+    # L2: 8-bit backbone via bitsandbytes. The Kaggle image lacks bnb>=0.46.1 and internet is off,
+    # so install the hash-verified wheel from the attached gga-bnb-wheel dataset before loading.
+    # Fail-soft: on any exception fall back to the bf16 load and record the error in 8bit_status.txt
+    # (kernel stdout is not downloadable, but files in /kaggle/working are).
+    'drex8bit': "        try:\n"
+                "            import hashlib\n"
+                "            wheel = next(Path('/kaggle/input').glob('*/bitsandbytes-0.50.2-*.whl'), None)\n"
+                "            if wheel is None:\n"
+                "                raise FileNotFoundError('bitsandbytes 0.50.2 wheel not found under /kaggle/input')\n"
+                "            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()\n"
+                "            if digest != '55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283':\n"
+                "                raise ValueError(f'bitsandbytes wheel sha256 mismatch: {digest}')\n"
+                "            subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--upgrade',\n"
+                "                            '--no-index', '--no-deps', str(wheel)], check=True)\n"
+                "            import bitsandbytes as bnb\n"
+                "            model = DecisionModel(weights, load_in_8bit=True)\n"
+                "            Path('/kaggle/working/8bit_status.txt').write_text(f'8bit ok (bnb {bnb.__version__})')\n"
+                "        except Exception as exc:\n"
+                "            Path('/kaggle/working/8bit_status.txt').write_text(f'8bit failed: {exc!r}')\n"
+                "            model = DecisionModel(weights)\n",
     # L3: torch.compile the backbone, dynamic shapes so per-game seq-len/option-count changes don't recompile
     'drexcompile': _MODEL_LINE + '        import torch\n'
                                 '        model.backbone = torch.compile(model.backbone, dynamic=True)\n',
