@@ -1,6 +1,7 @@
 """Drex Max (Nace.AI decision model) as the fast policy: one forward pass -> a probability per option."""
 from __future__ import annotations
 import io
+import os
 import sys
 import time
 
@@ -53,9 +54,15 @@ class DrexPolicy:
                 logits = self.model(batch)
             t_forward = time.perf_counter() - t0
             seq = batch.inputs['input_ids'].shape[1]
-            print(f"[latprof] decode={t_decode*1e3:.0f}ms resize={t_resize*1e3:.0f}ms "
-                  f"prepare={t_prepare*1e3:.0f}ms forward={t_forward*1e3:.0f}ms "
-                  f"seq={seq} img={frame.size}", flush=True)
+            line = (f"[latprof] decode={t_decode*1e3:.0f}ms resize={t_resize*1e3:.0f}ms "
+                    f"prepare={t_prepare*1e3:.0f}ms forward={t_forward*1e3:.0f}ms "
+                    f"seq={seq} img={frame.size}")
+            print(line, flush=True)
+            # Kaggle notebook kernels do not expose cell stdout via `kernels output`;
+            # mirror to a file inside LOG_DIR so the split survives the download.
+            os.makedirs(config.LOG_DIR, exist_ok=True)
+            with open(os.path.join(config.LOG_DIR, 'latprof.log'), 'a') as fh:
+                fh.write(line + '\n')
             probs = list((logits / self.model.temperature).softmax(-1)[0].cpu().tolist())
         else:
             probs = list(self.model.predict([row])[0])

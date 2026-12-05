@@ -7,7 +7,7 @@ def _f(name, default):
     return type(default)(os.environ.get(name, default))
 
 
-POLICY = os.environ.get('GGA_POLICY', 'auto')           # auto | drex | scripted
+POLICY = os.environ.get('GGA_POLICY', 'auto')           # auto | drex | drexfast | scripted
 OPTIONS = os.environ.get('GGA_OPTIONS', 'full')          # full | basic (starter-like: keys + plain click grid)
 REPLY_SECONDS = _f('GGA_REPLY_SECONDS', 0.0)             # starter used 1.25 (repeatability only). 0 = reply ASAP
 OPENER = os.environ.get('GGA_OPENER', '1') == '1'        # Space, Enter, centre click on first turns of a game

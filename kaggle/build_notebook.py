@@ -23,6 +23,8 @@ ap.add_argument('--reply-seconds', type=float, default=0.0)
 ap.add_argument('--game', default='off_line', help='comma-separated game names for the demo cell')
 ap.add_argument('--env', action='append', default=[], metavar='KEY=VALUE',
                 help='force an env var before package import (repeatable); beats setdefault defaults')
+ap.add_argument('--setup-variant', choices=['base', 'drex8bit', 'drexcompile'], default='base',
+                help='patch the setup cell model construction (Phase 2 W4 levers L2/L3)')
 a = ap.parse_args()
 
 env_pairs = []
@@ -34,6 +36,19 @@ for kv in a.env:
 
 nb_in = json.loads(STARTER.read_text())
 setup = ''.join(nb_in['cells'][1]['source'])
+
+_MODEL_LINE = '        model = DecisionModel(weights)\n'
+_VARIANTS = {
+    'base': _MODEL_LINE,
+    # L2: 8-bit backbone via bitsandbytes (needs bnb in the Kaggle image - unverified, fails loudly at setup if absent)
+    'drex8bit': '        model = DecisionModel(weights, load_in_8bit=True)\n',
+    # L3: torch.compile the backbone, dynamic shapes so per-game seq-len/option-count changes don't recompile
+    'drexcompile': _MODEL_LINE + '        import torch\n'
+                                '        model.backbone = torch.compile(model.backbone, dynamic=True)\n',
+}
+if a.setup_variant != 'base':
+    assert setup.count(_MODEL_LINE) == 1, 'setup cell model-load line not found verbatim'
+    setup = setup.replace(_MODEL_LINE, _VARIANTS[a.setup_variant])
 
 files = {p.relative_to(SRC.parent).as_posix(): p.read_text() for p in sorted(SRC.rglob('*.py'))}
 env_lines = ''.join(f"os.environ[{json.dumps(k)}] = {json.dumps(v)}\n" for k, v in env_pairs)
