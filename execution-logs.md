@@ -1139,3 +1139,188 @@ Done — W1 completed and the plan updated with real model internals. Summary of
 
  Current parallel batch in flight: 512px latprof (queued) + compile latprof (running). Next decision point is when their  agent_logs  land — compare median/p95 vs the 1.036 s (768) /
  0.896 s (original baseline) numbers.
+
+
+check the latprof-drex (768) status
+
+ ✓ ls && grep -ri "latprof" . --include="*" -l | head · Running in background shell e4a8bd
+ ✓ Searched for latprof|drex|768
+ ✓ cat workspace-info.md 2>/dev/null | head -50; ls scripts experiments dataset 2>/dev/null | head -50
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle 2>/dev/null; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels status dilipbdilipb/gga-latprof-drex 2>&1 | tail -5
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; cd kaggle 2>/dev/null && ls -d *latprof* 2>/dev/null; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels output dilipb…
+ ✓ Read shell 21bf98
+ ✓ ls -la kaggle/latprof_out/ && find kaggle/latprof_out -name "*.log" -o -name "*.jsonl" | head -20
+ ✗ head -1 kaggle/latprof_out/agent_logs/agent_1796466540_65.jsonl | python -c "import json,sys; print(json.dumps(json.loads(sys.stdin.read()), indent=1)[:2000])" · Exited with code 127
+ ✓ head -1 kaggle/latprof_out/agent_logs/agent_1796466540_65.jsonl; wc -l kaggle/latprof_out/agent_logs/*.jsonl
+ ✓ python3 - <<'EOF' (+14 lines)
+
+  gga-latprof-drex  (768) is COMPLETE — pulled the output and analyzed the agent logs.
+
+ Results ( kaggle/latprof_out/agent_logs/agent_1796466540_65.jsonl , 151 Drex turns):
+
+ ┌────────────────┬──────────────────────┐
+ │ metric         │ value                │
+ ├────────────────┼──────────────────────┤
+ │ policy         │  drex  (all records) │
+ ├────────────────┼──────────────────────┤
+ │ median latency │ 1.035 s              │
+ ├────────────────┼──────────────────────┤
+ │ p95            │ 1.235 s              │
+ ├────────────────┼──────────────────────┤
+ │ max            │ 3.125 s              │
+ └────────────────┴──────────────────────┘
+
+ Compared to the earlier 768 measurement (~0.896 s median), this run is ~15% slower — but same ballpark, still ~5× over the 200 ms budget. Max 3.1 s (was 5.5 s) suggests warmup outliers
+ improved.
+
+ Caveat (unchanged): the  [latprof]  per-stage breakdown still didn't come through —  gga-latprof-drex.log  is 0 bytes because notebook stdout isn't captured by  kernels output . Only
+ total  latency  per turn is available in telemetry. To get stage timings you'd need to log them into the jsonl itself or write to a file artifact.
+
+ I also noticed  kaggle/latprof512_push/  exists — want me to check that kernel's status too, or pull its logs for the img512 delta?
+
+❭ yes
+
+ ✓ ls kaggle/latprof512_push/ && cat kaggle/latprof512_push/kernel-metadata.json 2>/dev/null; grep -o '"id": "[^"]*"' kaggle/latprof512_push/*.json 2>/dev/null | head
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels status dilipbdilipb/gga-latprof-drex-512 2>&1 | tail -3
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; cd kaggle && /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels output dilipbdilipb/gga-latprof-drex-512 -p ./latprof5…
+ ✓ Read shell a9646b
+ ✓ python3 - <<'EOF' (+15 lines)
+
+  gga-latprof-drex-512  is also COMPLETE. Here's the image-size delta:
+
+ ┌────────┬─────────┬─────────┬──────────────────┐
+ │        │ 768 px  │ 512 px  │ ratio            │
+ ├────────┼─────────┼─────────┼──────────────────┤
+ │ median │ 1.035 s │ 0.421 s │ 2.5× faster      │
+ ├────────┼─────────┼─────────┼──────────────────┤
+ │ p95    │ 1.235 s │ 0.425 s │ ~2.9×            │
+ ├────────┼─────────┼─────────┼──────────────────┤
+ │ max    │ 3.125 s │ 5.126 s │ (warmup outlier) │
+ └────────┴─────────┴─────────┴──────────────────┘
+
+ 151 Drex turns each,  policy: drex  throughout.
+
+ Takeaways:
+
+   • Dropping to 512 cuts decision latency from ~1.0 s to ~0.42 s — prefill-bound as predicted (vision tokens scale ~quadratically with image side). Still ~2× over the 200 ms budget, but
+     much closer.
+   • The max outliers are cold-start (first  new_game  turn), not steady-state — steady-state p95 at 512 is a tight 0.425 s.
+   • Same caveat:  [latprof]  stage breakdown still not captured (empty  .log ), only end-to-end  latency  in telemetry.
+
+ Want me to log these numbers in  experiments/log.csv  /  execution-logs.md , or proceed with the  drex_fast  +  drex8bit|drexcompile  setup variants?
+## 2026-12-05 — latprof results logged; fastcompile still running
+
+- gga-latprof-drex (768): COMPLETE. Pulled kaggle/latprof_out/ — 151 drex decisions,
+  median 1.035s / p95 1.235s / max 3.125s (within variance of earlier 0.896s median).
+- gga-latprof-drex-512: COMPLETE. kaggle/latprof512_out/ — 151 drex decisions,
+  median 0.421s / p95 0.425s / max 5.126s (cold-start). **2.5x faster than 768** —
+  prefill-bound confirmed; still ~2x over 200ms budget.
+- gga-fastcompile-drex (drexfast + torch.compile): still RUNNING at last check.
+- [latprof] stage lines still unrecoverable (0-byte .log); drex.py now writes them
+  to agent_logs/latprof.log for future runs (fix already in tree).
+- Logged both runs in experiments/log.csv + progress note in Phase 2-W3-4.md.
+- W4 plumbing already done earlier: drex_fast.py, --setup-variant drex8bit|drexcompile.
+  drex8bit kernel not yet pushed (bitsandbytes presence in Kaggle image unverified).
+
+
+
+proceed with the build+push  drex_fast  +  drex8bit|drexcompile  setup variants
+
+ ✓ Read .\kaggle\build_notebook.py · 107 lines
+ ✓ grep -n "latprof" src/gga_agent/policies/drex.py | head; ls kaggle/fastcompile_push kaggle/latprof512_push
+ ✓ cat kaggle/fastcompile_push/kernel-metadata.json; grep -o "GGA_[A-Z_]*[^\"]*" kaggle/fastcompile_push/gga_submission.ipynb | sort -u | head; grep -o "os.environ\[.*" kaggle/fastcompil…
+ ✓ grep -o "os.environ\[\\\\\"GGA[^\"]*\\\\\"\] = \\\\\"[^\"]*" kaggle/fastcompile_push/gga_submission.ipynb; grep -o "'minutes': [0-9.]*" kaggle/fastcompile_push/gga_submission.ipynb; g…
+
+ Now I'll build the drex8bit variant notebook (mirroring the fastcompile run:  drexfast  +  GGA_LATENCY_PROF=1 , 120s demo) and push it.
+
+ ✗ ls .venv/Scripts/python.exe .venv/bin/python 2>/dev/null; which python3 python 2>/dev/null · Exited with code 1
+ ✓ .venv/bin/python kaggle/build_notebook.py --demo-seconds 120 --env GGA_POLICY=drexfast --env GGA_LATENCY_PROF=1 --setup-variant drex8bit
+ ✓ grep -o "os.environ\[\\\\\"GGA[^\"]*\\\\\"\] = \\\\\"[^\"]*" kaggle/out/gga_submission.ipynb; grep -o "load_in_8bit=True" kaggle/out/gga_submission.ipynb; grep -o "'minutes': [0-9.]*"…
+ ✓ Wrote .\kaggle\drex8bit_push\kernel-metadata.json +18
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels push -p kaggle/drex8bit_push 2>&1 | tail -5
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels status "dilipbdilipb/gga-latprof-drex-8bit" 2>&1 | tail -2; /mnt/d/…
+ ✓ Edited .\kaggle\drex8bit_push\kernel-metadata.json +1 -1
+ ✓ Edited .\Phase 2-W3-4.md +10 -4
+
+ Done — both variant runs are now in flight on Kaggle:
+
+ ┌─────────────────────────┬───────────────────────────────────────┬─────────┐
+ │ kernel                  │ variant                               │ status  │
+ ├─────────────────────────┼───────────────────────────────────────┼─────────┤
+ │  gga-fastcompile-drex   │  drexfast  +  torch.compile  (L3)     │ RUNNING │
+ ├─────────────────────────┼───────────────────────────────────────┼─────────┤
+ │  gga-latprof-drex-8bit  │  drexfast  +  load_in_8bit=True  (L2) │ QUEUED  │
+ └─────────────────────────┴───────────────────────────────────────┴─────────┘
+
+ drex8bit details:
+
+   • Built via  build_notebook.py --setup-variant drex8bit  → patches setup cell to  DecisionModel(weights, load_in_8bit=True) 
+   • Same recipe as fastcompile for a clean comparison:  GGA_POLICY=drexfast ,  GGA_LATENCY_PROF=1 , demo 120s, 768px
+   • Push dir:  kaggle/drex8bit_push/  (slug auto-normalized to  gga-latprof-drex-8bit ; metadata fixed to match)
+   • Watch for: if bitsandbytes isn't in the Kaggle image, the setup cell fails loudly with an ImportError — that's the expected failure mode, not silent
+
+ Both runs write  [latprof]  lines to  agent_logs/latprof.log  now, so we'll finally get the prepare/forward stage split that was unrecoverable before.
+
+ Want me to poll until they complete and pull the results?
+
+
+at what step we are currently in phase 2 ?
+
+ ✓ Searched for ^#\|^###\|^## in .\Phase 2-W3-4.md
+ ✓ Read lines 153-210 in .\Phase 2-W3-4.md
+ ✓ export KAGGLE_CONFIG_DIR=/mnt/c/Users/dilip.DBAVISKA/.kaggle; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels status "dilipbdilipb/gga-fastcompile-drex" 2>&1 | tail -1; /mnt/d/t…
+
+ Here's where Phase 2 stands, workstream by workstream (per  Phase 2-W3-4.md ):
+
+ ┌────────────┬───────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ WS         │ Item                                          │ Status                                                                                                                    │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W1         │ Read  drex_max/model.py , extract constraints │ ✅ Done                                                                                                                   │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W2         │  [latprof]  instrumentation                   │ ✅ Done — but stdout isn't captured by Kaggle, so fixed to also write  agent_logs/latprof.log                             │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W3 / L1    │ Image-size sweep                              │ ✅ Answered — 512px: med 0.421s vs 768px: 1.035s (2.5× faster, prefill-bound). Open question: whether to submit at 512    │
+ │            │                                               │ (Exp 7 candidate) and whether 384 is worth a run                                                                          │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W4 / L2    │ 8-bit backbone ( load_in_8bit=True )          │ 🔄 Kernel  gga-latprof-drex-8bit  QUEUED — tests bnb compat + speed                                                       │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W4 / L3    │  torch.compile                                │ 🔄 Kernel  gga-fastcompile-drex  RUNNING                                                                                  │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W4 / L1b   │  GGA_OPTIONS=basic  (~65 vs 255 opts)         │ ⏳ Rides free with Exp 5 telemetry — not yet analyzed                                                                     │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W4 / L4–L6 │ Token cache, prepare trim, multi-image        │ ⏸ Deferred — gated on W2 profiling data (still no stage split until the in-flight runs land)                              │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W5         │ Non-model overhead trim                       │ ⏸ Not started — small, can run alongside                                                                                  │
+ ├────────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ W6         │ Async planner seam                            │ ⏸ Reserved only, no code                                                                                                  │
+ └────────────┴───────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ Net position: measurement + plumbing done, L1 quantified. We're now waiting on the two lever tests (L2 8-bit, L3 compile) to decide the <0.5s path — likely combined with 512px to
+ approach the 200ms budget. W5 trims and the Exp 5/L1b telemetry analysis are the unblocked parallel work.
+
+
+ Good timing to revisit this — the exp2 score just landed, and it answers half the question:
+
+ Submission scores (public LB):
+
+ ┌──────────┬───────────────────┬─────────────────────────┐
+ │ sub      │ config            │ score                   │
+ ├──────────┼───────────────────┼─────────────────────────┤
+ │ 59336116 │ Drex starter @768 │ 0.062                   │
+ ├──────────┼───────────────────┼─────────────────────────┤
+ │ 59342406 │ exp1 full @768    │ 0.055                   │
+ ├──────────┼───────────────────┼─────────────────────────┤
+ │ 59374563 │ exp2 @512         │ 0.069 ← best Drex score │
+ ├──────────┼───────────────────┼─────────────────────────┤
+ │ 59380481 │ Gemma LLM anchor  │ 0.093                   │
+ └──────────┴───────────────────┴─────────────────────────┘
+
+ 512px is a clear win: +0.007 over the Drex baseline and +0.014 over exp1@768 — faster and better (fresher grid, plausibly less visual noise). The "submit at 512" question is settled:
+ it's now the default config to beat.
+
+ On 384: worth a latprof run — it costs nothing (test kernel, not a submission) and completes the latency curve. Extrapolating prefill-bound scaling, 384 might land ~0.25–0.3s. The risk
+ is click precision on small sprites, which only an LB submission can judge — so I'd treat 384 as a latency probe first, then decide if it's worth one of your ~4 daily submissions.
+
+ Also worth noting: the LLM anchor at 0.093 is a big gap over Drex's 0.069 — reinforces the System-1/System-2 thesis (or that raw reasoning quality matters more than reflex speed here).
+
+ Want me to build+push a 384px latprof kernel now?

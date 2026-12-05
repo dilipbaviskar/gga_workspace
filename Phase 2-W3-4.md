@@ -1,4 +1,4 @@
-# Phase 2 — W3–W5: Latency Attack on the Drex Decision Path
+# Phase 2 — W3–W4: Latency Attack on the Drex Decision Path
 
 Goal: cut median decision latency from **~0.9 s toward <0.5 s** (p95 <0.7 s) so replies land
 ~2 grid points stale instead of ~5, without hurting action quality. This is the single biggest
@@ -293,5 +293,19 @@ queue, because every subsequent experiment inherits the speedup.
   Fix applied: `drex.py` now also appends each `[latprof]` line to `agent_logs/latprof.log`
   (env-gated, inherited by `drexfast`) so future profiling runs keep the prepare/forward split.
   pytest 8/8.
-- Pending: exp2 (img512) `agent_logs` → first L1 data point; LLM anchor score → architectural
-  context only, does not gate this work.
+- 2026-12-05: **latprof-drex-512 COMPLETE — L1 answered.** 151 drex decisions: median
+  **0.421 s** / p95 0.425 s / max 5.126 s (max = cold-start warmup; steady state tight)
+  vs 768-run median 1.035 s → **2.5× faster**, confirming prefill-bound scaling. Still
+  ~2× over the 200 ms budget. Remaining levers: `drexcompile`/`drex8bit` (fastcompile
+  kernel still RUNNING at check time), option-count trim (W5). Results logged in
+  `experiments/log.csv`.
+- 2026-12-05: **drex8bit latprof pushed** as `dilipbdilipb/gga-latprof-drex-8bit`
+  (Kaggle normalized the slug — `drex8bit` → `drex-8bit`; metadata id updated to match).
+  Same recipe as fastcompile: `GGA_POLICY=drexfast GGA_LATENCY_PROF=1`, demo 120 s,
+  default 768 px, `--setup-variant drex8bit` → `DecisionModel(weights, load_in_8bit=True)`.
+  Status at push: QUEUED. Push dir: `kaggle/drex8bit_push/`. If bitsandbytes is absent
+  from the image the setup cell fails loudly — expected outcome is either a latency
+  number or a clean bnb ImportError.
+- Pending: `gga-fastcompile-drex` output → L3 (torch.compile) go/no-go; drex8bit run
+  in flight (L2); exp2 (img512) `agent_logs` for the submission-side latency delta;
+  LLM anchor score → architectural context only, does not gate this work.

@@ -1,0 +1,18 @@
+{
+  "id": "dilipbdilipb/gga-latprof-drex-8bit",
+  "title": "GGA LatProf Drex 8bit",
+  "code_file": "gga_submission.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": ["gpu"],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": ["generalist-gaming-agent"],
+  "model_sources": ["nace-ai/drex-max/Transformers/v1/1"],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:9a6bcfda6d03b2cd9aa347ee8c1bae62043328ed0f4afe9bda014e4f8bbf9435",
+  "machine_shape": "NvidiaRtxPro6000"
+}
