@@ -1,7 +1,4 @@
 # Step-by-Step Execution
-
-Merged from `next-step.md`, `step-3.md`, and `step-4.md`.
-
 ---
 
 ## Part 1 — Baseline submission & Drex policy check (next-step.md)
@@ -110,9 +107,11 @@ Traced path: `kaggle/build_notebook.py` -> generated notebook -> `Agent.step` ->
    latency includes reply sleep Not a code gap: analyze  latency  from the jsonl with  GGA_REPLY_SECONDS=0  (pass  --env GGA_REPLY_SECONDS=0 ), giving pure decision time. Compute median/p95 locally, target < 0.2 s.
     Then:  pytest tests , build the notebook,  kaggle kernels push  a new  gga-drex-check  kernel (not a submission), poll status, download  agent_logs/*.jsonl , verify the three checks (policy=drex in every record, median latency <200ms, nonzero new-style option counts), and log the result in  experiments/log.csv .
 
----
 
-## Implementation plan
+
+======================================================================================
+## STEP-3 Implementation plan
+======================================================================================
 
 ### Phase A — local changes (~15 min)
 
@@ -227,10 +226,11 @@ public LB + `agent_logs/*.jsonl` output.
 4. **No local Drex.** `model` exists only on Kaggle. All Drex-quality judgments require submissions;
    local runs only sanity-check the pipeline (scripted).
 
----
 
-## Implementation plan
 
+======================================================================================
+## STEP-4 Implementation plan
+======================================================================================
 ### Phase A — local changes (~45 min)
 
 1. **`src/gga_agent/config.py`** — add `OPTIONS = os.environ.get('GGA_OPTIONS', 'full')` (`full|basic`).

@@ -85,3 +85,38 @@ Phase B + C+D complete. Results:
    • After exp2 submits: next in priority order is Exp 3 ( GGA_OPENER=0 ), then Exp 4 ( GGA_STUCK=0 ), then Exp 5 ( GGA_OPTIONS=basic ) — one  --env  delta each, ~1/day given the 5/day cap and eval lag.
 
  Ping me when the scores come in (or if you want me to poll  kaggle competitions submissions  periodically in the background).
+ Step-4 Phase C logs
+
+  Exp         │ Delta                    │ Status                                                                                                                                                              │
+ ├─────────────┼──────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 1 (Phase B) │ workspace-full reference │ ✅ Submitted  sub-59342406  — score now landed: 0.055                                                                                                               │
+ ├─────────────┼──────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 2           │  GGA_IMAGE_MAX_SIDE=512  │ ⚠️  Kernel gga-exp2-img512  built & COMPLETE, but  kaggle competitions submit  returned 400 — likely a cap on in-flight submissions while baseline+exp1 were pending │
+ ├─────────────┼──────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 3           │  GGA_OPENER=0            │ ❌ Not started                                                                                                                                                      │
+ ├─────────────┼──────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 4           │  GGA_STUCK=0             │ ❌ Not started                                                                                                                                                      │
+ ├─────────────┼──────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 5           │  GGA_OPTIONS=basic       │ ❌ Not started (the  basic  mode itself was implemented in Phase A)                                                                                                 │
+ └─────────────┴──────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ New development since that log was written: I just checked  kaggle competitions submissions  — both pending scores have landed:
+
+   • Baseline  sub-59336116 : 0.062
+   • Exp 1  sub-59342406 : 0.055
+
+ So the workspace-full agent scored below the unmodified starter baseline (−0.007 — small, possibly within the noise band the doc warns about, <~0.05 treated as noise). Both are still marked  pending  in  log.csv .
+
+ With both slots now free, the exp2 submission should succeed — the ready command is in  execution-logs.md  line 79:
+
+ 
+   kaggle competitions submit -c generalist-gaming-agent -k dilipbdilipb/gga-exp2-img512 -v 1 -f submission.parquet -m "exp2 img512"
+
+    Done. Summary:
+
+   •  experiments/log.csv  updated: baseline  sub-59336116  → 0.062, exp1  sub-59342406  → 0.055 (−0.007 vs baseline, within the doc's noise band).
+   • Exp 2 submitted:  sub-59374563  ( gga-exp2-img512 ,  GGA_IMAGE_MAX_SIDE=512 ) — status PENDING, accepted after the earlier 400 cleared. 4 submissions remain today.
+   • Added a pending row for exp2 in  log.csv .
+
+ Next per the plan: Exp 3 ( GGA_OPENER=0 ), then Exp 4 ( GGA_STUCK=0 ), then Exp 5 ( GGA_OPTIONS=basic ) — one per day given eval+lag. Exp 2's score lands in ~12 h; worth checking whether halving image size actually cut the ~0.9 s
+ latency before burning more submissions.
