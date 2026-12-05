@@ -120,3 +120,53 @@ Phase B + C+D complete. Results:
 
  Next per the plan: Exp 3 ( GGA_OPENER=0 ), then Exp 4 ( GGA_STUCK=0 ), then Exp 5 ( GGA_OPTIONS=basic ) — one per day given eval+lag. Exp 2's score lands in ~12 h; worth checking whether halving image size actually cut the ~0.9 s
  latency before burning more submissions.
+ 
+----------------------------------------------------------------
+ Smoke test passed. Summary:
+
+ Result:  off_line , 1 minute → ok, 295 steps, score  None  (expected — score readers are withheld locally).
+
+ What I did:
+
+   • Created  dataset/minimal_agent.py  — a minimal  Agent  class returning  Action("skip")  each step, exercising the full harness IPC (load → obs/tools → action reply).
+   • Ran from the dataset root:  python -m gga.runner --agent minimal_agent.py --minutes 1 --game off_line  with  GGA_HEADLESS=1 .
+   • Artifacts at  dataset/runs/20261205_051255_minimal_agent/off_line/  (episode.json, steps.jsonl, final.jpg, video/).
+
+ Environment notes:
+
+   • The harness is POSIX-only; native Windows Python fails on  SIGHUP / SIGKILL / getloadavg / pass_fds / killpg . I added small compat shims to  dataset/gga/runner.py  (gitignored,
+     local-only), but the deeper blockers (fd passing, process-group kills) made a full Windows port impractical.
+   • Instead I ran it in WSL Ubuntu: created  ~/gga-venv , installed  requirements.txt ,  playwright install chromium , and  playwright install-deps chromium . That path works cleanly —
+     use it for future local runs:
+
+ 
+   wsl.exe -d Ubuntu -- bash -lc "cd /mnt/e/Workspace/python-ws/gga_workspace/dataset && \
+     GGA_HEADLESS=1 ~/gga-venv/bin/python -m gga.runner --agent <agent.py> --minutes 1 --game off_line"
+ 
+
+ Or via the repo wrapper from Windows with  GGA_DATASET  pointed appropriately — though  scripts/run_local.py  invokes  python , which doesn't exist on PATH here; the venv python works if
+ called directly.
+----------------------------------------------------------------
+ After the Step-4 experiments (Exps 1–5, plus optional Exp 6 combining the best deltas), the plan moves to Step 6: Plan the final choice — and there are no more experiments after that;
+ it's a selection decision.
+
+ What happens next, per  step-by-step-execution.md :
+
+   1. Pick the winning config. For each completed experiment, keep the variant that scored best (or was neutral-but-safer), update  experiments/log.csv , and re-rank. The end state is one
+      agent configuration — the combination of  GGA_*  settings (opener, stuck recovery, options mode, image size) that won.
+   2. Validate robustness, not just score. The selection rule from the doc (line 275–276): the final candidate must show all games reaching terminal status — low refusals, no stuck storms
+      — across the four public games. A config that wins on public score but stalls on a hidden-style game is rejected. This matters because:
+   3. The private leaderboard decides the ranking. Public leaderboard = 4 known games; private = 16 unseen games. Public scores are explicitly called "a weak guide" — a config tuned to
+      the 4 public games can overfit and do poorly on the hidden 16.
+   4. Submit final candidates. Kaggle typically lets you pick 2 final submissions for scoring. Choose them by the robust-across-all-games rule, not the highest public number — e.g., best
+      overall config + a safer fallback variant.
+   5. Deadlines: team merger Feb 22, 2027; final submission Mar 1, 2027. So there's a long runway — the binding constraint is the ~1 submission/day cadence, not the deadline. If early
+      experiments finish quickly, remaining budget could go to Exp 6 (combination test) or extra robustness checks on borderline configs.
+
+ Also still open from earlier steps: the workspace-vs-baseline comparison decision (whether the added machinery — opener, stuck recovery, new action space — actually beats the unmodified
+ starter, given exp1 already scored below baseline at 0.055 vs 0.062). If no experiment beats baseline convincingly, the fallback is submitting the plain starter/Drex config as a final
+ pick.
+
+
+
+ 
