@@ -420,3 +420,244 @@ Phase B + C+D complete. Results:
 
  Phase 1 is now fully closed: harness verified, both anchors submitted (Drex 0.062, LLM pending),  eval_local.py  working on both dataset and testbed roots, and a 16-game unseen-game
  testbed operational. Results saved to  experiments/eval_testbed_smoke.json .
+==========================================================
+ what is LLM starter anchor score step about ?
+
+ It's the second half of Step 1.2 — Anchor Submissions in the plan doc (Phase 1).
+
+ The competition provides two official starter notebooks, not one:
+
+   1. Drex Max Decision Model starter — the fast decision-model baseline. You already submitted this unmodified → public LB 0.062.
+   2. LLM-based starter — a different architecture:  martynaplomecka/gga-starter-gemma-4-31b-on-transformers , which uses a Gemma 4 31B LLM (via transformers, internet off) instead of the
+      Drex decision model.
+
+ "Anchor" means submitting each starter unmodified purely to record its public leaderboard score — no changes, just  Save & Run All  → Submit. The purpose:
+
+   • Baseline reference: every later experiment is judged against these numbers. Your workspace agent (exp1 = 0.055) is currently being compared to the Drex anchor (0.062).
+   • Architectural diversity data point: the two starters represent the two ends of the design space — fast-but-shallow (Drex) vs. slow-but-reasoning (LLM). Knowing both scores tells you
+     which direction the hidden 16-game Private LB likely rewards, and it's directly relevant to the plan's Phase 6 requirement to pick two architecturally diverse final submissions.
+   • Pipeline verification: confirms a second, heavier model (31B, ~15 min startup vs ~8 min) still fits the 15-minute startup / offline constraints.
+
+ What you did: pulled that notebook, pushed it unmodified as  dilipbdilipb/gga-llm-starter-baseline , kernel completed, submitted as sub-59380481 on 2026-12-05 ~07:32 UTC. The only
+ pending part is the score itself — it takes ~5.3 h of game time + ~6 h leaderboard lag, so it should be visible soon. Once it lands, log it in  experiments/log.csv  next to the Drex
+ 0.062 row.
+
+ ======================================================================
+
+ Q. Should we use drex mac decision model or LLM based starter , with technical perspective in detail ?
+
+ Good question — let me look at the actual starter implementations before answering, since the technical details matter here.
+
+ ✓ ls src/gga_agent src/gga_agent/policies 2>/dev/null; wc -l kaggle/starter/*.ipynb kaggle/llm_starter/*.ipynb dataset/minimal_agent.py 2>/dev/null
+ ✗ powershell.exe -NoProfile -Command "python -c \" (+9 lines) · Exited with code 1
+ ✓ powershell.exe -NoProfile -Command "python -X utf8 -c \" (+9 lines)
+ ✓ Read .\nb_dump.txt · 271 lines
+
+ Short answer: neither alone — the plan's own thesis says use Drex as System 1 and a VLM like Gemma as async System 2. But here's the detailed technical breakdown of why, based on the
+ actual starter code.
+
+ How they differ mechanically
+
+ ┌──────────────┬───────────────────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┐
+ │              │ Drex Max starter                                                                  │ Gemma 4 31B starter                                                                 │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ Model type   │ Custom decision model — one forward pass → 255-way softmax over a fixed action    │ General VLM — autoregressive JSON generation ( {"tool":..., "params":...} )         │
+ │              │ set                                                                               │                                                                                     │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ Action space │ Fixed:  wait  + 59 key-holds + 195 clicks on a 15×13 grid                         │ Free-form: any tool, any coordinate on a 0–999 normalized grid, timed  sequence     │
+ │              │                                                                                   │ steps                                                                               │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ Latency      │ Measured: median 0.896 s, p95 1.07 s                                              │ Unmeasured on this comp; 4-bit 31B decode is typically ~1.5–4 s+ per reply even     │
+ │              │                                                                                   │ with prompt lookup (~2× speedup claimed)                                            │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ Output risk  │ Argmax over valid options — cannot emit invalid actions, low variance             │ Free text → JSON parse failures →  skip ; can hallucinate keys/coords (needs        │
+ │              │                                                                                   │ validation)                                                                         │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ Reasoning    │ None — picks an action, no explanation, no plan                                   │ Can read the brief, infer rules, describe strategy, ground exact UI buttons         │
+ ├──────────────┼───────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+ │ VRAM         │ ~18–24 GB                                                                         │ ~18–20 GB (QAT W4A16) + KV cache                                                    │
+ └──────────────┴───────────────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┘
+
+ Why Drex alone caps out (your exp1 = 0.055)
+
+   • Coarse clicks: 15×13 grid = each cell is ~6.7% × 7.7% of the screen. Small UI buttons (Start, Upgrade, Retry) are routinely missed — this is killer on the 28 hidden games, many of
+     which are menu/UI-heavy.
+   • No temporal memory: single frame + previous action. No velocity, no "did my last action work" beyond  last_action.ok .
+   • Wasted slots: keyboard-only games waste ~195 click options; mouse-only games waste ~59 key options. Your  action_space.py  already fixes this.
+   • 0.9 s median latency vs the 200 ms decision cadence ( CADENCE=4  @ 20 FPS) — every decision lands ~4 grid points stale. That's a constant handicap until you attack it (your planned
+     Exp 2:  GGA_IMAGE_MAX_SIDE=512 ).
+
+ Why Gemma alone also caps out
+
+   • Latency is fatal synchronously. At 200 ms cadence, a 2–4 s reply means the game state has moved 10–20 decision points. It can emit  sequence  macros to cover the gap, but every turn
+     is still stale — strictly worse than Drex's ~0.9 s.
+   • Variance: greedy decoding helps, but JSON parsing, coordinate scaling (0–999 → pixels), and invalid-key hallucinations add failure modes Drex structurally can't have.
+   • Where it genuinely wins: reading  obs.info['description'] / controls , inferring hidden rules in the first 45 s, producing exact (x,y) button coordinates, and writing a strategy card
+     — i.e., exactly the System 2 planner role in your plan doc.
+
+ The technically correct architecture (what the doc recommends)
+
+ 
+   System 1 (every 200ms):  Drex Max — fast reflex, constrained action space
+   System 2 (every 3–5s, background thread):  Gemma-class VLM — strategy card,
+                            UI grounding, stuck-state recovery
+ 
+
+ They co-reside in the 96 GB VRAM (~24 GB + ~30 GB + headroom). This is also why the plan wants two diverse final submissions — a pure-Gemma variant is a legitimate Submission B hedge.
+
+ Practical recommendation
+
+   1. Keep Drex as your System 1 in  agent.py  — it's already built, verified end-to-end ( policy=drex  in telemetry), and its failure modes are bounded.
+   2. Don't submit the raw Gemma starter as your main agent — but do collect its anchor score (sub-59380481, pending). It's valuable data: if it scores surprisingly well despite latency,
+      the hidden games reward reasoning over reflexes; if it flops, that confirms the hybrid thesis.
+   3. Phase 3 work: package a quantized VLM (the Gemma 4 31B QAT weights or a 14B alternative) as an async planner writing a  <120 token  strategy card — never in the decision path.
+   4. Meanwhile, fix Drex's two biggest levers first (they're Phase 2, already underway): latency (0.9 s → target <0.5 s) and the coarse click grid.
+
+ One caveat: Gemma's real per-reply latency on the RTX Pro 6000 is still unmeasured — the pending anchor run's notebook output will show it. If it turns out to be ~1.5 s rather than 4 s,
+ a synchronous Gemma-with-sequences variant becomes a more interesting Submission B hedge than the doc assumed.
+  Not yet — it's submitted but still awaiting a score.
+
+ The LLM starter step (Step 1.2, second anchor) was executed:
+
+   • Pushed unmodified as  dilipbdilipb/gga-llm-starter-baseline  (Gemma 4 31B, GPU, internet off)
+   • Submitted as  sub-59380481  at 2026-12-05 07:32 UTC
+   • Current status: PENDING — no public score yet
+
+ Current submission status:
+
+ ┌──────────┬───────────────────────────────┬──────────┬─────────────┐
+ │ ref      │ description                   │ status   │ publicScore │
+ ├──────────┼───────────────────────────────┼──────────┼─────────────┤
+ │ 59380481 │ LLM starter anchor (Step 1.2) │ PENDING  │ —           │
+ ├──────────┼───────────────────────────────┼──────────┼─────────────┤
+ │ 59374563 │ exp2 img512                   │ PENDING  │ —           │
+ ├──────────┼───────────────────────────────┼──────────┼─────────────┤
+ │ 59342406 │ exp1 full agent               │ COMPLETE │ 0.055       │
+ ├──────────┼───────────────────────────────┼──────────┼─────────────┤
+ │ 59336116 │ Drex starter anchor           │ COMPLETE │ 0.062       │
+ └──────────┴───────────────────────────────┴──────────┴─────────────┘
+
+ So the step is done in terms of submission, but the anchor score isn't recorded until Kaggle finishes scoring it. Want me to poll until it completes?
+
+
+ which next step we can start without waiting for score ?
+
+ ✓ Read last 120 lines in .\execution-logs.md
+ ✓ Read lines 1-100 in .\Phase 1-W1-2.md
+ ✓ Searched for phase\|step\|next in .\execution-logs.md
+
+ Phase 1 is fully closed — all four items done. The pending scores (LLM anchor + exp2) only gate decisions, not work. Here's what's unblocked:
+
+ Highest value right now — local pre-screening of Exp 3/4/5
+
+ Per the plan, the next submissions are Exp 3 ( GGA_OPENER=0 ), Exp 4 ( GGA_STUCK=0 ), Exp 5 ( GGA_OPTIONS=basic ) — one per day given the 5/day cap and ~6h eval lag. Before burning a
+ submission slot on each, you can run them locally for free:
+
+   •  scripts/eval_local.py  on the 16-game testbed with each flag delta — compare refused counts, motion%, stuck events, decision latency
+   • This tells you which single delta is most likely to beat exp1's 0.055, so the next submission isn't a guess
+
+ Other unblocked work
+
+   1. Latency attack (the real Phase 2 lever) — exp1's ~0.9s median vs 200ms cadence is the biggest handicap. Local profiling of  agent.py  decision path (image resize, tokenization,
+      model call) can identify where the time goes before exp2's score confirms whether  GGA_IMAGE_MAX_SIDE=512  helped.
+   2. VLM planner feasibility (Phase 3 prep) — verify Gemma 4 31B QAT loads/runs locally or document what the anchor notebook's latency numbers show once it completes; the async System-2
+      planner design depends on it.
+   3. exp2 log analysis — its Kaggle kernel output ( kaggle kernels output ) has telemetry even before the LB score lands, so you can already see whether image size cut latency.
+
+ My recommendation: start with local eval_local.py runs of the Exp 3/4/5 deltas on the testbed — it directly feeds the next submission decision and needs nothing from Kaggle. Want me to
+ kick that off?
+
+ we already completed local run of 16-game testbed and extracted counts,motion%,stuck events,decision latency . Please check.
+
+ ✓ ls experiments/ && cat experiments/eval_testbed_smoke.json experiments/eval_local_baseline.json 2>/dev/null | head -100
+ ✓ python3 - <<'EOF' (+7 lines)
+
+ Confirmed — I read both eval JSONs. Here's what the local runs actually show, with an important caveat:
+
+  eval_testbed_smoke.json  (16 unseen HTML5 games) — all  ok , 0 refused, ~299 steps each:
+
+ ┌────────────────────────────────────┬─────────┬────────────────────────────────────────────────────────┐
+ │ game                               │ motion% │ notes                                                  │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ tb_roulette                        │ 0.0     │ zero visual progress — effectively stuck the whole run │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ tb_chess                           │ 3.7     │ near-static                                            │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ tb_2048                            │ 14.4    │ low but plausible for a puzzle game                    │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ tb_cavebots*                       │ 6.4     │ (in baseline file) near-static                         │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ tb_breakout / tb_snake / tb_tetris │ 39–56   │ moderate                                               │
+ ├────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────┤
+ │ rest                               │ 80–100  │ healthy                                                │
+ └────────────────────────────────────┴─────────┴────────────────────────────────────────────────────────┘
+
+  eval_local_baseline.json  (4 dataset games) — all ok, 0 refused.
+
+ The caveat: these runs used the scripted fallback policy, not Drex — median latency ~0.01–0.02s is impossible for the real model (Kaggle measured ~0.9s). Locally  model  doesn't exist so
+ GGA_POLICY=auto  →  ScriptedPolicy . So:
+
+   • ✅ Valid as a harness/generalisation check: protocol works on unseen games, no crashes, no refusals
+   • ⚠️ Cannot rank Exp 3/4/5 deltas ( GGA_OPENER ,  GGA_STUCK ,  GGA_OPTIONS ) — those only matter to Drex's decision quality, which isn't exercised locally
+   • The stuck events aren't in the JSON ( stuck=- ), and motion% is a weak proxy — tb_roulette at 0.0% and tb_chess at 3.7% are worth a video spot-check but may be legitimately static
+     games
+
+ So the honest answer: local testbed work is done, but it doesn't unblock the Exp 3/4/5 submission decision — that still needs either the exp2 score or accepting the plan's one-delta-per-
+ day cadence blind. The genuinely unblocked work remaining is latency profiling of the Drex decision path (code-level, doesn't need the model) or Phase 3 VLM planner prep. Want me to
+ profile the decision path?
+
+
+ Latency attack (the real Phase 2 lever)
+ Prepare plan for Latency attack (the real Phase 2 lever) in Phase 2-W3-5.md file, add all technical details , commands etc with verification parameters , tests.
+ Read .\src\gga_agent\agent.py · 106 lines
+ ✓ Read .\src\gga_agent\policies\drex.py · 45 lines
+ ✓ Read .\src\gga_agent\config.py · 20 lines
+ ✓ grep -rn "DecisionModel\|def predict\|readout" kaggle/ dataset/ --include="*.py" -l 2>/dev/null | head; grep -rn "class DecisionModel\|def predict" kaggle/starter/*.ipynb nb_dump.txt …
+ ✓ grep -rn "DecisionModel\|predict\|readout" dataset/kaggle_evaluation/gga/gga_inference_server.py | head -20; ls dataset/kaggle_evaluation/gga/ dataset/kaggle_evaluation/ 2>/dev/null
+ ✓ Searched for DecisionModel\|def predict\|readout\|safetensors\|dtype\|half\|float16\|cuda\|device in .\nb_dump.txt
+ ✓ sed -n 25,80p nb_dump.txt; grep -n "import\|DecisionModel\|weights\|model" nb_dump.txt | sed -n 1,30p
+ ✓ Read lines 80-135 in .\nb_dump.txt
+ ✓ grep -n "DecisionModel\|predict\|readout\|weights\|dtype\|cuda\|device\|compile\|batch" kaggle/build_notebook.py | head -40; wc -l kaggle/build_notebook.py
+ ✓ Read .\kaggle\build_notebook.py · 92 lines
+ ✓ find / -name "readout.safetensors" 2>/dev/null | head; find . dataset kaggle -name "*.py" | xargs grep -ln "class DecisionModel" 2>/dev/null; ls ~/.kaggle 2>/dev/null; find /mnt/c/Use…
+ ✓ grep -rn "predict\|DecisionModel\|weights" kaggle/drex_check_out/agent.py kaggle/drex_check_out/gga_pkg/gga_agent/policies/drex.py kaggle/exp2_out/gga_pkg/gga_agent/policies/drex.py 2…
+ ✓ head -60 kaggle/drex_check_out/gga-drex-check.log; echo ---; tail -40 kaggle/drex_check_out/gga-drex-check.log; echo ---; head -3 kaggle/drex_check_out/submission.parquet 2>/dev/null;…
+ ✓ ls kaggle/drex_check_out/agent_logs/ kaggle/exp2_out/ 2>/dev/null; find kaggle -name "*.jsonl" | head; find kaggle -name "*.log" -exec wc -l {} \;
+ ✓ head -3 kaggle/drex_check_out/agent_logs/agent_1796375440_65.jsonl; wc -l kaggle/*/agent_logs/*.jsonl kaggle/*/*/agent_logs/*.jsonl 2>/dev/null; python3 - <<'EOF' (+9 lines)
+ ✓ find . -iname "*drex*" -o -iname "*nace*" | head; grep -rn "drex\|nace" workspace-info.md README.md | head -20
+ ✓ sed -n 30,80p README.md; sed -n 70,100p workspace-info.md; ls tests/; grep -rn "latency\|reply_s\|time" dataset/kaggle_evaluation/gga/gga_inference_server.py | head -20
+ ✓ Read .\dataset\kaggle_evaluation\gga\gga_inference_server.py · 302 lines
+ ✓ grep -n "cadence\|CADENCE\|200\|reply\|timeout\|90" dataset/kaggle_evaluation/gga/gga_inference_server.py dataset/kaggle_evaluation/core/base_gateway.py dataset/kaggle_evaluation/gga_…
+ ✓ Read lines 560-680 in .\dataset\kaggle_evaluation\gga_gateway.py, lines 55-115 in .\dataset\kaggle_evaluation\gga_gateway.py
+
+ I have the full picture now. Key facts gathered:
+
+   • Cadence: grid point every 4 frames = 200ms @ 20fps; reply lands at first grid point after arrival → latency is quantized up to +200ms
+   • Measured (from  kaggle/drex_check_out/agent_logs ): median 0.896s, p95 1.072s, max 5.5s (warmup) with  GGA_IMAGE_MAX_SIDE=768 
+   • Decision path:  agent.py:_step  →  DrexPolicy.choose  → PIL JPEG decode →  thumbnail(768)  →  model.predict([{state, question, images:[frame]}])  → mask bad options → argmax. The
+     model internals live in the  nace-ai/drex-max  Kaggle model input ( drex_max/model.py ), not yet inspected locally
+   • exp2 ( GGA_IMAGE_MAX_SIDE=512 ) telemetry file is empty — still running/pending
+   • Gateway records  cadence_stats  per game — usable as verification signal
+
+
+   =================================================== Phase 2 W3-5================================================================
+   Done — W1 completed and the plan updated with real model internals. Summary of what  drex_max/model.py  revealed:
+
+ Architecture: Qwen3.5 27B hybrid (Gated DeltaNet linear attention + bidirectional full attention), bf16, SDPA,  use_cache=False  enforced — every decision is a full prefill, no KV reuse possible.
+
+ Per-call path:  predict  =  prepare  (CPU: chat-template render of all ~255 option labels + tokenize + image preprocess) +  forward  (one 27B GPU pass → 255-way readout → softmax). Exact split still unknown — that's what W2's  [la
+ tprof]  instrumentation measures.
+
+ Concrete levers now in the plan (priority order):
+
+   1. L1 image size — exp2 (512) already in flight; vision tokens ∝ pixels
+   2. L3 torch.compile — biggest kernel lever, but needs dynamic shapes to avoid recompile storms across 32 games
+   3. L2 8-bit —  DecisionModel(weights, load_in_8bit=True)  exists as a constructor flag (~26GB vs ~54GB); needs bitsandbytes wheel check in  kit/wheels 
+   4. L1b option count —  GGA_OPTIONS=basic  shortens the prompt and is already Exp 5, so its latency delta comes free
+   5. L4/L5 — static-prefix token caching / cheaper prepare, only if profiling shows  prepare  >100ms
+
+ Also confirmed: multi-image input is supported ( obs.frames / obs.history  viable for a future motion experiment), and  max_image_pixels  is a second image cap inside the processor.
+
+ Files: plan at  Phase 2-W3-5.md , model source saved to  kaggle/drex_model/code/drex_max/model.py  (+  requirements.txt ).
+
+ Next unblocked actions: pull exp2's  agent_logs  for the img512 latency delta, and implement the W2  [latprof]  instrumentation. Want me to do either?

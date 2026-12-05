@@ -1,0 +1,271 @@
+============================== kaggle/starter/gga-starter-drex-max-decision-model.ipynb 8 cells
+--- cell 0 markdown 947 chars ---
+# GGA Starter: Drex Max Decision Model
+
+A complete agent you can submit as it is, and a place to start your own. Drex Max, Nace.AI's open decision model,
+looks at the game's screen and picks one of 255 actions a turn. It writes no reply: one forward pass gives every action
+a probability, and the agent plays the most probable one.
+
+| Step | What it does |
+|---|---|
+| **1. Setup** | Installs Chromium and loads Drex Max. 1 to 3 minutes. |
+| **2. The agent** | `Agent.step(obs, tools)` returns one `Action`. This is the part to change. |
+| **3. Play** | Plays one public game here, live, so you can watch your agent. |
+| **4. Submit** | Hands the agent to the competition. |
+
+Run the cells in order. Inputs: the competition data (its `kit/` holds Playwright, Chromium and its system packages)
+and `nace-ai/drex-max` (Drex Max's weights and loader code, under the Nace.AI Open RAIL-M license).
+Accelerator: RTX Pro 6000. Internet: off.
+
+## 1. Setup
+--- cell 1 code 2671 chars ---
+import contextlib, io, os, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tqdm import tqdm
+
+PIECE = 64 * 2**20
+
+root = Path('/kaggle/input')
+harness = next(root.rglob('gga/protocol.py')).parents[1]
+weights = next(root.rglob('readout.safetensors')).parent   # Drex Max: the model, its 255-way readout and loader code
+kit = next(root.rglob('kit/wheels')).parent
+
+
+def tick(bar):
+    while not bar.disable:   # redraws the bar every second, so its clock runs during steps that block
+        bar.refresh()
+        time.sleep(1)
+
+
+with tqdm(total=100, desc='Installing packages', file=sys.stdout,
+          bar_format='{desc:<20} {percentage:3.0f}%|{bar:30}| {elapsed}') as bar:
+    threading.Thread(target=tick, args=[bar], daemon=True).start()
+    # Chromium installs while Drex loads. The input folder drops executable bits, so it is copied out first.
+    chromium = subprocess.Popen(f'cp -r {kit}/browsers /tmp && chmod -R +x /tmp/browsers'
+                                f' && dpkg -i {kit}/debs/*.deb > /dev/null 2>&1', shell=True)
+    subprocess.run(f'pip install -q --no-index --find-links {kit}/wheels playwright', shell=True, ch
+--- cell 2 markdown 903 chars ---
+## 2. The agent
+
+The competition's interface: `Agent.step(obs, tools)` returns an `Action`. One `Agent` plays every game in turn, and
+the game keeps running while it decides.
+
+Every turn the agent asks Drex Max one multiple-choice question. The screenshot, the game's brief and the previous
+action are the state, and the options are the same 255 actions in every game:
+
+- `wait` lets go of every key and button.
+- 59 keys and key pairs. `hold Space` holds Space until the next turn, and choosing it again presses it again.
+- 195 clicks, one at the centre of every cell of a 15 x 13 grid over the screen: every option the keys leave free.
+
+Drex Max reads the question once and gives every option a probability, and the agent plays the most probable one. To
+change what the agent can do, edit `KEYS` or `GRID`. Drex takes at most 255 options.
+
+`REPLY_SECONDS` only makes a run repeatable. It isn't needed.
+--- cell 3 code 2658 chars ---
+from gga.protocol import Action
+from PIL import Image
+
+REPLY_SECONDS = 1.25  # every reply goes out this long after its screenshot came in (0: as soon as it is ready)
+KEYS = [['Space'], ['Enter'], ['ArrowLeft'], ['ArrowRight'], ['ArrowUp'], ['ArrowDown'], ['w'], ['a'], ['s'], ['d'],
+        ['Shift'], ['Control'], ['Escape'], ['Tab'], ['Backspace'], *[[k] for k in 'bcefghijklmnopqrtuvxyz0123456789'],
+        *[[v, h] for v in ['ArrowUp', 'ArrowDown'] for h in ['ArrowLeft', 'ArrowRight']],
+        *[[v, h] for v in 'ws' for h in 'ad'], *[[k, 'Space'] for k in ['ArrowLeft', 'ArrowRight', 'a', 'd']]]
+GRID = 15, 13         # columns and rows of clicks: 1 wait + 59 keys + 195 clicks fill Drex's 255 options
+
+CELLS = [((c + 0.5) / GRID[0], (r + 0.5) / GRID[1]) for r in range(GRID[1]) for c in range(GRID[0])]
+OPTIONS = {'wait': None,
+           **{'hold ' + ' and '.join(keys): keys for keys in KEYS},
+           **{f'click {x:.0%} {y:.0%}': (x, y) for x, y in CELLS}}
+QUESTION = {'type': 'choice', 'criteria': dict.fromkeys(OPTIONS), 'instructions': (
+    'You are playing the video game in the image. Choose the input that best makes progress in the game. '
+    'hold X holds key X until your n
+--- cell 4 markdown 598 chars ---
+## 3. Play
+
+Plays `GAME` for `PLAY_SECONDS` and shows Drex Max's choices as it goes. `AGENT_VIEW` sets what you see:
+
+- the live game, every frame, about one turn behind (a turn's frames arrive with the next screenshot), or
+- only the screenshots Drex Max makes its decisions on.
+
+All three settings are at the top of the cell. To try other values, change them and rerun this cell. You don't need to repeat steps 1 and 2.
+
+A recording of the run is saved to the output files. The run doesn't report a score, because the competition scores each game by the game's own counter, which isn't read here.
+--- cell 5 code 2849 chars ---
+import queue, threading
+from collections import Counter
+from statistics import median
+from IPython.display import HTML, Image as Frame, display
+from gga.game import Game
+
+GAME = 'asteroid_capitalist'   # the game to play: asteroid_capitalist, blarglike, cavebots or off_line
+PLAY_SECONDS = 30              # how long to play it, in seconds (in the competition a game runs for 10 minutes)
+AGENT_VIEW = False             # False: the live game, every frame; True: only the screenshots Drex decides on
+
+game = Game(GAME, video_dir='/kaggle/working')  # also saves a recording to the output files
+game.initialize({'minutes': PLAY_SECONDS / 60})
+tools = game.tools()
+agent = Agent()
+
+screen = display(HTML('<i>Starting...</i>'), display_id=True)
+status = display(HTML(''), display_id=True)
+live = queue.Queue()   # each turn: (when it came, its frames as (elapsed_s, jpeg), oldest first); None ends play_live
+
+
+def play_live():
+    shown = last = None
+    while (turn := live.get()) is not None:
+        at, batch = turn
+        step = (at - last) / len(batch) if last else 0.05   # a turn's frames, spread over the time the turn took
+        last, start = at, time.time()
+        for i, (elapsed, jpeg) i
+--- cell 6 markdown 671 chars ---
+## 4. Submit
+
+Hands the agent from step 2 to the competition's inference server. To submit, save a version with Save & Run All,
+wait for it to finish, then submit that version to the competition.
+
+- **Save & Run All** writes a placeholder `submission.parquet`, which is what makes the version submittable.
+- **The competition's run** starts this notebook again and plays every game against the agent, one decision at a time.
+  The server must be up within 15 minutes of the start, and one decision may take at most 90 seconds.
+
+After you submit, it takes about 6 hours for your score to appear on the leaderboard, because your agent first plays all 32 games in real time.
+--- cell 7 code 222 chars ---
+from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
+
+Path('/kaggle/working/agent.py').write_text('from __main__ import Agent\n')  # the server loads the agent from this file
+GGAInferenceServer().run()
+============================== kaggle/llm_starter/gga-starter-gemma-4-31b-on-transformers.ipynb 8 cells
+--- cell 0 markdown 865 chars ---
+# GGA Starter: Gemma 4 31B on Transformers
+
+A complete agent you can submit as it is, and a place to start your own. Gemma 4 31B runs in plain transformers
+inside this notebook, looks at the game's screen and answers one action at a time.
+
+| Step | What it does |
+|---|---|
+| **1. Setup** | Installs Chromium and loads Gemma. 1 to 2 minutes. |
+| **2. The agent** | `Agent.step(obs, tools)` returns one `Action`. This is the part to change. |
+| **3. Play** | Plays one public game here, live, so you can watch your agent. |
+| **4. Submit** | Hands the agent to the competition. |
+
+Run the cells in order. Inputs: the competition data (its `kit/` holds Playwright, Chromium and its system packages, and
+compressed-tensors, which reads the 4-bit weights) and `gemma-4-31b-it-qat-w4a16-ct` (Gemma's 4-bit weights).
+Accelerator: RTX Pro 6000. Internet: off.
+
+## 1. Setup
+--- cell 1 code 3195 chars ---
+import contextlib, io, json, os, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tqdm import tqdm
+
+PIECE = 64 * 2**20
+
+root = Path('/kaggle/input')
+harness = next(root.rglob('gga/protocol.py')).parents[1]
+weights = next(root.rglob('gemma-4-31b-it-qat-w4a16-ct/*/model.safetensors')).parent
+kit = next(root.rglob('kit/wheels')).parent
+
+
+def tick(bar):
+    while not bar.disable:   # redraws the bar every second, so its clock runs during steps that block
+        bar.refresh()
+        time.sleep(1)
+
+
+with tqdm(total=100, desc='Installing packages', file=sys.stdout,
+          bar_format='{desc:<20} {percentage:3.0f}%|{bar:30}| {elapsed}') as bar:
+    threading.Thread(target=tick, args=[bar], daemon=True).start()
+    # Chromium installs while Gemma loads. The input folder drops executable bits, so it is copied out first.
+    chromium = subprocess.Popen(f'cp -r {kit}/browsers /tmp && chmod -R +x /tmp/browsers'
+                                f' && dpkg -i {kit}/debs/*.deb > /dev/null 2>&1', shell=True)
+    subprocess.run(f'pip install -q --no-index --find-links {kit}/wheels playwright compressed-tensors',
+                   sh
+--- cell 2 markdown 814 chars ---
+## 2. The agent
+
+The competition's interface: `Agent.step(obs, tools)` returns an `Action`. One `Agent` plays every game in turn, and
+the game keeps running while it decides. Gemma answers in the game's own format, `{"tool": ..., "params": ...}`. The
+agent writes the reply's first characters, `{"tool":"`, so Gemma names an action right away, and plays `skip` (change
+nothing) when a reply is not JSON. Gemma's coordinates are on the 0-999 grid it reads images with, which the agent
+scales to the game's pixels.
+
+Prompt lookup makes replies about twice as fast and leaves them the same: it guesses the next tokens from the
+prompt's own text (the rules' examples, the previous action) and Gemma checks the whole guess in one pass.
+
+Greedy decoding and `REPLY_SECONDS` only make a run repeatable. Neither is needed.
+--- cell 3 code 3124 chars ---
+from gga.protocol import Action
+from PIL import Image
+
+REPLY_SECONDS = 1.25   # every reply goes out this long after its screenshot came in (0: as soon as it is ready)
+START = '{"tool":"'    # the reply's first characters, written by the agent
+
+RULES = '''You play a real-time browser game from screenshots. The game keeps running while you decide.
+Goal: the highest score described in the brief. Reply with one JSON action:
+
+{"tool":"click","params":{"x":500,"y":500}}
+    left click at x, y
+{"tool":"move","params":{"x":500,"y":500}}
+    move the pointer to x, y without clicking
+{"tool":"press_key","params":{"key":"Space"}}
+    press a key once
+{"tool":"sequence","params":{"steps":[{"keys":["w","a"],"buttons":["left"],"x":500,"y":500,"duration_ms":0}]}}
+    keep these keys and the left mouse button down, with the pointer at x, y, until your next action
+    (keys or buttons may be empty lists)
+
+Coordinates are on a 0-999 grid over the image: x from 0 (left edge) to 999 (right edge), y from 0 (top edge)
+to 999 (bottom edge). If a menu or game-over screen shows, start the game the way the brief or the screen says.'''
+
+
+def to_pixels(params, width, height):
+    for target in [params, *para
+--- cell 4 markdown 477 chars ---
+## 3. Play
+
+Plays `GAME` for `PLAY_SECONDS` and shows what Gemma answers. `AGENT_VIEW` picks the picture: the live game, every frame,
+about one turn behind (a turn's frames come with the next screenshot), or only the screenshots Gemma decides on. All three are set at the top of the cell: change them and run the cell again; steps 1 and
+2 need not repeat. A recording is saved to the output files. The competition scores a game by its own counter, which
+this run does not read.
+--- cell 5 code 3151 chars ---
+import queue, threading
+from collections import Counter
+from statistics import median
+from IPython.display import HTML, Image as Frame, display
+from gga.game import Game
+
+GAME = 'asteroid_capitalist'   # the game to play: asteroid_capitalist, blarglike, cavebots or off_line
+PLAY_SECONDS = 30              # how long to play it, in seconds (in the competition a game runs for 10 minutes)
+AGENT_VIEW = False             # False: the live game, every frame; True: only the screenshots Gemma decides on
+
+# The competition's run skips this game: it would only delay step 4, where the server must be up within 15 minutes.
+if not os.getenv('KAGGLE_IS_COMPETITION_RERUN'):
+    game = Game(GAME, video_dir='/kaggle/working')  # also saves a recording to the output files
+    game.initialize({'minutes': PLAY_SECONDS / 60})
+    tools = game.tools()
+    agent = Agent()
+
+    screen = display(HTML('<i>Starting...</i>'), display_id=True)
+    status = display(HTML(''), display_id=True)
+    live = queue.Queue()   # each turn: (when it came, its frames as (elapsed_s, jpeg), oldest first); None ends play_live
+
+
+    def play_live():
+        shown = last = None
+        while (turn := live.get()) is not None:
+   
+--- cell 6 markdown 526 chars ---
+## 4. Submit
+
+Hands the agent from step 2 to the competition's inference server. To submit, save a version with Save & Run All,
+wait for it to finish, then submit that version to the competition.
+
+- **Save & Run All** writes a placeholder `submission.parquet`, which is what makes the version submittable.
+- **The competition's run** starts this notebook again and plays every game against the agent, one decision at a time.
+  The server must be up within 15 minutes of the start, and one decision may take at most 90 seconds.
+--- cell 7 code 222 chars ---
+from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
+
+Path('/kaggle/working/agent.py').write_text('from __main__ import Agent\n')  # the server loads the agent from this file
+GGAInferenceServer().run()

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import io
 import sys
+import time
 
 from PIL import Image
 
@@ -33,11 +34,31 @@ class DrexPolicy:
         self.question = {'type': 'choice', 'criteria': dict.fromkeys(self.names), 'instructions': INSTRUCTIONS}
 
     def choose(self, obs, options, ctx):
+        t0 = time.perf_counter()
         frame = Image.open(io.BytesIO(obs.image)).convert('RGB')
+        t_decode = time.perf_counter() - t0
+        t0 = time.perf_counter()
         frame.thumbnail((config.IMAGE_MAX_SIDE, config.IMAGE_MAX_SIDE))
+        t_resize = time.perf_counter() - t0
         state = (f"Brief: {obs.info.get('description', '')}\nControls: {obs.info.get('controls', '')}\n"
                  f"Previous action: {ctx['previous_action']}")
-        probs = list(self.model.predict([{'state': state, 'question': self.question, 'images': [frame]}])[0])
+        row = {'state': state, 'question': self.question, 'images': [frame]}
+        if config.LATENCY_PROF:
+            import torch
+            t0 = time.perf_counter()
+            batch = self.model.prepare([row])
+            t_prepare = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            with torch.inference_mode():
+                logits = self.model(batch)
+            t_forward = time.perf_counter() - t0
+            seq = batch.inputs['input_ids'].shape[1]
+            print(f"[latprof] decode={t_decode*1e3:.0f}ms resize={t_resize*1e3:.0f}ms "
+                  f"prepare={t_prepare*1e3:.0f}ms forward={t_forward*1e3:.0f}ms "
+                  f"seq={seq} img={frame.size}", flush=True)
+            probs = list((logits / self.model.temperature).softmax(-1)[0].cpu().tolist())
+        else:
+            probs = list(self.model.predict([row])[0])
         for i, name in enumerate(self.names):          # never repeat an option the harness refused
             if name in ctx['bad']:
                 probs[i] = -1.0
