@@ -290,3 +290,18 @@ Rules:
   (< ~0.05) as noise, not signal.
 - `basic` mode is an approximation of the starter's option set, not identical — interpret Exp 5 as
   "simple vs rich options", not a perfect starter clone (the real baseline score already covers that).
+
+---
+
+## Step 1.4 — unseen-game testbed (status, 2026-12-06)
+
+Testbed now has **19 games** (`testbed/games.json` + `testbed/assets/`, assets gitignored). Genre counts:
+Action 4, Arcade 4, Puzzle 4, Platformer 2, Strategy 2, Racing 1, Simulation 1, Adventure 1.
+Added 2026-12-06: `tb_roguelike` (Adventure/Battery Dungeon), `tb_lanedef` (Strategy/Lane Defense,
+viewport 1600x900 honored via per-game `viewport` in spec.py), `tb_arena` (Action/Arena Gunner).
+All three smoke-tested ok through `eval_local.py --root testbed` (scripted policy, 0 refused).
+
+Still open: the real competition genre list is only partially known (4 of ~10 confirmed from
+`dataset/games.json`: Action, Adventure, Strategy, Racing — the other genres come from the 16 hidden
+Private LB games). Remaining coverage gaps: games for the unknown genres and a second Racing title,
+plus a real Drex run on the testbed via Kaggle (only the scripted policy has run so far).

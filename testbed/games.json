@@ -1,6 +1,9 @@
 {
   "comment": "GGA unseen-generalisation testbed (plan Step 1.4): open-source HTML5 games across genres, served by the same gga harness. Not part of the competition; for local agent validation only.",
-  "default_viewport": [1600, 1000],
+  "default_viewport": [
+    1600,
+    1000
+  ],
   "default_minutes": 2,
   "games": {
     "tb_asteroids": {
@@ -144,6 +147,37 @@
       "description": "Casino-style roulette wheel.",
       "controls": "Click the betting layout and spin controls with the mouse.",
       "entry": "Simulation/roulette/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_roguelike": {
+      "title": "Battery Dungeon",
+      "genre": "Adventure",
+      "description": "Traverse a turn-based dungeon, gathering nutrients from flowers and batteries for power, and take the stairs down before the battery runs out. Score is the current floor number times the nutrients gathered.",
+      "controls": "Press any key to begin; use the arrow keys for one grid step per press (presses made while a step is still animating are ignored). Every move, including bumping a wall, costs battery. When the battery reaches 0 the run ends: a small line of text, \"== MISSION OVER == Press 'R' to restart! ==\", appears at the left edge; press R to play again.",
+      "entry": "Adventure/tb_roguelike/index.html",
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_lanedef": {
+      "title": "Lane Defense",
+      "genre": "Strategy",
+      "description": "Hold off a growing stream of attackers from the east. Build turrets, generators and walls on the build spots. Score is the number of whole seconds your core survives.",
+      "controls": "Click PLAY. Hover a build spot and press Q (turret), W (generator) or E (wall); left-click a damaged building to repair it. After a defeat click OK, then PLAY.",
+      "entry": "Strategy/tb_lanedef/index.html",
+      "viewport": [
+        1600,
+        900
+      ],
+      "split": "testbed",
+      "minutes": 2
+    },
+    "tb_arena": {
+      "title": "Arena Gunner",
+      "genre": "Action",
+      "description": "Survive a swarm of chasing enemies while shooting them. Score is the dollars earned from kills; maximize it.",
+      "controls": "Click Play to start. Use WASD or arrow keys to move, move the mouse to aim, and hold the left mouse button to fire continuously (a click fires one shot). When the last life is lost the menu returns; click Play again.",
+      "entry": "Action/tb_arena/index.html",
       "split": "testbed",
       "minutes": 2
     }
