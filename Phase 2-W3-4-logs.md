@@ -2594,6 +2594,66 @@ what is kaggle kernel slugs
 
 
 
+ All 16 restored games pass smoke tests. Committing the final eval artifact.
+
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && git status --short | head && git add -A && git -c user.name="Devin" -c user.email="158243242+devin-ai-integration[bot]@users.noreply.github.com" commit -m "$(cat <<'EOF' (+10 lines)
+
+ Done — all 16 games refetched, committed, and verified. Working tree clean.
+
+ What I did
+
+ Reconstructed the upstream sources (the original clone commands weren't fully logged) — 10 games turned out to be from jakesgordon's  javascript-*  suite:
+
+ ┌──────────────────────────────┬───────────────────────────────────────────────────────────┐
+ │ Testbed dir                  │ Source repo                                               │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Action/asteroids             │ dmcinnes/HTML5-Asteroids                                  │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Action/delta, gauntlet       │ jakesgordon/javascript-delta, -gauntlet                   │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Arcade/breakout, pong, snake │ jakesgordon/javascript-breakout, -pong, -snakes           │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Arcade/pacman                │ daleharvey/pacman                                         │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Puzzle/tetris, boulderdash   │ jakesgordon/javascript-tetris, -boulderdash               │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Puzzle/g2048                 │ gabrielecirulli/2048                                      │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Puzzle/hextris               │ Hextris/hextris                                           │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Platformer/tiny, tower       │ jakesgordon/javascript-tiny-platformer, -tower-platformer │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Racing/outrun                │ jakesgordon/javascript-racer ( v4.final.html  entry)      │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Strategy/chess               │ kbjorklu/chess                                            │
+ ├──────────────────────────────┼───────────────────────────────────────────────────────────┤
+ │ Simulation/roulette          │ milsaware/javascript-roulette                             │
+ └──────────────────────────────┴───────────────────────────────────────────────────────────┘
+
+ Replicated the original session's cleanup: removed  .git  dirs,  packaged/  chrome-app bundles, snake demo fonts/experiments; vendored jQuery + jQuery UI + theme images into  Strategy/chess/lib/  and patched  chess.html  off the
+ CDN; stripped external Google Fonts links (delta, tower-platformer, hextris) and the AdSense script (hextris). All other  http://  hits are inert  <a href>  credits/meta tags.
+
+ Verification
+
+   • All 19  entry  paths exist under  testbed/assets/ 
+   • Smoke test, scripted policy, 0.5 min each: 16/16 ok, 149 steps, 0 refused (videos in  testbed/runs/ ) — results in  experiments/eval_testbed_refetch2.json 
+   • Repo size: ~58MB of game assets, 698 files
+
+ Commits
+
+   •  ce13df3  — restore 16 testbed game assets
+   •  4542817  — smoke-test results
+
+ Heads-up
+
+ The last commit also picked up pre-existing working-tree changes I didn't make:  execution-logs.md  was renamed to  Phase 2-W3-4-logs.md ,  testbed_additions.zip  was deleted, and  Prompt-Phase2-Task2.md  was added — presumably by
+ you or another session while I worked.  git add -A  swept them in. Content is preserved; flag me if that rename wasn't intentional.
+
+ Also note: the WSL  /tmp  got wiped mid-session — I moved the venv to  ~/gga_venv  and browsers to  ~/browsers  ( PLAYWRIGHT_BROWSERS_PATH=$HOME/browsers ).
+
+
+====================================================
+
 TASK: Step 2.4 latency work, part (a) prompt-token reduction and part (b) macro timing. Implement behind env flags, add tests, and prepare (do NOT push or submit) Kaggle latency-profiling kernels.
 
 CONTEXT (verified from the code and experiments/log.csv)
@@ -2638,3 +2698,173 @@ DOCS
 
 OUTPUT
 Commit as "Phase-2 Step-2.4 option cap, compact labels, adaptive burst (flags off by default)". Final message: files changed, test results, the exact kaggle commands for me to run, and any place where the code differed from this description. Stop and ask before pushing any kernel or making any submission.
+
+
+
+ cd /mnt/e/Workspace/python-ws/gga_workspace && /mnt/d/tools/Python/3_13_9/python.exe -m pytest -q tests 2>&1 | tail -5 && /mnt/d/tools/Python/3_13_9/python.exe -c "
+ │   import json
+ │   from gga_agent.action_space import build_options
+ │   from gga.protocol import validate
+ │   for root in ('dataset','testbed'):
+ │       for name,g in json.loads(open(root+'/games.json').read())['games'].items():
+ │           w,h=g.get('viewport',[1600,1000])
+ │           for cap in (255,160,120,90):
+ │               opts=build_options(g['description']+' '+g['controls'],w,h,max_slots=cap)
+ │               assert len(opts)<=cap,(name,cap,len(opts))
+ │               for n,s in opts.items():
+ │                   a=__import__('gga_agent.action_space',fromlist=['to_action']).to_action(s,w,h)
+ │                   validate(a.tool,a.params,w,h)
+ │           print(name, {c:len(build_options(g['description']+' '+g['controls'],w,h,max_slots=c)) for c in (255,120,90)})
+ └   " 2>&1 | tail -25
+
+  $ cd /mnt/e/Workspace/python-ws/gga_workspace && PYTHONPATH=src /mnt/d/tools/Python/3_13_9/python.exe -c "
+ │   import json
+ │   from gga_agent.action_space import build_options, to_action
+ │   from gga.protocol import validate
+ │   for root in ('dataset','testbed'):
+ │       for name,g in json.loads(open(root+'/games.json').read())['games'].items():
+ │           w,h=g.get('viewport',[1600,1000])
+ │           text=g['description']+' '+g['controls']
+ │           for cap in (255,160,120,90):
+ │               opts=build_options(text,w,h,max_slots=cap)
+ │               assert len(opts)<=cap,(name,cap,len(opts))
+ │               for n,s in opts.items():
+ │                   a=to_action(s,w,h); validate(a.tool,a.params,w,h)
+ │           print(f'{name:22s}', {c:len(build_options(text,w,h,max_slots=c)) for c in (255,160,120,90)})
+ └   " 2>&1 | tail -25
+
+  $ cd /mnt/e/Workspace/python-ws/gga_workspace && PY=/mnt/d/tools/Python/3_13_9/python.exe && \
+ │   build() { name=$1; shift; game=${GAME:-cavebots,asteroid_capitalist}; \
+ │     $PY kaggle/build_notebook.py --demo-seconds 90 --game $game --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 "$@" >/dev/null && \
+ │     mkdir -p kaggle/${name}_push && cp kaggle/out/gga_submission.ipynb kaggle/${name}_push/ && \
+ │     sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-${name}|; s|GGA LatProf Drex 512 Full|GGA ${name} |" kaggle/latprof512full_push/kernel-metadata.json > kaggle/${name}_push/kernel-metadata.json && \
+ │     echo "built $name"; }; \
+ │   GAME=cavebots,asteroid_capitalist build l-a1-160 --env GGA_MAX_OPTIONS=160 && \
+ │   GAME=cavebots,asteroid_capitalist build l-a1-120 --env GGA_MAX_OPTIONS=120 && \
+ │   GAME=cavebots,asteroid_capitalist build l-a1-90 --env GGA_MAX_OPTIONS=90 && \
+ │   GAME=cavebots,asteroid_capitalist build l-a2 --env GGA_MAX_OPTIONS=120 --env GGA_LABEL_STYLE=compact && \
+ │   GAME=cavebots,asteroid_capitalist build l-b2 --env GGA_MAX_OPTIONS=255 --env GGA_BURST_AUTO=1 && \
+ └   GAME=off_line build l-a1-120-offline --env GGA_MAX_OPTIONS=120
+
+cd /mnt/e/Workspace/python-ws/gga_workspace && P=/mnt/d/tools/Python/3_13_9/python.exe && \
+ │   $P kaggle/build_notebook.py --demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 --env GGA_MAX_OPTIONS=120 >/dev/null && mkdir -p kaggle/l-
+ │   a1-120_push && cp kaggle/out/gga_submission.ipynb kaggle/l-a1-120_push/ && sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-l-a1-120|; s|GGA LatProf Drex 512 Full|GGA L A1 120|" kaggle/latprof512full_push/kernel-
+ │   metadata.json > kaggle/l-a1-120_push/kernel-metadata.json && \
+ │   $P kaggle/build_notebook.py --demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 --env GGA_MAX_OPTIONS=90 >/dev/null && mkdir -p kaggle/l-a1-90_push
+ │   && cp kaggle/out/gga_submission.ipynb kaggle/l-a1-90_push/ && sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-l-a1-90|; s|GGA LatProf Drex 512 Full|GGA L A1 90|" kaggle/latprof512full_push/kernel-metadata.json >
+ │   kaggle/l-a1-90_push/kernel-metadata.json && \
+ │   $P kaggle/build_notebook.py --demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 --env GGA_MAX_OPTIONS=120 --env GGA_LABEL_STYLE=compact >/dev/null
+ │   && mkdir -p kaggle/l-a2_push && cp kaggle/out/gga_submission.ipynb kaggle/l-a2_push/ && sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-l-a2|; s|GGA LatProf Drex 512 Full|GGA L A2|" kaggle/latprof512full_push/
+ │   kernel-metadata.json > kaggle/l-a2_push/kernel-metadata.json && \
+ │   $P kaggle/build_notebook.py --demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 --env GGA_MAX_OPTIONS=255 --env GGA_BURST_AUTO=1 >/dev/null && mkdir
+ │   -p kaggle/l-b2_push && cp kaggle/out/gga_submission.ipynb kaggle/l-b2_push/ && sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-l-b2|; s|GGA LatProf Drex 512 Full|GGA L B2|" kaggle/latprof512full_push/kernel-
+ │   metadata.json > kaggle/l-b2_push/kernel-metadata.json && \
+ │   $P kaggle/build_notebook.py --demo-seconds 90 --game off_line --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 --env GGA_MAX_OPTIONS=120 >/dev/null && mkdir -p kaggle/l-a1-120-offline_push && cp
+ │   kaggle/out/gga_submission.ipynb kaggle/l-a1-120-offline_push/ && sed "s|dilipbdilipb/gga-latprof-drex-512-full|dilipbdilipb/gga-l-a1-120-offline|; s|GGA LatProf Drex 512 Full|GGA L A1 120 Offline|" kaggle/latprof512full_push/
+ │   kernel-metadata.json > kaggle/l-a1-120-offline_push/kernel-metadata.json && \
+ └   for d in kaggle/l-*_push; do echo "== $d"; grep -o '"id": "[^"]*"' $d/kernel-metadata.json; grep -o 'GGA_[A-Z_]*\\"\] = \\"[0-9a-z]*' $d/gga_submission.ipynb | sort -u | head -8; done
+
+
+  Now logging everything to  Phase-2-Task2_4.log :
+
+  # Phase-2 Task2 log — Step 2.4 latency work (option cap, compact labels, adaptive burst)
+# Format: $ command -> result summary
+
+$ read Prompt-Phase2-Task2.md, src/gga_agent/{config,agent,action_space,telemetry,game_state}.py, policies/{drex,scripted,base}.py, scripts/{eval_local,summarize_runs,_env}.py, tests/test_agent.py, kaggle/build_notebook.py, kaggle/latprof512full_push/kernel-metadata.json, experiments/log.csv
+-> context gathered; steps.jsonl has tool/params/ok/meta.choice/elapsed_s (no held-state or program_left_s fields)
+
+$ python: count 'skip (program running)' in kaggle/*/agent_logs/*.jsonl + testbed/agent_logs/*.jsonl
+-> Kaggle latprof runs: 0 skips / 505 drex decisions (confirms skip rule never fires at ~1s latency).
+   Testbed scripted runs: 1-6 skips per 149-299 decisions (fast replies -> program_left_s still >0.12).
+
+$ edit src/gga_agent/config.py: add MAX_OPTIONS(255), LABEL_STYLE(full), BURST_MS(400.0), BURST_AUTO(0)
+-> 4 new env flags, all defaults = previous behaviour
+
+$ edit src/gga_agent/action_space.py: compact_label(), _family()/_trim_to_cap(), burst_ms param on build_options, 'burst':True flag on burst specs, click-grid budget respects max_slots (24-cell floor when affordable), to_action burst_ms override (burst specs only)
+-> NOTE: first cut of _trim_to_cap dropped mouse macros first; reordered to clicks -> mouse -> timed_tap -> timed_burst -> combo -> hold per prompt priority (keep wait/keys/combos/macros/mouse-macros, shrink only plain click grid)
+
+$ edit src/gga_agent/agent.py: self.display map (policy-visible->internal, compact-aware), policy.new_game gets display dict, to_action via display.get + burst override when BURST_AUTO, _decision_ms deque(maxlen=8) cleared in _new_game, telemetry prog_left_s always + prompt_tokens/n_options when LATENCY_PROF
+$ edit src/gga_agent/policies/drex.py: COMPACT_INSTRUCTIONS, instructions by LABEL_STYLE, last_seq=input_ids.shape[1] recorded in latprof branch, opts= in latprof line
+-> done
+
+$ create scripts/idle_time.py (idle_fraction/load_steps: reconstruct held-state from steps.jsonl tool/params + elapsed_s deltas); wire into scripts/summarize_runs.py (idle% column) and scripts/eval_local.py (idle_pct field + printed column)
+-> verified on testbed runs: ~17% idle on scripted press_key runs; format confirmed tool/params/elapsed_s top-level in steps.jsonl
+
+$ pytest -q tests (after adding 7 new tests to tests/test_agent.py)
+-> 19 passed (was 12; +test_default_options_unchanged, test_max_options_cap_and_priority, test_agent_max_options_config, test_compact_labels_roundtrip, test_compact_policy_sees_compact_names, test_refused_compact_name_masked, test_burst_auto_clamps_and_only_bursts)
+-> fixes during test dev: refusal test needed OPENER/STUCK disabled (opener turns don't set last_choice); to_action burst_ms override is verbatim (clamping lives in Agent._burst_override_ms)
+
+$ python: build_options over all 23 briefs (dataset 4 + testbed 19) x caps {255,160,120,90}, to_action+validate every option
+-> all caps respected, 0 invalid. Counts: mouse games 255->cap; keyboard games 97-99 (cap 90 trims to 90); chess/roulette 165->cap
+
+$ B4 skip-rule review (from earlier in session): 0 'skip (program running)' in 505 Kaggle drex decisions; 1-6 per 149-299 steps locally -> rule unchanged
+
+$ build 6 kernels via kaggle/build_notebook.py (--demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 + flag), copied to kaggle/<name>_push/ with kernel-metadata.json cloned from latprof512full_push (new ids/titles):
+   l-a1-160: +GGA_MAX_OPTIONS=160 | l-a1-120: +GGA_MAX_OPTIONS=120 | l-a1-90: +GGA_MAX_OPTIONS=90
+   l-a2: +GGA_MAX_OPTIONS=120 +GGA_LABEL_STYLE=compact | l-b2: +GGA_MAX_OPTIONS=255 +GGA_BURST_AUTO=1
+   l-a1-120-offline: --game off_line +GGA_MAX_OPTIONS=120 (keyboard-only check; 120 = provisional best A pending sweep)
+-> verified: ids dilipbdilipb/gga-l-*, env lines present in each notebook, off_line demo cell correct. NOT pushed, NOT submitted.
+
+$ docs: appended Step-2.4b decision-log entry to Phase 2-W3-4.md; Taks-Pending.md Phase 2 +2 items; experiments/log.csv +6 rows (prepared, not pushed)
+
+
+
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && cat >> Phase-2-Task2_4.log <<'EOF' (+32 lines)
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && /mnt/d/tools/Python/3_13_9/python.exe -m pytest -q tests 2>&1 | tail -3 && git status --short | head -30
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && git diff --stat "Phase 2-W3-4-logs.md" Prompt-Phase2-Task2.md && git diff Prompt-Phase2-Task2.md | head -30 && git diff "Phase 2-W3-4-logs.md" | head -30 && head -5 as_old_tmp.py 2…
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && git add src/gga_agent/config.py src/gga_agent/action_space.py src/gga_agent/agent.py src/gga_agent/policies/drex.py scripts/idle_time.py scripts/eval_local.py scripts/summarize_run…
+
+ ● Updated todo list (7 items)
+ │ ✓ 1. Read relevant code: config.py, agent.py, drex.py, action_space.py, eval_local.py, summarize_runs.py, build_notebook.py, tests
+ │ ✓ 2. PART A: GGA_MAX_OPTIONS, GGA_LABEL_STYLE compact, prompt-token telemetry
+ │ ✓ 3. PART B: GGA_BURST_MS, GGA_BURST_AUTO, idle-time metric, skip-rule review
+ │ ✓ 4. Tests for all new behavior + make test
+ │ ✓ 5. Prepare Kaggle latency kernels (no push) + log.csv rows
+ │ ✓ 6. Update Phase 2-W3-4.md, Taks-Pending.md, Phase-2-Task2_4.log
+ └ ✓ 7. Commit
+
+ Done — committed as  d7966a5  on main. Nothing was pushed or submitted.
+
+ Files changed
+
+   •  src/gga_agent/config.py  —  GGA_MAX_OPTIONS  (255),  GGA_LABEL_STYLE  (full),  GGA_BURST_MS  (400),  GGA_BURST_AUTO  (0); all defaults = previous behaviour
+   •  src/gga_agent/action_space.py  —  compact_label() ,  _family() / _trim_to_cap() ,  burst_ms  param,  'burst': True  spec flag,  to_action  burst override
+   •  src/gga_agent/agent.py  —  display  map (policy-visible→internal),  _decision_ms  rolling window reset per game,  prog_left_s  always +  prompt_tokens / n_options  under  LATENCY_PROF 
+   •  src/gga_agent/policies/drex.py  —  COMPACT_INSTRUCTIONS ,  last_seq  =  input_ids.shape[1] 
+   •  scripts/idle_time.py  (new),  scripts/summarize_runs.py ,  scripts/eval_local.py  — idle% metric
+   •  tests/test_agent.py  — 7 new tests
+   •  Phase 2-W3-4.md ,  Taks-Pending.md ,  experiments/log.csv  (+6 rows, "prepared, not pushed"),  Phase-2-Task2_4.log  (full command log)
+   •  kaggle/l-{a1-160,a1-120,a1-90,a2,b2,a1-120-offline}_push/  — 6 kernel bundles
+
+ Test results
+
+  pytest -q tests : 19/19 pass. Also verified  build_options  ×  to_action  ×  protocol.validate  across all 23 briefs at caps {255,160,120,90} — every cap respected, 0 invalid options.
+
+ Kaggle commands for you to run
+
+ 
+   kaggle kernels push -p kaggle/l-a1-160_push
+   kaggle kernels push -p kaggle/l-a1-120_push
+   kaggle kernels push -p kaggle/l-a1-90_push
+   kaggle kernels push -p kaggle/l-a2_push
+   kaggle kernels push -p kaggle/l-b2_push
+   kaggle kernels push -p kaggle/l-a1-120-offline_push
+ 
+
+ All are private test kernels (RTX Pro 6000, internet off, demo 90s) — none are competition submissions, so no submission slots are consumed.
+
+ Deviations from the task description
+
+   1. Trim priority: spec said "shrink only the final plain click grid" — that's what happens in the normal case (grid sized to leftover budget). For the rare overflow where pre-grid options alone exceed the cap, I added  _trim_to_
+      cap  dropping in order: plain clicks → mouse grids → timed taps → timed bursts → combos → single holds (wait kept always). Your spec didn't define this case.
+   2. 6x4 floor: honored when the budget allows ≥24 cells; when  max_slots  is too small to fit even the non-grid options, the hard cap wins (a 24-cell floor would exceed the cap). At cap 90 on mouse-heavy briefs the click grid can
+      go to 0.
+   3.  to_action(burst_ms=...)  applies the override verbatim; the [300,1500] clamp lives in  Agent._burst_override_ms  (BURST_AUTO path only).  GGA_BURST_MS  is also verbatim.
+   4. off_line kernel: spec said "best A setting" — results don't exist yet, so I used 120 (the middle sweep point, also l-a2's base). Easy to rebuild with a different cap.
+   5. Idle metric caveat: steps.jsonl has no held-state or  program_left_s , so  idle_time.py  reconstructs held time from action params;  skip  inherits the previous held state and can slightly over-count idle. Agent telemetry now
+      logs  program_left_s  for a precise version later.
+
+ Notes
+
+   •  Phase 2-W3-4-logs.md  and  Prompt-Phase2-Task2.md  have uncommitted changes that aren't mine (session-log appends);  as_old_tmp.py  is an untracked stray copy of  action_space.py  — left alone.
+   • Skip-rule review (B4): 0 skips in 505 Kaggle drex decisions — rule never fires at ~1s latency; left unchanged per spec.
