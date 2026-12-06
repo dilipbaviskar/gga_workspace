@@ -20,6 +20,18 @@ INSTRUCTIONS = (
     'When several frames are shown they are recent past frames, oldest first, then the current one. '
     'wait lets go of every key and button.')
 
+# GGA_LABEL_STYLE=compact: same rules, names without % signs and shorter mouse forms
+COMPACT_INSTRUCTIONS = (
+    'You are playing the video game in the image. Choose the input that best makes progress in the game. '
+    'hold X holds key X until your next choice, and choosing it again presses it again. '
+    'click X Y clicks X percent across and Y percent down the screen. right click X Y right-clicks there. '
+    'aim X Y moves the mouse there and holds the left mouse button until your next choice. '
+    'hover X Y K moves the mouse there and presses key K. '
+    'tap X presses and releases key X quickly. burst A and B holds those keys for about '
+    '0.4 seconds then releases them (you keep playing while it runs). '
+    'When several frames are shown they are recent past frames, oldest first, then the current one. '
+    'wait lets go of every key and button.')
+
 
 class DrexPolicy:
     name = 'drex'
@@ -35,7 +47,9 @@ class DrexPolicy:
 
     def new_game(self, options, info):
         self.names = list(options)
-        self.question = {'type': 'choice', 'criteria': dict.fromkeys(self.names), 'instructions': INSTRUCTIONS}
+        instructions = COMPACT_INSTRUCTIONS if config.LABEL_STYLE == 'compact' else INSTRUCTIONS
+        self.question = {'type': 'choice', 'criteria': dict.fromkeys(self.names), 'instructions': instructions}
+        self.last_seq = None
 
     def choose(self, obs, options, ctx):
         dec = res = 0.0
@@ -72,9 +86,10 @@ class DrexPolicy:
                 logits = self.model(batch)
             t_forward = time.perf_counter() - t0
             seq = batch.inputs['input_ids'].shape[1]
+            self.last_seq = seq
             line = (f"[latprof] decode={dec*1e3:.0f}ms resize={res*1e3:.0f}ms "
                     f"prepare={t_prepare*1e3:.0f}ms forward={t_forward*1e3:.0f}ms "
-                    f"seq={seq} img={images[-1].size} nimg={len(images)}")
+                    f"seq={seq} opts={len(self.names)} img={images[-1].size} nimg={len(images)}")
             print(line, flush=True)
             # Kaggle notebook kernels do not expose cell stdout via `kernels output`;
             # mirror to a file inside LOG_DIR so the split survives the download.

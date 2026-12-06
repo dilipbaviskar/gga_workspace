@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import _env
+from idle_time import idle_fraction
 DATASET = _env.setup()
 RUNS = DATASET / 'runs'
 
@@ -38,6 +39,7 @@ def episode_stats(ep_dir: Path):
     steps_path = ep_dir / 'steps.jsonl'
     lat, refused, hashes, tools = [], 0, [], {}
     score_reads = 0
+    recs = []
     if steps_path.exists():
         prev_hash = None
         for line in steps_path.read_text().splitlines():
@@ -45,6 +47,7 @@ def episode_stats(ep_dir: Path):
                 s = json.loads(line)
             except ValueError:
                 continue
+            recs.append(s)
             if s.get('reply_s') is not None:
                 lat.append(s['reply_s'])
             if s.get('ok') is False:
@@ -57,6 +60,7 @@ def episode_stats(ep_dir: Path):
                 score_reads += 1
     n = max(len(hashes) - 1, 1)
     motion = sum(1 for a, b in zip(hashes, hashes[1:]) if a != b) / n if len(hashes) > 1 else 0.0
+    idle_pct, _ = idle_fraction(recs)
     videos = [str(p) for p in (ep_dir / 'video').glob('*.webm')] if (ep_dir / 'video').exists() else []
     return {
         'game': ep.get('game'), 'status': ep.get('status'), 'steps': ep.get('steps', 0),
@@ -66,6 +70,7 @@ def episode_stats(ep_dir: Path):
         'latency_max': round(max(lat), 3) if lat else None,
         'refused': refused,
         'motion_pct': round(100 * motion, 1),
+        'idle_pct': round(idle_pct, 1) if idle_pct is not None else None,
         'score_reads': score_reads,
         'top_tools': sorted(tools.items(), key=lambda kv: -kv[1])[:3],
         'video': videos[0] if videos else None,
@@ -124,13 +129,14 @@ def main():
             if (ep_dir / 'episode.json').exists() and not ep_dir.name.endswith('.crash1'):
                 rows.append(episode_stats(ep_dir))
     print(f'\n{"game":22s} {"status":12s} {"steps":>6s} {"med_s":>7s} {"p95_s":>7s} {"max_s":>7s} '
-          f'{"refused":>7s} {"motion%":>7s}  video')
+          f'{"refused":>7s} {"motion%":>7s} {"idle%":>7s}  video')
     for r in rows:
+        idle = r['idle_pct'] if r['idle_pct'] is not None else float('nan')
         print(f'{r["game"]:22s} {str(r["status"]):12s} {r["steps"]:>6} '
               f'{(r["latency_median"] if r["latency_median"] is not None else float("nan")):>7} '
               f'{(r["latency_p95"] if r["latency_p95"] is not None else float("nan")):>7} '
               f'{(r["latency_max"] if r["latency_max"] is not None else float("nan")):>7} '
-              f'{r["refused"]:>7} {r["motion_pct"]:>6.1f}%  {r["video"] or "-"}')
+              f'{r["refused"]:>7} {r["motion_pct"]:>6.1f}% {idle:>6.1f}%  {r["video"] or "-"}')
     run_dirs = ', '.join(str(p) for p in new_runs) or '-'
     print(f'run dir(s): {run_dirs}  ({time.time() - t0:.0f}s wall)')
     if a.json_out:

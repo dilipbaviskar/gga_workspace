@@ -22,7 +22,9 @@ The local harness works, both anchor submissions are in (starter 0.062, Gemma 0.
 - [ ] Run Exp 3, 4 and 5 (`GGA_OPENER=0`, `GGA_STUCK=0`, `GGA_OPTIONS=basic`). *(exp3 sub-59432646 + exp4 sub-59432647 still PENDING on LB as of 2026-12-06 ~submitted 08:57 UTC; exp5 kernel COMPLETE, `kaggle/exp5_out/submission.parquet` ready, awaiting submission slot)*
 - [x] Do the L1b analysis (the private 512 + basic profiling run). *(done — seq length dominates latency; see Phase 2-W3-4.md decision log 2026-12-06)*
 - [x] Build multi-frame temporal input (Step 2.3). *(done locally 2026-12-06 — `GGA_FRAMES=N` feeds N past frames oldest→newest before current; pytest 12/12; needs Kaggle latprof/score validation)*
-- [x] Add sequence macros (Step 2.4). *(done locally 2026-12-06 — `tap`/`burst` timed options + skip-while-program-runs, `GGA_MACROS=1`; pytest 11/11; needs Kaggle latprof validation before submission)*
+- [x] Add sequence macros (Step 2.4a). *(done locally 2026-12-06 — `tap`/`burst` timed options + skip-while-program-runs, `GGA_MACROS=1`; pytest 11/11; needs Kaggle latprof validation before submission)*
+- [x] Step 2.4b latency levers: option cap, compact labels, adaptive burst. *(done locally 2026-12-06 — `GGA_MAX_OPTIONS`, `GGA_LABEL_STYLE=compact`, `GGA_BURST_MS`, `GGA_BURST_AUTO`, prompt-token telemetry, idle% metric; pytest 19/19. Six latprof kernels prepared in `kaggle/l-*_push/`, NOT pushed — awaiting go-ahead)*
+- [ ] Push + run the Step 2.4b latprof kernels (`gga-l-a1-160/120/90`, `gga-l-a2`, `gga-l-b2`, `gga-l-a1-120-offline`) and pick the best A setting; exit criterion: median latency < ~0.5 s on mouse-heavy games without quality loss, idle < ~20%.
 - [ ] Meet the exit criterion: a clear leaderboard gain over the starter and zero refused actions on all four sample games.
 
 The 384 px probe, the L2 8-bit debug and the G4 stability re-run are optional.

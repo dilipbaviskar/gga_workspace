@@ -15,6 +15,10 @@ STUCK_ENABLED = os.environ.get('GGA_STUCK', '1') == '1'
 STUCK_TURNS = _f('GGA_STUCK_TURNS', 6)                   # unchanged screens before recovery (1 turn = 200 ms min)
 STUCK_THRESHOLD = _f('GGA_STUCK_THRESHOLD', 1.0)         # mean abs pixel diff on 64x36 thumbnail
 MACROS = os.environ.get('GGA_MACROS', '1') == '1'        # timed sequence options (tap/burst) + skip while a program still runs
+MAX_OPTIONS = _f('GGA_MAX_OPTIONS', 255)                # cap on options sent to the policy; trims only the plain click grid first
+LABEL_STYLE = os.environ.get('GGA_LABEL_STYLE', 'full')  # full | compact (shorter option names for the model; internal names unchanged)
+BURST_MS = _f('GGA_BURST_MS', 400.0)                     # burst macro hold time; with BURST_AUTO, rolling median of decision latency instead
+BURST_AUTO = os.environ.get('GGA_BURST_AUTO', '0') == '1'  # burst duration = clamp(median(last 8 decision latencies), 300, 1500) ms
 SKIP_MIN_S = _f('GGA_SKIP_MIN_S', 0.12)                  # program_left_s above this -> reply skip instead of a model call
 SKIP_MAX = _f('GGA_SKIP_MAX', 6)                         # max consecutive skips; bounds regret if program_left_s misbehaves
 IMAGE_MAX_SIDE = _f('GGA_IMAGE_MAX_SIDE', 512)           # 512px default: ~2.5x faster on keyboard games, quality-neutral (exp2 LB 0.069); 768 overridable via env

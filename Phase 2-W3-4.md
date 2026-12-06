@@ -434,3 +434,48 @@ queue, because every subsequent experiment inherits the speedup.
   added 512px frame. Quality effect unknown — needs a scored submission to
   justify. exp3 (sub-59432646) + exp4 (sub-59432647) PENDING; exp5 kernel
   COMPLETE but submit 400'd on the in-flight cap — retry after exp3/4 score.
+- 2026-12-06: **Step 2.4 (cont.) prompt-token reduction + adaptive burst implemented,
+  kernels prepared (not pushed).** New flags, all defaulting to current behaviour:
+  - `GGA_MAX_OPTIONS` (default 255): caps options sent to the policy. Only the final
+    plain click grid shrinks (sized to the leftover budget, 6x4 floor when affordable);
+    wait/keys/combos/timed macros/mouse macros are kept. `_trim_to_cap` is the overflow
+    safeguard for briefs whose pre-grid options alone exceed the cap (drops plain
+    clicks → mouse grids → timed taps/bursts → combos → holds, in that order).
+    Verified on all 23 briefs (4 dataset + 19 testbed): every cap ∈ {255,160,120,90}
+    respected and every option passes `gga.protocol.validate`.
+  - `GGA_LABEL_STYLE=compact`: shorter names shown to Drex only (`click 45% 20%` →
+    `click 45 20`, `aim and hold left button 45% 20%` → `aim 45 20`,
+    `hover 45% 20% then press q` → `hover 45 20 q`); internal option dict and
+    `to_action()` unchanged. `Agent.display` maps policy-visible → internal names;
+    `ctx['bad']` refusal masking works on the compact names; `DrexPolicy` swaps
+    `INSTRUCTIONS` for `COMPACT_INSTRUCTIONS`.
+  - `GGA_BURST_MS` (default 400): configurable burst hold; `to_action` gained an
+    optional `burst_ms` override applied only to specs flagged `'burst': True`.
+  - `GGA_BURST_AUTO=1`: burst duration = rolling median of the last 8 decision
+    latencies (the `policy.choose` call only), clamped to [300, 1500] ms; window
+    resets per game; taps and all other options untouched.
+  - Telemetry: `prog_left_s` on every record; `prompt_tokens` (= `input_ids.shape[1]`,
+    the real seq length) and `n_options` added when `GGA_LATENCY_PROF=1`.
+  - Idle-time metric: `scripts/idle_time.py` reconstructs held-state from
+    steps.jsonl tool/params + elapsed_s deltas (sequence sub-steps with
+    `duration_ms`/`keys|buttons`; skip inherits the previous held state — can
+    over-count idle slightly since program_left_s isn't in steps.jsonl, now logged
+    in agent telemetry instead). Wired into `summarize_runs.py` (new `idle%`
+    column) and `eval_local.py` (`idle_pct` field + printed column).
+  - Skip-rule review (B4): **0 'skip (program running)' in 505 Kaggle drex
+    decisions** across latprof runs — confirms the rule never fires at ~1 s
+    latency; locally 1–6 skips per 149–299 steps on scripted runs. Rule left
+    unchanged (data says it isn't the bottleneck; BURST_AUTO attacks the idle
+    time directly instead).
+  - Hypotheses: fewer prompt tokens → lower forward latency (~0.316 ms/token ⇒
+    ~120 options ≈ −0.6–0.9k seq ≈ −0.2–0.3 s); compact labels shave a few more %;
+    burst ≈ decision latency → idle time per decision drops from ~600 ms toward ~0.
+  - Exit criterion for this lever: **median latency < ~0.5 s on mouse-heavy games
+    without quality loss, idle time < ~20%** (measured via latprof.log seq/forward
+    + idle% column).
+  - Kernels prepared, NOT pushed: `gga-l-a1-160`, `gga-l-a1-120`, `gga-l-a1-90`
+    (MAX_OPTIONS sweep), `gga-l-a2` (120 + compact), `gga-l-b2` (BURST_AUTO=1,
+    255 options), `gga-l-a1-120-offline` (off_line demo, keyboard-only check for
+    the leading A setting — 120 chosen pending results). All share the
+    512px+full+LATENCY_PROF baseline (med 1.122 s, seq ~3505), demo 90 s ×
+    cavebots+asteroid_capitalist. pytest 19/19.

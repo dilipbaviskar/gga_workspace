@@ -1,0 +1,39 @@
+# Phase-2 Task2 log — Step 2.4 latency work (option cap, compact labels, adaptive burst)
+# Format: $ command -> result summary
+
+$ read Prompt-Phase2-Task2.md, src/gga_agent/{config,agent,action_space,telemetry,game_state}.py, policies/{drex,scripted,base}.py, scripts/{eval_local,summarize_runs,_env}.py, tests/test_agent.py, kaggle/build_notebook.py, kaggle/latprof512full_push/kernel-metadata.json, experiments/log.csv
+-> context gathered; steps.jsonl has tool/params/ok/meta.choice/elapsed_s (no held-state or program_left_s fields)
+
+$ python: count 'skip (program running)' in kaggle/*/agent_logs/*.jsonl + testbed/agent_logs/*.jsonl
+-> Kaggle latprof runs: 0 skips / 505 drex decisions (confirms skip rule never fires at ~1s latency).
+   Testbed scripted runs: 1-6 skips per 149-299 decisions (fast replies -> program_left_s still >0.12).
+
+$ edit src/gga_agent/config.py: add MAX_OPTIONS(255), LABEL_STYLE(full), BURST_MS(400.0), BURST_AUTO(0)
+-> 4 new env flags, all defaults = previous behaviour
+
+$ edit src/gga_agent/action_space.py: compact_label(), _family()/_trim_to_cap(), burst_ms param on build_options, 'burst':True flag on burst specs, click-grid budget respects max_slots (24-cell floor when affordable), to_action burst_ms override (burst specs only)
+-> NOTE: first cut of _trim_to_cap dropped mouse macros first; reordered to clicks -> mouse -> timed_tap -> timed_burst -> combo -> hold per prompt priority (keep wait/keys/combos/macros/mouse-macros, shrink only plain click grid)
+
+$ edit src/gga_agent/agent.py: self.display map (policy-visible->internal, compact-aware), policy.new_game gets display dict, to_action via display.get + burst override when BURST_AUTO, _decision_ms deque(maxlen=8) cleared in _new_game, telemetry prog_left_s always + prompt_tokens/n_options when LATENCY_PROF
+$ edit src/gga_agent/policies/drex.py: COMPACT_INSTRUCTIONS, instructions by LABEL_STYLE, last_seq=input_ids.shape[1] recorded in latprof branch, opts= in latprof line
+-> done
+
+$ create scripts/idle_time.py (idle_fraction/load_steps: reconstruct held-state from steps.jsonl tool/params + elapsed_s deltas); wire into scripts/summarize_runs.py (idle% column) and scripts/eval_local.py (idle_pct field + printed column)
+-> verified on testbed runs: ~17% idle on scripted press_key runs; format confirmed tool/params/elapsed_s top-level in steps.jsonl
+
+$ pytest -q tests (after adding 7 new tests to tests/test_agent.py)
+-> 19 passed (was 12; +test_default_options_unchanged, test_max_options_cap_and_priority, test_agent_max_options_config, test_compact_labels_roundtrip, test_compact_policy_sees_compact_names, test_refused_compact_name_masked, test_burst_auto_clamps_and_only_bursts)
+-> fixes during test dev: refusal test needed OPENER/STUCK disabled (opener turns don't set last_choice); to_action burst_ms override is verbatim (clamping lives in Agent._burst_override_ms)
+
+$ python: build_options over all 23 briefs (dataset 4 + testbed 19) x caps {255,160,120,90}, to_action+validate every option
+-> all caps respected, 0 invalid. Counts: mouse games 255->cap; keyboard games 97-99 (cap 90 trims to 90); chess/roulette 165->cap
+
+$ B4 skip-rule review (from earlier in session): 0 'skip (program running)' in 505 Kaggle drex decisions; 1-6 per 149-299 steps locally -> rule unchanged
+
+$ build 6 kernels via kaggle/build_notebook.py (--demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=1 + flag), copied to kaggle/<name>_push/ with kernel-metadata.json cloned from latprof512full_push (new ids/titles):
+   l-a1-160: +GGA_MAX_OPTIONS=160 | l-a1-120: +GGA_MAX_OPTIONS=120 | l-a1-90: +GGA_MAX_OPTIONS=90
+   l-a2: +GGA_MAX_OPTIONS=120 +GGA_LABEL_STYLE=compact | l-b2: +GGA_MAX_OPTIONS=255 +GGA_BURST_AUTO=1
+   l-a1-120-offline: --game off_line +GGA_MAX_OPTIONS=120 (keyboard-only check; 120 = provisional best A pending sweep)
+-> verified: ids dilipbdilipb/gga-l-*, env lines present in each notebook, off_line demo cell correct. NOT pushed, NOT submitted.
+
+$ docs: appended Step-2.4b decision-log entry to Phase 2-W3-4.md; Taks-Pending.md Phase 2 +2 items; experiments/log.csv +6 rows (prepared, not pushed)

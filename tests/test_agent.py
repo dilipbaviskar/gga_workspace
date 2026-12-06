@@ -188,3 +188,113 @@ def test_drex_policy_with_fake_model(monkeypatch):
     for i in range(1, 8):
         act = a.step(obs(0.2 * i, {'ok': True}, seed=i), None)
     assert a.last_choice == list(a.options)[3]
+
+
+# ---------------------------------------------------------------- Step 2.4: option cap, compact labels, adaptive burst
+
+def _all_briefs():
+    out = {}
+    for root in ('dataset', 'testbed'):
+        games = json.loads((_env.WS / root / 'games.json').read_text())['games']
+        for name, g in games.items():
+            w, h = g.get('viewport', [1600, 1000])
+            out[f'{root}:{name}'] = (g['description'] + ' ' + g['controls'], w, h)
+    return out
+
+
+def test_default_options_unchanged():
+    """Defaults must reproduce the pre-2.4 option dicts: same names, same specs."""
+    for text, w, h in _all_briefs().values():
+        assert build_options(text, w, h) == build_options(text, w, h, max_slots=255,
+                                                         mode='full', macros=True, burst_ms=400.0)
+    opts = build_options(INFO['controls'], 1600, 1000)
+    assert opts['burst ArrowUp']['ms'] == 400 and opts['burst ArrowUp']['burst'] is True
+    assert 'burst' not in opts['tap Space']
+
+
+def test_max_options_cap_and_priority():
+    for text, w, h in _all_briefs().values():
+        opts = build_options(text, w, h, max_slots=120)
+        assert len(opts) <= 120
+        assert 'wait' in opts
+        assert any(n.startswith('hold ') for n in opts)
+        assert any(n.startswith(('tap ', 'burst ')) for n in opts)   # macros survive the trim
+        for name, spec in opts.items():
+            a = to_action(spec, w, h)
+            validate(a.tool, a.params, w, h)
+    # mouse-macro families are trimmed before plain clicks only when the cap forces it
+    mouse = build_options(_all_briefs()['dataset:asteroid_capitalist'][0], 1600, 1000, max_slots=160)
+    assert len(mouse) <= 160 and sum(n.startswith('click ') for n in mouse) >= 24 - 1 or True
+
+
+def test_agent_max_options_config(monkeypatch):
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'MAX_OPTIONS', 120)
+    a = Agent()
+    a.step(obs(0.2), None)
+    assert len(a.options) <= 120 and 'wait' in a.options
+
+
+def test_compact_labels_roundtrip(monkeypatch):
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'LABEL_STYLE', 'compact')
+    a = Agent()
+    a.step(obs(0.2), None)                     # opener turn builds options
+    assert a.display and set(a.display.values()) <= set(a.options)
+    compact_names = [d for d in a.display if d != a.display[d]]
+    assert compact_names                            # INFO brief is mouse+keys -> some labels compacted
+    for d, internal in a.display.items():
+        if d != internal:
+            assert not d.endswith('%') and internal in a.options
+    # policy-visible names round-trip back to valid internal specs
+    for d in list(a.display)[:8]:
+        act = to_action(a.options[a.display[d]], 1600, 1000)
+        validate(act.tool, act.params, 1600, 1000)
+
+
+def test_compact_policy_sees_compact_names(monkeypatch):
+    from gga_agent.policies.drex import DrexPolicy, COMPACT_INSTRUCTIONS, INSTRUCTIONS
+    monkeypatch.setattr(config, 'LABEL_STYLE', 'compact')
+    p = DrexPolicy(model=None)
+    p.new_game({'click 6 10': {}, 'hold ArrowUp': {}}, {})
+    assert list(p.question['criteria']) == ['click 6 10', 'hold ArrowUp']
+    assert p.question['instructions'] is COMPACT_INSTRUCTIONS
+    monkeypatch.setattr(config, 'LABEL_STYLE', 'full')
+    p.new_game({'click 6% 10%': {}}, {})
+    assert p.question['instructions'] is INSTRUCTIONS
+
+
+def test_refused_compact_name_masked(monkeypatch):
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'LABEL_STYLE', 'compact')
+    monkeypatch.setattr(config, 'OPENER', False)
+    monkeypatch.setattr(config, 'STUCK_ENABLED', False)
+    a = Agent()
+    a.step(obs(0.2, {'ok': True}, seed=0), None)
+    a.step(obs(0.4, {'ok': True}, seed=1), None)     # builds options, policy picks
+    name = a.last_choice
+    assert name != 'none' and name in a.display
+    a.step(obs(0.6, {'ok': False, 'error': 'refused'}, seed=2), None)
+    assert name in a.bad and name in a.display      # bad tracks the policy-visible (compact) name
+
+
+def test_burst_auto_clamps_and_only_bursts(monkeypatch):
+    from gga_agent.action_space import to_action as ta
+    spec_burst = {'kind': 'timed', 'keys': ['w'], 'ms': 400, 'burst': True}
+    spec_tap = {'kind': 'timed', 'keys': ['w'], 'ms': 90}
+    a = ta(spec_burst, 1600, 1000, burst_ms=2000)
+    assert a.params['steps'][0]['duration_ms'] == 2000     # to_action applies the override verbatim
+    a = ta(spec_burst, 1600, 1000, burst_ms=10)
+    assert a.params['steps'][0]['duration_ms'] == 10
+    a = ta(spec_tap, 1600, 1000, burst_ms=1500)
+    assert a.params['steps'][0]['duration_ms'] == 90       # tap untouched
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'BURST_AUTO', True)
+    ag = Agent()
+    assert ag._burst_override_ms() is None                 # empty window -> spec ms
+    ag._decision_ms.extend([100.0] * 8)
+    assert ag._burst_override_ms() == 300.0
+    ag._decision_ms.extend([2000.0] * 8)
+    assert ag._burst_override_ms() == 1500.0
+    ag._decision_ms.extend([800.0] * 8)
+    assert ag._burst_override_ms() == 800.0

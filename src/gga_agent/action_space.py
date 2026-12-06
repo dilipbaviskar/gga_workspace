@@ -77,8 +77,66 @@ TAP_MS = 90                # tap: press and release quickly (jump, fire, confirm
 BURST_MS = 400             # burst: hold a movement combo ~2 grid points, then release
 
 
+def compact_label(name: str) -> str:
+    """Shorter option name sent to the model (GGA_LABEL_STYLE=compact). Internal names and
+    to_action() are unchanged; agent keeps a compact -> internal map. Only display sugar:
+    'click 45% 20%' -> 'click 45 20', 'aim and hold left button 45% 20%' -> 'aim 45 20',
+    'hover 45% 20% then press q' -> 'hover 45 20 q', 'right click 45% 20%' -> 'right click 45 20'.
+    hold/tap/burst/wait names are already short and pass through unchanged."""
+    if name.startswith('aim and hold left button '):
+        return 'aim ' + name[len('aim and hold left button '):].replace('%', '')
+    if name.startswith('hover ') and ' then press ' in name:
+        spot, key = name[len('hover '):].rsplit(' then press ', 1)
+        return f'hover {spot.replace("%", "")} {key}'
+    if name.startswith('click '):
+        return 'click ' + name[len('click '):].replace('%', '')
+    if name.startswith('right click '):
+        return 'right click ' + name[len('right click '):].replace('%', '')
+    return name
+
+
+def _family(name: str) -> str:
+    """Trim bucket. GGA_MAX_OPTIONS keeps wait, keys/combos, timed macros and mouse macros;
+    only the final plain click grid shrinks (build_options sizes it to the leftover budget).
+    _trim_to_cap is the overflow safeguard for briefs whose pre-grid options alone exceed
+    the cap; it drops lowest-value families first: plain clicks, then mouse grids, then
+    timed taps/bursts, combos, and single holds last."""
+    if name == 'wait' or name.startswith(('hold ', 'tap ', 'burst ')):
+        return 'keep'
+    if name.startswith(('right click', 'aim and hold', 'hover ')):
+        return 'mouse'
+    return 'click'
+
+
+def _trim_to_cap(opts: dict, max_slots: int) -> dict:
+    """Enforce max_slots by dropping lowest-priority families first (see _family), preserving
+    order inside each family. Only reached when the non-click options alone exceed the cap."""
+    if len(opts) <= max_slots:
+        return opts
+    drop_order = ('click', 'mouse', 'timed_tap', 'timed_burst', 'combo', 'hold')
+
+    def bucket(name):
+        if name.startswith('burst '):
+            return 'timed_burst'
+        if name.startswith('tap '):
+            return 'timed_tap'
+        if ' and ' in name and name.startswith('hold '):
+            return 'combo'
+        if name.startswith('hold '):
+            return 'hold'
+        return _family(name)
+
+    for fam in drop_order:
+        keys = [k for k in opts if bucket(k) == fam]
+        for k in reversed(keys):
+            if len(opts) <= max_slots:
+                return opts
+            del opts[k]
+    return dict(list(opts.items())[:max_slots])
+
+
 def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS,
-                  mode: str = 'full', macros: bool = True) -> dict:
+                  mode: str = 'full', macros: bool = True, burst_ms: float = BURST_MS) -> dict:
     info = parse_controls(text)
     aspect = width / height
     opts: dict[str, dict] = {'wait': {'kind': 'wait'}}
@@ -143,19 +201,22 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
                              ['w', 'a'], ['w', 'd'], ['s', 'a'], ['s', 'd'],
                              ['a', 'Space'], ['d', 'Space']]
         for keys_ in burst_combos:
-            opts[f"burst {' and '.join(keys_)}"] = {'kind': 'timed', 'keys': keys_, 'ms': BURST_MS}
+            opts[f"burst {' and '.join(keys_)}"] = {'kind': 'timed', 'keys': keys_, 'ms': burst_ms, 'burst': True}
 
     # 5) plain left-click grid gets everything left, never fewer than a 6x4 menu grid
-    remaining = max(24, max_slots - len(opts))
+    #    (the 24-cell floor applies only when the budget allows it; max_slots is a hard cap)
+    budget = max_slots - len(opts)
+    remaining = max(24, budget) if budget >= 24 else max(0, budget)
     if not info['mouse']:                 # keyboard-only brief: keep just a menu-sized grid, fewer options = cleaner choice
         remaining = min(remaining, 40)
-    cols, rows = best_grid(remaining, aspect)
-    for fx, fy in _cells(cols, rows):
-        opts[f'click {fx:.0%} {fy:.0%}'] = {'kind': 'click', 'fx': fx, 'fy': fy}
-    return dict(list(opts.items())[:max_slots])
+    if remaining > 0:
+        cols, rows = best_grid(remaining, aspect)
+        for fx, fy in _cells(cols, rows):
+            opts[f'click {fx:.0%} {fy:.0%}'] = {'kind': 'click', 'fx': fx, 'fy': fy}
+    return _trim_to_cap(opts, max_slots)
 
 
-def to_action(spec: dict, width: int, height: int) -> Action:
+def to_action(spec: dict, width: int, height: int, burst_ms: float | None = None) -> Action:
     px = lambda f, size: max(0, min(size - 1, round(f * (size - 1))))
     kind = spec['kind']
     if kind == 'wait':
@@ -164,7 +225,9 @@ def to_action(spec: dict, width: int, height: int) -> Action:
         return Action('sequence', {'steps': [{'keys': [], 'duration_ms': 50},
                                              {'keys': spec['keys'], 'duration_ms': 0}]})
     if kind == 'timed':    # hold the keys for ms, then release everything (program ends -> agent decides again)
-        return Action('sequence', {'steps': [{'keys': spec['keys'], 'duration_ms': spec['ms']},
+        # burst_ms overrides only burst specs (GGA_BURST_AUTO); tap options keep their fixed ms
+        ms = burst_ms if (burst_ms is not None and spec.get('burst')) else spec['ms']
+        return Action('sequence', {'steps': [{'keys': spec['keys'], 'duration_ms': ms},
                                              {'keys': [], 'duration_ms': 0}]})
     x, y = px(spec['fx'], width), px(spec['fy'], height)
     if kind == 'click':
