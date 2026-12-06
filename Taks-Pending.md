@@ -1,0 +1,53 @@
+# Pending Tasks
+
+About 24 tasks are pending out of roughly 38 in the plan. Phases 1 and 2 are mostly done, and Phases 3–6 haven't started. This is a count from the plan, the logs and the code — not an official tracker — and some items could be merged or split.
+
+| Phase | Plan window | Status | Pending |
+|---|---|---|---|
+| 1. Environment, baselines, eval suite | Dec 2–15 | Done | 0 |
+| 2. Fast decision loop fixes | Dec 16–29 | About 70% done | 7 |
+| 3. Dual-system, async VLM planner | Dec 30–Jan 19 | Not started | 5 |
+| 4. Online memory, model exploration, fine-tuning | Jan 20–Feb 2 | Not started | 3 |
+| 5. Stress, determinism, chaos tests | Feb 3–16 | Not started | 3 |
+| 6. Freeze and final two submissions | Feb 17–Mar 1 | Not started | 4 |
+
+## Phase 1 — complete
+
+The local harness works, both anchor submissions are in (starter 0.062, Gemma 0.093), `eval_local.py` exists, and the testbed has 16 unseen games. The testbed runs so far used the scripted policy only, not Drex.
+
+## Phase 2 pending (7)
+
+- [ ] Make 512 px the default.
+- [ ] Submit the next candidate (512, maybe with basic options).
+- [ ] Run Exp 3, 4 and 5 (`GGA_OPENER=0`, `GGA_STUCK=0`, `GGA_OPTIONS=basic`).
+- [ ] Do the L1b analysis (the private 512 + basic profiling run).
+- [ ] Build multi-frame temporal input (Step 2.3) — the biggest gap.
+- [ ] Add sequence macros (Step 2.4).
+- [ ] Meet the exit criterion: a clear leaderboard gain over the starter and zero refused actions on all four sample games.
+
+The 384 px probe, the L2 8-bit debug and the G4 stability re-run are optional.
+
+## Phase 3 pending (5)
+
+Offline vLLM and VLM packaging, the non-blocking planner thread, precise UI grounding for menus, the stuck-state recovery loop, and the exit validation. The README notes that vLLM is not in `kit/`, so check what the Kaggle image offers before committing to the plan's approach.
+
+## Phase 4 pending (3)
+
+Online rule discovery, genre-adaptive pacing, and backbone and GUI-grounding upgrades (optional LoRA tuning).
+
+## Phase 5 pending (3)
+
+The 32-game marathon, determinism and variance control, and chaos and failure testing.
+
+## Phase 6 pending (4)
+
+The rules and team-merger check before Feb 22, building two architecturally diverse final submissions, the final dry run by Feb 27, and selecting the two finals before Mar 1.
+
+## Things to watch
+
+- **Time.** About 4 days into the 12-week plan, but Phase 2 is already running a few days behind its Dec 29 end. Each leaderboard score takes ~6 hours and you can make ~5 submissions a day, so experiments run about one per day.
+- **Score gap.** Drex at 512 px scores 0.069 and the Gemma anchor scores 0.093. The analysis says the remaining gap is reasoning, not speed. Phase 3 (the planner) is where the large gains are likely to be, so the Exp 3/4/5 ablations deserve less time than their place in the plan suggests.
+- **Phase 3 risk.** It has the most unknowns (offline vLLM, a 15-minute startup limit, VRAM sharing), so it's worth a feasibility check soon.
+- **Hidden games.** The Private LB covers 16 hidden games, so the testbed needs a real Drex run, not just the scripted one, before trusting any improvement.
+
+If you want to cut scope, drop Exp 3/4, the 384 px probe and 8-bit, and move straight to multi-frame input and a Phase 3 feasibility check.

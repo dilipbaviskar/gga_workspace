@@ -361,3 +361,39 @@ queue, because every subsequent experiment inherits the speedup.
   - Remaining live levers: img512 as new default (queued for next submission), 384px
     sweep, L1b option-count trim (rides with Exp 5), L2 retry/debug. Next submission
     candidate: exp1 + `GGA_IMAGE_MAX_SIDE=512` (+ optionally `GGA_OPTIONS=basic`).
+- 2026-12-06: **latprof-drex-512-basic COMPLETE — L1b confounded, real signal found.**
+  Test kernel `dilipbdilipb/gga-latprof-drex-512-basic` (private, no submission slot):
+  `GGA_POLICY=drex GGA_IMAGE_MAX_SIDE=512 GGA_OPTIONS=basic GGA_LATENCY_PROF=1`,
+  demo 90 s × cavebots+asteroid_capitalist. 192 drex decisions, 0 refused:
+  **median 0.919 s / p95 0.928 s** (warm max 0.929 s; cold-start max 3.2 s).
+  `latprof.log`: forward ~900 ms, prepare ~6 ms, **seq ~2812–2898**, img 512×288.
+  - **Baseline was NOT like-for-like.** `kaggle kernels pull` of
+    `gga-latprof-drex-512` shows its demo cell ran `off_line` only — the build command
+    had no `--game` flag (the "cavebots+asteroid" claim in the task doc/execution log
+    was wrong). off_line full-mode ≈ 65 options → seq ~1289 → 0.421 s.
+  - **basic ≠ fewer options.** Local check on the real briefs: basic gives ~208–211
+    options on mouse games (cavebots 211 vs full 207; asteroid 208 vs full 255) and
+    ~208 on keyboard-only games where full caps at ~65–66 (off_line, blarglike). The
+    doc's "~65 options" estimate was wrong — basic is starter-equivalent (195-cell
+    grid) and can *increase* option count.
+  - **Takeaway:** seq length (option count × name tokens + image tokens) dominates
+    latency. On option-heavy games, 512 px only improves ~1.035→0.919 s vs the 768 px
+    run on the same games — the headline 2.5× img512 win was measured on the easy
+    65-option game. Exp 5 (512+basic scored submission) now looks unjustified on
+    latency grounds; a 512+full run on cavebots+asteroid would give the clean
+    image-size delta on hard games if needed.
+- 2026-12-06: **latprof-drex-512-full COMPLETE — like-for-like delta measured.**
+  Test kernel `dilipbdilipb/gga-latprof-drex-512-full` (private, no submission slot):
+  `GGA_POLICY=drex GGA_IMAGE_MAX_SIDE=512 GGA_OPTIONS=full GGA_LATENCY_PROF=1`,
+  demo 90 s × cavebots+asteroid_capitalist, 1.5 min/game. 147 drex decisions, 0 refused:
+  **median 1.122 s / p95 1.125 s** (cold-start max 3.1 s). `latprof.log`:
+  forward ~1105 ms, prepare ~6 ms, **seq ~3505–3517**, img 512×320.
+  - **512+full (1.122 s) is slower than 768+full (1.035 s) on the same games** —
+    image size is not the lever on option-heavy games; seq length is. Same-games
+    ladder: full@512 seq~3517 → 1.12 s, basic@512 seq~2898 → 0.92 s,
+    full@off_line seq~1289 → 0.42 s. Image tokens contribute only ~400–600 seq.
+  - L1b verdict firm: the 200 ms budget is unreachable via image size or the
+    basic/full option toggle on mouse games; remaining levers are option-count
+    reduction (fewer/shorter names), a faster backbone (L2 retry), or accepting
+    ~1 s decisions. Exp 5 (512+basic submission) remains unjustified on latency
+    grounds — quality question only.
