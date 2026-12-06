@@ -1603,3 +1603,149 @@ Yes — W5 is unblocked and safe to start now. It doesn't depend on the in-fligh
 - Attached the dataset in `kaggle/drex8bit_push/kernel-metadata.json`, rebuilt the
   notebook, syntax-checked all cells, ran pytest 8/8 + check_actions clean, and pushed
   kernel v3 (`dilipbdilipb/gga-latprof-drex-8bit`) — QUEUED at last check.
+
+
+Implemented and pushed the L2 retry.
+
+ Root cause confirmed: the previous run did not hit a GPU/kernel error — it completed, but  8bit_status.txt  shows Transformers
+ rejected 8-bit loading because  bitsandbytes>=0.46.1  is missing. The fail-soft path then correctly fell back to bf16.
+ 8bit_status.txt
+
+ Fix:
+
+   • Created private Kaggle dataset  dilipbdilipb/gga-bnb-wheel  containing  bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.
+     whl .
+   • Verified the wheel SHA-256 against PyPI:  55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283 .
+   • Updated  --setup-variant drex8bit  to find that wheel under  /kaggle/input , verify the hash, install it offline with  pip 
+     --no-index --no-deps , then call  DecisionModel(weights, load_in_8bit=True) . Failure still falls back to bf16 and writes  
+     8bit_status.txt . build_notebook.py:43-62
+   • Attached the dataset in kernel metadata. kernel-metadata.json:12-12
+   • Rebuilt  kaggle/drex8bit_push/gga_submission.ipynb  and pushed kernel v3:  dilipbdilipb/gga-latprof-drex-8bit  — currently
+     QUEUED.
+
+ Verification done locally:
+
+   • All notebook code cells compile.
+   •  pytest : 8/8 passed.
+   •  check_actions.py : clean
+
+Now I'll check the run status of each pushed kernel.
+  $PY='D:\tools\Python\3_13_9\python.exe'; foreach ($s in @('dilipbdilipb/gga-latprof-drex-8bit','dilipbdilipb/gga-latprof-drex-512','dilipbdilipb/gga-fastcompile-drex','dilipbdilipb/gga-latprof-drex','dilipbdilipb/gga-llm-starte…
+
+
+  
+   • Kaggle benchmarks ( kaggle b t list ): no tasks exist under your account at all.
+   • Kaggle kernels (the  kaggle/  push dirs in this workspace): all 9 kernels are finished — every one reports  KernelWorkerStatus.COMPLETE :
+
+ ┌──────────────────────────┬──────────┐
+ │ Kernel                   │ Status   │
+ ├──────────────────────────┼──────────┤
+ │ gga-latprof-drex-8bit    │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-latprof-drex-512     │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-fastcompile-drex     │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-latprof-drex         │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-llm-starter-baseline │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-exp2-img512          │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-exp1-full            │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-starter-baseline     │ COMPLETE │
+ ├──────────────────────────┼──────────┤
+ │ gga-drex-check           │ COMPLETE │
+ └──────────────────────────┴──────────┘
+
+ Nothing is queued or running. If you pushed something expecting it to still be queued, it may have already finished — let me know if you want me to pull the output/logs for any of them.
+
+December 6th 2026 9:15 AM IST
+=============================================================================================
+ Q how can we acheive goal of @Phase 2-W3-4.md mentioned in this file based on results we got so far
+=============================================================================================
+ ✓ Read .\Phase 2-W3-4.md · 313 lines (truncated)
+ ✓ Read .\experiments\log.csv · 10 lines
+ ✓ Read lines 1250-1399 in .\execution-logs.md · 150 lines
+ ✓ Read lines 1560-1679 in .\execution-logs.md · 103 lines
+ ✓ Read lines 313-372 in .\Phase 2-W3-4.md · 51 lines
+ ✗ ls -la "E:\Workspace\python-ws\gga_workspace" · Exited with code 2
+ ✗ ls -la /e/Workspace/python-ws/gga_workspace | head -50 · Exited with code 2
+ ✓ pwd && ls
+
+ Goal recap
+
+  Phase 2-W3-4.md  sets one goal: cut Drex decision latency from ~0.9 s to <0.5 s median / <0.7 s p95 without hurting action quality, so replies land ~3 grid points stale instead of ~5. Phase 2-W3-4.md:3-6
+
+ What the results say
+
+ ┌──────────────────┬────────────────────────────────────────────────────────────────────────────────┬────────────────────────────┐
+ │ Lever            │ Result                                                                         │ Verdict                    │
+ ├──────────────────┼────────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+ │ L1 image size    │ 768px med 1.035s → 512px med 0.421s / p95 0.425s; exp2 LB 0.069                │ ✅ Goal met                │
+ ├──────────────────┼────────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+ │ L2 8-bit         │ v3 fell back to bf16 ( bitsandbytes  import failed); med 0.461s is unexplained │ ⚠️  Unresolved, now optional│
+ ├──────────────────┼────────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+ │ L3 torch.compile │ Recompiled per game shape, stalled ~1h/game                                    │ ❌ NO-GO                   │
+ ├──────────────────┼────────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+ │ L4/L5            │  prepare  ≈ 5 ms << 100 ms threshold                                           │ ❌ Dead per plan           │
+ ├──────────────────┼────────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+ │ W5 overhead      │ ~1–2 ms/turn                                                                   │ ✅ Nothing to trim         │
+ └──────────────────┴────────────────────────────────────────────────────────────────────────────────┴────────────────────────────┘
+
+ Phase 2-W3-4.md:320-363 log.csv:5-10
+
+ Against the pass gates Phase 2-W3-4.md:264-271:
+
+   • G2 latency: 0.421 / 0.425 → pass (<0.5 / <0.7)
+   • G3 staleness: ceil(0.421/0.2)·0.2 = 0.6 s = 3 grid pts → pass (≤0.6)
+   • G5 quality: exp2 0.069 ≥ exp1 0.055 and baseline 0.062 → pass, though the ~0.01 deltas are inside the doc's noise band (<0.05), so it's "not worse," not provably better
+   • G4 stability: steady-state tight; the 5.1s max was cold-start warmup — worth one confirming run excluding warmup
+
+ How to close it out
+
+   1. Adopt 512px as the default — it's already proven faster and scored best among Drex builds. Stop submitting 768px configs.
+   2. Treat exp2 (0.069) as the Phase 2 champion. The latency goal is effectively achieved; L2/L3 are no longer needed for the target.
+   3. Optional margin probes (test kernels only, ~free):
+      • 384px latprof — completes the curve; submit only if latency drops meaningfully and you have budget, since click precision is the risk.
+      • L1b  GGA_OPTIONS=basic  — analyze Exp 5 telemetry; ~65 vs 255 options shortens prompt tokens. Combine with 512 only as a controlled single-variable submission.
+   4. L2: one debug run max (check why  gga-bnb-wheel  install didn't take in  8bit_status.txt /pip logs), else drop it — you don't need it to hit <0.5s.
+   5. L3: drop unless you can fix shapes (padding/fixed option count) and fit compile into the 15-min startup — current evidence says NO-GO.
+   6. Re-verify G4: one 512px latprof run with  agent_logs/latprof.log  to confirm steady-state max <2s excl. warmup.
+
+ Strategic note
+
+ The remaining gap is reasoning, not speed: Gemma anchor 0.093 vs Drex@512 0.069. Once 512 is locked in, Phase 2's latency mission is done — the next score gains live in Phase 3 (async System-2 VLM planner), which the doc already
+ reserves a seam for (W6). execution-logs.md:1357-1368
+
+ Bottom line: you don't need L2 or L3 — L1@512 already hit the goal. Lock it in, optionally probe 384/L1b for margin, then move to the planner work.
+
+
+ L4 and L5 are dead — there's no meaningful latency left for them to recover.
+
+ What they were Phase 2-W3-4.md:187-189:
+
+   • L4 — static-prefix token cache: cache the identical prompt tokens across turns (would require dropping/moving the  Previous action:  field so the whole sequence is static per game). Complex, fragile token splicing.
+   • L5 — cheaper prepare: skip  apply_chat_template  re-render by pre-building the prompt string per game and calling the tokenizer directly. Saves only string templating.
+
+ Why they're dead: both only attack the CPU-side  prepare  stage (chat-template + tokenize + image preprocess). The plan gated them on profiling showing  prepare > 100 ms . The  latprof.log  data killed that assumption —  prepare ≈
+ 5 ms  vs  forward ≈ 476 ms , i.e. ~1% of decision time. Phase 2-W3-4.md:353-360 log.csv:10-10
+
+ So the decision latency is ~99% GPU prefill — which is exactly why L1 (image size) worked and why L4/L5 (CPU-side tricks) can't help. At 512px the forward shrinks further while prepare stays ~5ms, making them even more irrelevant.
+
+ Only revisit if a future config somehow pushes  prepare  back over ~100ms (e.g. a dramatically longer prompt) — but L1b ( GGA_OPTIONS=basic ) moves the wrong direction, since fewer options means less prepare work, not more.
+ 
+  W5 is the Phase 2 work item titled "Non-model overhead trim" in  Phase 2-W3-4.md  Phase 2-W3-4.md:202-222.
+
+ In plain terms: while W2–W4 attacked the model latency (image size, quantization, compile), W5 asked whether anything outside  policy.choose  — game tracking, stuck detection, telemetry writes, sleeps — was eating the 200 ms
+ decision budget.
+
+ What it did:
+
+   • Added env-gated  GGA_STEP_PROF=1   [stepprof]  per-stage timing in  Agent._step 
+   • Measured on local scripted runs: ~1.3–1.7 ms/turn total overhead
+   • Applied one small fix ( Image.draft  for faster stuck-frame decode)
+   • Concluded: ~0.5–1% of budget — nothing to trim
+
+ Status: DONE / closed. It's one of the W1–W6 workstreams; the others were W1 (read model code), W2 (latency instrumentation), W3/W4 (the L1–L6 speed levers), and W6 (reserve the async planner seam).

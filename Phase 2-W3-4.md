@@ -5,6 +5,18 @@ Goal: cut median decision latency from **~0.9 s toward <0.5 s** (p95 <0.7 s) so 
 Phase 2 lever: every other experiment (opener/stuck/options ablations, Exp 6 combos) is judged
 against a policy that is permanently ~5 decision-points behind the game.
 
+ They're the latency levers from §2-W4 of  Phase 2-W3-4.md  — ways to make the Drex decision model faster. Since the model has no KV cache ( use_cache=False  enforced), every decision is a full prefill, so speed = shorter sequence
+ × faster kernels:
+
+   • L1 — image size:  GGA_IMAGE_MAX_SIDE  env var downsizes the frame before it goes to the vision encoder. Vision tokens scale ~with pixels, so 768→512 cut median latency 1.035s→0.421s (2.5×). Also has a  max_image_pixels 
+     constructor-arg variant (L1b in the table is actually option count — naming is a bit loose in the doc). Status: validated, exp2 scored 0.069.
+   • L2 — 8-bit backbone: load the 27B model with  load_in_8bit=True  (bitsandbytes) instead of bf16 — less memory bandwidth per prefill, potentially 1.3–1.8× faster. Status: unresolved — bnb wheel install failed on Kaggle, fell
+     back to bf16.
+   • L3 — torch.compile: compile  model.backbone  once at load for fused/faster kernels. Status: NO-GO —  dynamic=True  recompiled per game shape and stalled ~1 hour per game.
+   • L4 — static-prefix token cache: cache the identical prompt tokens across turns. Dead — prepare is only ~5ms.
+   • L5 — cheaper prepare: skip chat-template re-render. Dead — same reason.
+   • L6 — multi-image: feed  obs.frames / obs.history  as extra images for motion context. Quality experiment, costs latency — deferred until <0.5s.
+   
 ---
 
 ## 1. Background — measured facts
@@ -326,6 +338,26 @@ queue, because every subsequent experiment inherits the speedup.
   `drex8bit` setup variant now hash-checks that wheel under `/kaggle/input`, installs it
   with `pip --no-index --no-deps`, then attempts `load_in_8bit=True`; any failure still
   falls back to bf16 and records `8bit_status.txt`. Kernel v3 pushed QUEUED.
-- Pending: `gga-fastcompile-drex` output → L3 (torch.compile) go/no-go; drex8bit v3
-  run in flight (L2); exp2 (img512) `agent_logs` for the submission-side latency delta;
-  LLM anchor score → architectural context only, does not gate this work.
+- 2026-12-05: **all in-flight runs resolved; scores landed.**
+  - exp2 (img512) sub-59374563: **public LB 0.069** — beats baseline 0.062 and exp1 0.055.
+    img512 is quality-neutral-to-positive AND ~2.5× faster → becomes the new default
+    candidate. Its `agent_logs` are confirmed unobtainable (0-byte jsonl in both
+    `exp2_out`/`exp2_out2`; notebook had no demo cell) — submission-side latency must be
+    inferred, not measured.
+  - llm anchor (Gemma 4 31B) sub-59380481: **public LB 0.093** — beats both Drex builds.
+    Architectural context only; does not gate this work.
+  - **L3 torch.compile = NO-GO.** `gga-fastcompile-drex` COMPLETE but degenerate: only 8
+    drexfast decisions; compile stalled 3663s/4137s on the first decision of each game
+    (`dynamic=True` recompiles per shape — option count + image tokens vary per game).
+    Even with fixed shapes, per-game compile cost is unusable across 32 scored games.
+  - **L2 8-bit = unresolved, leaning dead.** `gga-latprof-drex-8bit` v3 COMPLETE: 192
+    drexfast decisions, med **0.461s** / p95 0.479s / max 2.621s. BUT `8bit_status.txt`
+    shows `ImportError: bitsandbytes>=0.46.1` — the `gga-bnb-wheel` install did not take
+    effect and the model fell back to bf16 (`latprof.log`: forward ~476ms, prepare ~5ms,
+    seq ~1289 @ img 640×640). Oddity: this bf16 fallback measured 0.461s med vs the
+    latprof-768 run's 1.035s med — either run variance or a partial effect; needs a repeat
+    run or wheel-install debug before a final L2 verdict.
+  - **L4/L5 dead** per plan threshold: `prepare` ≈ 5 ms << 100 ms (`latprof.log`).
+  - Remaining live levers: img512 as new default (queued for next submission), 384px
+    sweep, L1b option-count trim (rides with Exp 5), L2 retry/debug. Next submission
+    candidate: exp1 + `GGA_IMAGE_MAX_SIDE=512` (+ optionally `GGA_OPTIONS=basic`).
