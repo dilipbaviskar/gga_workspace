@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Arena Gunner</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh;cursor:crosshair}</style></head>
+<body><canvas id="c" width="1000" height="625"></canvas>
+<script>
+// Original mouse-aim arena shooter (testbed game). Click Play; WASD/arrows move, mouse aims, hold LMB fires.
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let state='menu',mx=500,my=300,down=false,keys={},p,bul=[],en=[],score=0,lives=3,last=0,fcd=0,spawnT=0,inv=0,best=0;
+const PLAY={x:400,y:300,w:200,h:60};
+function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*1000/r.width;my=(e.clientY-r.top)*625/r.height}
+function start(){state='play';p={x:500,y:312};bul=[];en=[];score=0;lives=3;inv=0;spawnT=0;}
+cv.addEventListener('mousemove',pos);
+cv.addEventListener('mousedown',e=>{pos(e);if(e.button==0){down=true;
+  if(state=='menu'&&mx>=PLAY.x&&mx<=PLAY.x+PLAY.w&&my>=PLAY.y&&my<=PLAY.y+PLAY.h)start();
+  else if(state=='play')fire();}});
+addEventListener('mouseup',()=>down=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function fire(){const a=Math.atan2(my-p.y,mx-p.x);bul.push({x:p.x,y:p.y,vx:Math.cos(a)*11,vy:Math.sin(a)*11});}
+function frame(t){const dt=Math.min(40,t-last);last=t;ctx.fillStyle='#10131c';ctx.fillRect(0,0,1000,625);
+  if(state=='menu'){ctx.fillStyle='#fff';ctx.font='40px sans-serif';ctx.fillText('ARENA GUNNER',350,220);
+    ctx.font='18px sans-serif';ctx.fillText('Best: $'+best,460,265);
+    ctx.fillStyle='#37c';ctx.fillRect(PLAY.x,PLAY.y,PLAY.w,PLAY.h);ctx.fillStyle='#fff';ctx.font='30px sans-serif';ctx.fillText('Play',470,342);}
+  else{const s=0.28*dt;
+    if(keys.a||keys.arrowleft)p.x-=s;if(keys.d||keys.arrowright)p.x+=s;
+    if(keys.w||keys.arrowup)p.y-=s;if(keys.s||keys.arrowdown)p.y+=s;
+    p.x=Math.max(12,Math.min(988,p.x));p.y=Math.max(12,Math.min(613,p.y));
+    fcd-=dt;if(down&&fcd<=0){fire();fcd=140;}
+    spawnT-=dt;if(spawnT<=0){spawnT=Math.max(300,1100-score*4);const sd=Math.floor(Math.random()*4);
+      en.push({x:sd==0?-20:sd==1?1020:Math.random()*1000,y:sd==2?-20:sd==3?645:Math.random()*625,hp:2});}
+    for(const b of bul){b.x+=b.vx;b.y+=b.vy;}bul=bul.filter(b=>b.x>-10&&b.x<1010&&b.y>-10&&b.y<635);
+    for(const e of en){const a=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(a)*0.09*dt*(1+score/600);e.y+=Math.sin(a)*0.09*dt*(1+score/600);
+      for(const b of bul)if(Math.hypot(b.x-e.x,b.y-e.y)<16){e.hp--;b.x=-99;}
+      if(e.hp<=0){score+=10;e.dead=1;}
+      else if(inv<=0&&Math.hypot(p.x-e.x,p.y-e.y)<20){lives--;inv=1500;e.dead=1;}}
+    en=en.filter(e=>!e.dead);inv-=dt;
+    if(lives<=0){state='menu';best=Math.max(best,score);}
+    ctx.fillStyle=inv>0&&Math.floor(t/100)%2?'#fff':'#4cf';ctx.beginPath();ctx.arc(p.x,p.y,12,0,7);ctx.fill();
+    ctx.fillStyle='#fe5';for(const b of bul)ctx.fillRect(b.x-2,b.y-2,4,4);
+    ctx.fillStyle='#e44';for(const e of en)ctx.fillRect(e.x-10,e.y-10,20,20);
+    ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.fillText('$'+score+'   Lives '+lives,12,26);}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Battery Dungeon</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}</style></head>
+<body><canvas id="c" width="672" height="416"></canvas>
+<script>
+// Original turn-based dungeon (testbed game). Arrow keys, one step per press; every move costs battery.
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=21,H=13,T=32;
+let state='title',floor=1,nutrients=0,battery=60,px=1,py=1,map=[],busy=false,msg='';
+function rnd(n){return Math.floor(Math.random()*n)}
+function gen(){map=[];for(let y=0;y<H;y++){map.push([]);for(let x=0;x<W;x++){
+  map[y].push(x==0||y==0||x==W-1||y==H-1?'#':(Math.random()<0.16?'#':'.'));}}
+  px=1;py=1;map[1][1]='.';map[H-2][W-2]='>';
+  for(let i=0;i<7;i++){let x=1+rnd(W-2),y=1+rnd(H-2);if(map[y][x]=='.'&&(x+y)>3)map[y][x]='f';}
+  for(let i=0;i<3;i++){let x=1+rnd(W-2),y=1+rnd(H-2);if(map[y][x]=='.'&&(x+y)>3)map[y][x]='b';}}
+function reset(){floor=1;nutrients=0;battery=60;gen();state='play';}
+function step(dx,dy){if(busy||state!='play')return;busy=true;setTimeout(()=>busy=false,120);
+  battery--;const nx=px+dx,ny=py+dy;
+  if(map[ny]&&map[ny][nx]!='#'){px=nx;py=ny;const t=map[py][px];
+    if(t=='f'){nutrients++;battery+=2;map[py][px]='.';}
+    else if(t=='b'){battery+=12;map[py][px]='.';}
+    else if(t=='>'){floor++;battery+=8;gen();}}
+  if(battery<=0){battery=0;state='over';}}
+addEventListener('keydown',e=>{const k=e.key;
+  if(state=='title'){reset();return;}
+  if(state=='over'){if(k=='r'||k=='R')reset();return;}
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+  if(d){e.preventDefault();step(...d);}});
+function draw(){ctx.fillStyle='#0b1220';ctx.fillRect(0,0,672,416);
+  if(state=='title'){ctx.fillStyle='#8f8';ctx.font='28px monospace';ctx.fillText('BATTERY DUNGEON',180,170);
+    ctx.font='16px monospace';ctx.fillText('Press any key to begin',230,210);requestAnimationFrame(draw);return;}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=map[y][x];
+    ctx.fillStyle=t=='#'?'#334':'#1b2438';ctx.fillRect(x*T,y*T,T-1,T-1);
+    if(t=='f'){ctx.fillStyle='#e6c';ctx.beginPath();ctx.arc(x*T+16,y*T+16,8,0,7);ctx.fill();}
+    if(t=='b'){ctx.fillStyle='#fd3';ctx.fillRect(x*T+9,y*T+8,14,16);}
+    if(t=='>'){ctx.fillStyle='#fff';ctx.font='24px monospace';ctx.fillText('>',x*T+10,y*T+24);}}
+  ctx.fillStyle='#4f8';ctx.fillRect(px*T+6,py*T+6,20,20);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,672,18);ctx.fillStyle='#fff';ctx.font='13px monospace';
+  ctx.fillText('Floor '+floor+'   Nutrients '+nutrients+'   Battery '+battery+'   Score '+(floor*nutrients),6,13);
+  if(state=='over'){ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.fillText("== MISSION OVER == Press 'R' to restart! ==",2,200);}
+  requestAnimationFrame(draw);}
+draw();
+</script></body></html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lane Defense</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c" width="960" height="540"></canvas>
+<script>
+// Original lane-defense/RTS-lite (testbed game). Click PLAY; hover a build spot and press Q/W/E; survive.
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let state='menu',t0=0,now=0,money=0,coreHp=100,mx=0,my=0,spots=[],enemies=[],shots=[],best=0,lastSpawn=0,lastInc=0,surv=0;
+const PLAY={x:380,y:300,w:200,h:60},OK={x:380,y:330,w:200,h:60};
+function inb(b){return mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h}
+function start(){state='play';t0=performance.now();money=120;coreHp=100;enemies=[];shots=[];lastSpawn=0;lastInc=0;
+  spots=[];for(let i=0;i<8;i++)spots.push({x:170+i*85,y:(i%2?200:340),type:null,hp:0,cd:0});}
+function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*960/r.width;my=(e.clientY-r.top)*540/r.height}
+cv.addEventListener('mousemove',pos);
+cv.addEventListener('mousedown',e=>{pos(e);if(state=='menu'&&inb(PLAY))start();else if(state=='over'&&inb(OK))state='menu';
+  else if(state=='play'&&e.button==0){const s=spotAt();if(s&&s.type&&money>=25&&s.hp<60){money-=25;s.hp=60;}}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function spotAt(){return spots.find(s=>Math.abs(mx-s.x)<30&&Math.abs(my-s.y)<30)}
+addEventListener('keydown',e=>{if(state!='play')return;const s=spotAt();if(!s||s.type)return;
+  const k=e.key.toLowerCase(),c={q:['turret',50],w:['gen',40],e:['wall',25]}[k];
+  if(c&&money>=c[1]){money-=c[1];s.type=c[0];s.hp=c[0]=='wall'?120:60;}});
+function frame(){now=performance.now();ctx.fillStyle='#16241a';ctx.fillRect(0,0,960,540);
+  if(state=='menu'){ctx.fillStyle='#fff';ctx.font='36px sans-serif';ctx.fillText('LANE DEFENSE',360,220);
+    ctx.font='16px sans-serif';ctx.fillText('Best survival: '+best+' s',410,260);
+    ctx.fillStyle='#2a6';ctx.fillRect(PLAY.x,PLAY.y,PLAY.w,PLAY.h);ctx.fillStyle='#fff';ctx.font='28px sans-serif';ctx.fillText('PLAY',440,342);}
+  else{const el=(now-t0)/1000;
+    if(state=='play'){surv=Math.floor(el);
+      if(el-lastInc>=1){lastInc=el;money+=4+spots.filter(s=>s.type=='gen'&&s.hp>0).length*4;}
+      const rate=Math.max(0.6,2.6-el/60);
+      if(el-lastSpawn>=rate){lastSpawn=el;enemies.push({x:980,y:150+Math.random()*240,hp:30+el/6});}
+      for(const en of enemies){const blk=spots.find(s=>s.type&&s.hp>0&&Math.abs(s.x+20-en.x)<18&&Math.abs(s.y-en.y)<45);
+        if(blk){blk.hp-=0.5;}else if(en.x>90)en.x-=0.7+el/400;else{coreHp-=0.15;}}
+      for(const s of spots){if(s.type&&s.hp<=0)s.type=null;
+        if(s.type=='turret'){s.cd--;if(s.cd<=0){const tg=enemies.find(en=>en.x>s.x&&en.x-s.x<400);
+          if(tg){shots.push({x:s.x,y:s.y,tg});s.cd=30;}}}}
+      for(const sh of shots){const tg=sh.tg;const dx=tg.x-sh.x,dy=tg.y-sh.y,d=Math.hypot(dx,dy)||1;sh.x+=dx/d*10;sh.y+=dy/d*10;
+        if(d<12){tg.hp-=14;sh.dead=1;if(tg.hp<=0){money+=6;}}}
+      shots=shots.filter(s=>!s.dead&&s.tg.hp>0);enemies=enemies.filter(en=>en.hp>0);
+      if(coreHp<=0){state='over';best=Math.max(best,surv);}}
+    ctx.fillStyle='#38a';ctx.fillRect(10,230,70,80);
+    for(const s of spots){ctx.strokeStyle='#bbb';ctx.strokeRect(s.x-20,s.y-20,40,40);
+      if(s.type){ctx.fillStyle=s.type=='turret'?'#e84':s.type=='gen'?'#ee4':'#999';ctx.fillRect(s.x-16,s.y-16,32,32);}}
+    ctx.fillStyle='#d33';for(const en of enemies)ctx.fillRect(en.x-10,en.y-10,20,20);
+    ctx.fillStyle='#ff8';for(const sh of shots)ctx.fillRect(sh.x-3,sh.y-3,6,6);
+    ctx.fillStyle='#fff';ctx.font='16px sans-serif';
+    ctx.fillText('Money '+Math.floor(money)+'   Core '+Math.max(0,Math.floor(coreHp))+'   Survived '+surv+' s',12,24);
+    ctx.fillText('Hover a spot: Q turret(50)  W generator(40)  E wall(25)',12,520);
+    if(state=='over'){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,960,540);ctx.fillStyle='#fff';ctx.font='36px sans-serif';
+      ctx.fillText('DEFEAT - survived '+surv+' s',300,250);ctx.fillStyle='#a33';ctx.fillRect(OK.x,OK.y,OK.w,OK.h);
+      ctx.fillStyle='#fff';ctx.font='28px sans-serif';ctx.fillText('OK',460,372);}}
+  requestAnimationFrame(frame);}
+frame();
+</script></body></html>

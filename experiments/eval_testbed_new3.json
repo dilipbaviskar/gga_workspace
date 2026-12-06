@@ -1,0 +1,93 @@
+{
+  "run_dirs": [
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150714_gga_workspace_agent",
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150845_gga_workspace_agent",
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_151008_gga_workspace_agent"
+  ],
+  "episodes": [
+    {
+      "game": "tb_roguelike",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.004,
+      "latency_p95": 0.005,
+      "latency_max": 0.045,
+      "refused": 0,
+      "motion_pct": 20.5,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          248
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150714_gga_workspace_agent/tb_roguelike/video/page@6f2ea2a0baf174a4939aeb5786a0e06a.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150714_gga_workspace_agent/tb_roguelike"
+    },
+    {
+      "game": "tb_lanedef",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.003,
+      "latency_p95": 0.004,
+      "latency_max": 0.079,
+      "refused": 0,
+      "motion_pct": 84.2,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          248
+        ],
+        [
+          "press_key",
+          32
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150845_gga_workspace_agent/tb_lanedef/video/page@1ab78a544e5742b32ffb47a51df4ffc5.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_150845_gga_workspace_agent/tb_lanedef"
+    },
+    {
+      "game": "tb_arena",
+      "status": "ok",
+      "steps": 299,
+      "score": null,
+      "latency_median": 0.003,
+      "latency_p95": 0.004,
+      "latency_max": 0.044,
+      "refused": 0,
+      "motion_pct": 66.1,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          251
+        ],
+        [
+          "press_key",
+          30
+        ],
+        [
+          "click",
+          13
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_151008_gga_workspace_agent/tb_arena/video/page@8d142822e2b1a47e51f082f41342efc1.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_151008_gga_workspace_agent/tb_arena"
+    }
+  ]
+}
