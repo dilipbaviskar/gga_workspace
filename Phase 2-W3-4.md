@@ -397,3 +397,40 @@ queue, because every subsequent experiment inherits the speedup.
     reduction (fewer/shorter names), a faster backbone (L2 retry), or accepting
     ~1 s decisions. Exp 5 (512+basic submission) remains unjustified on latency
     grounds — quality question only.
+- 2026-12-06: **Step 2.4 sequence macros implemented (local, unverified on Kaggle).**
+  `GGA_MACROS=1` (default): `build_options(..., macros=True)` adds timed options in
+  full mode only — `tap <key>` (90 ms press+release) for every held key and
+  `burst <combo>` (400 ms directional hold then release) for arrow/wasd
+  singles+diagonals+dir+Space. `to_action` emits 2-step `sequence` actions whose
+  program ends after the timed step, so `obs.program_left_s` counts down.
+  `Agent._step` replies `skip` (no model call) while `program_left_s >
+  GGA_SKIP_MIN_S` (0.12), capped at `GGA_SKIP_MAX` (6) consecutive skips;
+  opener/stuck/recovery take priority, refused replies and notices don't
+  blacklist the macro (`sent_tool` guard). Drex `INSTRUCTIONS` documents tap/burst.
+  Option counts: cavebots full 207→255 (cap; ~48 click cells displaced),
+  asteroid stays 255 (macros push out ~34 click cells), keyboard games 65→97;
+  basic mode unchanged. pytest 11/11, `check_actions` all valid. Latency cost:
+  ~+30 option names ≈ +150-250 seq tokens (~+50-80 ms est) — flag for the next
+  latprof run; `GGA_MACROS=0` is the A/B toggle. Local `run_local.py` is broken
+  on Windows Python (signal.SIGHUP) — pre-existing, unrelated.
+- 2026-12-06: **Step 2.3 multi-frame input implemented (local, unverified).**
+  `GGA_FRAMES=N` (default 0): `DrexPolicy.choose` feeds the N most recent past
+  frames (`obs.history + obs.frames[:-1]`, frames' last entry IS the current
+  image) oldest->newest, then the current frame last. `model.prepare`/`_prompt`
+  already support N images per row (one `{"type":"image"}` content item each);
+  context limit 262k makes overflow a non-issue. State text notes the frame
+  count/order; `latprof` line gains `nimg=`. pytest 12/12 (new
+  `test_drex_multi_frame`). Cost: each extra frame ~doubles-ish vision tokens —
+  at 512px expect roughly +0.3-0.5 s forward per added frame on option-heavy
+  games; default OFF so all in-flight experiments are unaffected. Candidate
+  next test: latprof kernel with `GGA_FRAMES=1` on cavebots+asteroid.
+- 2026-12-06: **frames1 latprof ran — marginal frame cost still masked.**
+  `gga-latprof-drex-512-frames1` COMPLETE (GGA_FRAMES=1 + GGA_MACROS=0, 512px,
+  drex, demo 90s × cavebots+asteroid). 135 forwards, `nimg=2` confirmed;
+  telemetry med 1.042s / p95 1.238s; latprof forward med 1014ms / p95 1206ms,
+  seq~3202. Per-seq forward ~0.316ms/token — same as 512+full (1103ms @
+  seq~3505), so vision tokens price like text tokens. But MACROS=0 dropped
+  ~300 seq vs full, masking the true delta; estimate ~+0.35–0.4s forward per
+  added 512px frame. Quality effect unknown — needs a scored submission to
+  justify. exp3 (sub-59432646) + exp4 (sub-59432647) PENDING; exp5 kernel
+  COMPLETE but submit 400'd on the in-flight cap — retry after exp3/4 score.

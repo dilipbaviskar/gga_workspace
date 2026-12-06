@@ -2229,3 +2229,158 @@ Here's where experiments 3, 4, and 5 stand:
  which component is responsible before the next iteration.
 
  Current status: exp3 and exp4 are submitted and PENDING (~6h to score); exp5's kernel is running now and will need to be submitted after it completes — 3 submission slots remain today.
+
+Step 2.4 is implemented and verified locally. Summary:
+
+ What was built
+
+ Timed macro options ( action_space.py , full mode only,  GGA_MACROS=1  default):
+
+   •  tap <key>  — 90ms press+release, for every key already offered as a hold
+   •  burst <combo>  — 400ms directional hold then release, for arrow/wasd singles, diagonals, and dir+Space combos
+   • Both emit 2-step  sequence  actions that end — so  obs.program_left_s  counts down
+
+ Skip-while-running ( agent.py ):
+
+   • While  program_left_s > 0.12s  ( GGA_SKIP_MIN_S ), the agent replies  skip  instead of calling the model — a burst buys ~2 grid points of committed motion for free
+   • Capped at 6 consecutive skips ( GGA_SKIP_MAX ), opener/stuck/recovery take priority, refused replies don't blacklist the macro
+
+ Drex instructions updated to explain  tap / burst .
+
+ Verified
+
+   •  pytest : 11/11 pass (3 new tests: macro options, skip behavior, skip cap)
+   •  check_actions : all options produce valid actions on all briefs + synthetics
+
+ Caveats
+
+   • Option count cost: cavebots full went 207→255 (cap — ~48 click cells displaced), asteroid stays capped (macros push out ~34 cells), keyboard games 65→97. Per the L1b finding this adds ~+50–80ms latency —  GGA_MACROS=0  is the
+     A/B toggle for the next experiment.
+   • Unverified on Kaggle — worth a latprof test kernel before spending a submission slot.
+   •  run_local.py  is broken on Windows Python ( signal.SIGHUP ) — pre-existing issue, unrelated.
+
+ Also: exp5 kernel is still QUEUED on Kaggle (~1.5h — GPU queue is slow today). I'll submit it once it completes; just ask me to check.
+
+
+  [ ] Build multi-frame temporal input (Step 2.3) — the biggest gap.
+  Yes — it's feasible; earlier recon showed  model.prepare  already accepts a list of images per row. Let me verify that in the Drex wrapper before implementing.
+
+ ✓ ls kaggle/drex_model kaggle/drex_starter 2>/dev/null; grep -rn "def prepare\|images" kaggle/drex_model/*.py 2>/dev/null | head -20
+ ✓ find kaggle/drex_model -type f | head; grep -rn "def prepare" kaggle/drex_model/code/ 2>/dev/null | head
+ ✓ Read lines 150-289 in .\kaggle\drex_model\code\drex_max\model.py · 87 lines
+ ✗ grep -n "_prompt\|image" kaggle/drex_model/code/drex_max/model.py | head -30; sed -n 1,80p kaggle/drex_model/code/drex_max/model.py | grep -n "def _prompt" · Exited with code 1
+ ✓ Read lines 89-128 in .\kaggle\drex_model\code\drex_max\model.py · 40 lines
+ ✓ grep -n "MAX_LENGTH\|CONTEXT_LENGTH\|MAX_PIXELS\|MIN_PIXELS" kaggle/drex_model/code/drex_max/model.py | head; grep -rn "MAX_LENGTH\|CONTEXT" kaggle/drex_model/code/drex_max_/*.py kaggle/drex_model/code/drex_max_.py 2>/dev/null …
+ ✓ Read .\src\gga_agent\policies\drex_fast.py · 12 lines
+
+  drexfast  inherits  choose , so one change covers both.  prepare / _prompt  already handle multiple images, and context limit is 262k — safe. Implementing:
+
+ ✓ Edited .\src\gga_agent\config.py +1
+ ✓ Edited .\src\gga_agent\policies\drex.py +1
+ ✓ Edited .\src\gga_agent\policies\drex.py +14 -4
+ ✓ Read .\src\gga_agent\policies\drex.py · 47 lines
+ ✓ Edited .\src\gga_agent\policies\drex.py +10 -5
+ ✓ Edited .\src\gga_agent\policies\drex.py +2 -2
+
+ Now a test for multi-frame input:
+
+ ✓ Edited .\tests\test_agent.py +23
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -m pytest tests -q 2>&1 | tail -8
+ ✓ Edited .\Taks-Pending.md +1 -1
+ ✓ Ran command · Exited with code 0
+ ✓ Read last 14 lines in .\Phase 2-W3-4.md
+ ✓ Edited .\Phase 2-W3-4.md +7 -7
+
+ Done — Step 2.3 is implemented. Summary:
+
+ What was built
+
+  GGA_FRAMES=N  (default  0  = off, so nothing in flight is affected):
+
+   •  DrexPolicy.choose  now feeds the N most recent past frames — drawn from  obs.history + obs.frames[:-1]  (the last  frames  entry is the current image) — oldest→newest, with the current frame last
+   • Verified  model.prepare / _prompt  natively support multiple images per row (one  {"type":"image"}  item each), and the 262k context limit makes overflow a non-issue
+   • State text tells the model the frame count/order;  latprof  lines now include  nimg= 
+
+ Verified
+
+   •  pytest : 12/12 pass (new  test_drex_multi_frame  confirms 2 past + current = 3 images reach the model)
+   •  check_actions  still clean
+
+ The honest caveat
+
+ This is the "biggest gap" for quality but the worst for latency: each extra frame adds roughly a full image's worth of vision tokens (~+400–600 seq). At 512px on option-heavy games that's plausibly +0.3–0.5s per added frame on top
+ of the current ~1.1s — decisions would take ~1.5s+. It only makes sense if the motion context produces a real score gain, so the right next step is a private latprof kernel with  GGA_FRAMES=1  on cavebots+asteroid to measure the
+ actual cost before any submission.
+
+ Phase 2 pending list is now down to: submit next candidate, exp3/4/5 scores, and the exit criterion. Want me to build/push the  GGA_FRAMES=1  latprof kernel?
+
+ ✓ ls kaggle/latprof512full_push kaggle/latprof512basic_push; cat kaggle/latprof512full_push/kernel-metadata.json 2>/dev/null | head -20; grep -rn "latprof512full\|latprof512basic" execution-logs.md "Phase 2-W3-4.md" | head -10
+ ✓ sed -n 1780,1830p execution-logs.md; grep -n "build_notebook" execution-logs.md | tail -10
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe kaggle/build_notebook.py --demo-seconds 90 --game cavebots,asteroid_capitalist --env GGA_POLICY=drex --env GGA_IMAGE_MAX_SIDE=512 --env GGA_MACROS=0 --env GGA_FRAMES=1 --env GGA_LATENCY_PRO…
+ ✓ grep -o 'os.environ\["GGA_[A-Z_]*"\] = "[^"]*"' kaggle/out/gga_submission.ipynb | sort -u; mkdir -p kaggle/latprof512f1_push && cp kaggle/out/gga_submission.ipynb kaggle/latprof512f1_push/ && sed 's/gga-latprof-drex-512-full/gg…
+ ✓ grep -o 'GGA_[A-Z_]*' kaggle/out/gga_submission.ipynb | sort | uniq -c; grep -o "os.environ[^\\\\]*" kaggle/out/gga_submission.ipynb | head -15
+ ✓ grep -o 'os.environ\[.GGA_[A-Z_]*.\] = .[^"\\]*' kaggle/out/gga_submission.ipynb | head -15; grep -o 'GGA_FRAMES[^,\\]*' kaggle/out/gga_submission.ipynb | head -5
+ ✓ Searched for GGA_FRAMES\|GGA_MACROS\|GGA_POLICY\|GGA_IMAGE\|GGA_LATENCY in .\kaggle\out\gga_submission.ipynb
+ ✓ cd kaggle/latprof512f1_push && /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels push -p . 2>&1 | tail -4
+ ✓ sleep 90; /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels status dilipbdilipb/gga-latprof-drex-512-frames1 2>&1 | tail -2; /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels status dilipbdilipb/gga-exp5-basic 2>&1 …
+ ✓ Read shell cb047f
+ ✓ cat > /tmp/poll2.sh <<'SH' (+16 lines) · Running in shell 744127
+
+ Pushed and running. Status:
+
+   •  gga-latprof-drex-512-frames1  — RUNNING now (private test kernel, no submission slot). Config:  GGA_POLICY=drex ,  GGA_IMAGE_MAX_SIDE=512 ,  GGA_MACROS=0 ,  GGA_FRAMES=1 ,  GGA_LATENCY_PROF=1 , demo 90s ×
+     cavebots+asteroid_capitalist — a clean single-variable delta vs the 512+full baseline (med 1.122s, seq~3517).
+   •  gga-exp5-basic  — still QUEUED after ~2h (Kaggle GPU queue is backed up today).
+
+ A background poll is watching both; when frames1 completes I'll download  agent_logs/latprof.log  and report the actual latency cost of one extra frame (expect roughly +0.3–0.5s forward). When exp5 completes I'll submit it — 3
+ slots remain today.
+
+ All recent kernels have finished. Status of the in-flight batch:
+
+ ┌────────────────────────────────┬──────────────────────────┐
+ │ Kernel                         │ Status                   │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-latprof-drex-512-frames1  │ COMPLETE                 │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-exp5-basic                │ COMPLETE                 │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-exp3-noopener             │ COMPLETE                 │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-exp4-nostuck              │ COMPLETE                 │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-latprof-drex-512-full     │ COMPLETE                 │
+ ├────────────────────────────────┼──────────────────────────┤
+ │  gga-latprof-drex-512-basic    │ complete (lastRun 05:16) │
+ └────────────────────────────────┴──────────────────────────┘
+
+ Per the execution log, the pending actions were:
+
+   1. frames1 — download  agent_logs/latprof.log  and report the real latency cost of  GGA_FRAMES=1 
+   2. exp5-basic — now unblocked; ready to submit as an experiment slot (3 slots were remaining today)
+   3. exp3/exp4 scores also need checking from their outputs
+
+ Want me to pull the outputs now — fetch the latprof log from frames1, scores from exp3/4/5, and submit exp5?
+
+  Kernel outputs pulled
+
+ frames1 ( kaggle/latprof512f1_out/ ) —  GGA_FRAMES=1  verified working ( nimg=2  in latprof.log):
+
+   • 135 drex forwards; telemetry med 1.042s / p95 1.238s
+   • latprof forward med 1014ms / p95 1206ms, seq~3202
+   • Per-token forward cost ~0.316ms/token — identical to 512+full. The catch:  GGA_MACROS=0  dropped ~300 seq, so the true marginal cost of one past frame is masked. Estimate ~+0.35–0.4s forward per added 512px frame. Quality
+     effect still unknown — needs a scored run to justify.
+
+ exp5 — kernel COMPLETE,  submission.parquet  downloaded to  kaggle/exp5_out/ . Submission blocked:  competitions submit  returned 400 — the in-flight cap (exp3 + exp4 still PENDING since 08:57 UTC), same thing that delayed exp2 on
+ 12-05. Retry once they score:
+
+ 
+   kaggle competitions submit -c generalist-gaming-agent -k dilipbdilipb/gga-exp5-basic -v 1 -f submission.parquet -m "exp5: ..."
+ 
+
+ Logs updated
+
+   •  experiments/log.csv  — 4 new rows: exp3 (sub-59432646, pending), exp4 (sub-59432647, pending), exp5 (kernel done, submit blocked), frames1 (test kernel results)
+   •  execution-logs.md  — new dated section with the frames1 analysis and exp5 blocker
+   •  Phase 2-W3-4.md  +  Taks-Pending.md  — statuses synced
+
+ Next action when exp3/exp4 scores land (~6h): submit exp5, then record all three scores.

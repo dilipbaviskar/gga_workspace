@@ -73,10 +73,12 @@ def _cells(cols, rows):
 
 
 BASIC_GRID = 195           # starter's 15x13 click grid
+TAP_MS = 90                # tap: press and release quickly (jump, fire, confirm)
+BURST_MS = 400             # burst: hold a movement combo ~2 grid points, then release
 
 
 def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS,
-                  mode: str = 'full') -> dict:
+                  mode: str = 'full', macros: bool = True) -> dict:
     info = parse_controls(text)
     aspect = width / height
     opts: dict[str, dict] = {'wait': {'kind': 'wait'}}
@@ -124,6 +126,25 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
             for fx, fy in _cells(*best_grid(12, aspect)):
                 opts[f'hover {fx:.0%} {fy:.0%} then press {k}'] = {'kind': 'hoverkey', 'fx': fx, 'fy': fy, 'key': k}
 
+    # 4b) timed macros (full mode only): the agent replies skip while the program still runs,
+    # so one decision buys several grid points of committed motion. Taps for every key we
+    # already offer as a hold; bursts for the directional combos from section 2.
+    if macros:
+        for k in ordered:
+            opts[f'tap {k}'] = {'kind': 'timed', 'keys': [k], 'ms': TAP_MS}
+        burst_combos = []
+        if arrows_in:
+            burst_combos += [['ArrowUp'], ['ArrowDown'], ['ArrowLeft'], ['ArrowRight'],
+                             ['ArrowUp', 'ArrowLeft'], ['ArrowUp', 'ArrowRight'],
+                             ['ArrowDown', 'ArrowLeft'], ['ArrowDown', 'ArrowRight'],
+                             ['ArrowLeft', 'Space'], ['ArrowRight', 'Space']]
+        if wasd_in:
+            burst_combos += [['w'], ['s'], ['a'], ['d'],
+                             ['w', 'a'], ['w', 'd'], ['s', 'a'], ['s', 'd'],
+                             ['a', 'Space'], ['d', 'Space']]
+        for keys_ in burst_combos:
+            opts[f"burst {' and '.join(keys_)}"] = {'kind': 'timed', 'keys': keys_, 'ms': BURST_MS}
+
     # 5) plain left-click grid gets everything left, never fewer than a 6x4 menu grid
     remaining = max(24, max_slots - len(opts))
     if not info['mouse']:                 # keyboard-only brief: keep just a menu-sized grid, fewer options = cleaner choice
@@ -142,6 +163,9 @@ def to_action(spec: dict, width: int, height: int) -> Action:
     if kind == 'keys':   # release for 50 ms so a repeated choice re-presses, then hold until the next reply
         return Action('sequence', {'steps': [{'keys': [], 'duration_ms': 50},
                                              {'keys': spec['keys'], 'duration_ms': 0}]})
+    if kind == 'timed':    # hold the keys for ms, then release everything (program ends -> agent decides again)
+        return Action('sequence', {'steps': [{'keys': spec['keys'], 'duration_ms': spec['ms']},
+                                             {'keys': [], 'duration_ms': 0}]})
     x, y = px(spec['fx'], width), px(spec['fy'], height)
     if kind == 'click':
         return Action('click', {'x': x, 'y': y})

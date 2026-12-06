@@ -28,6 +28,8 @@ class Agent:
         self.bad: set = set()
         self.last_choice = 'none'
         self.recovery_i = 0
+        self.skip_run = 0
+        self.sent_tool = ''
         print(f'[gga_agent] policy={self.policy.name} reply_seconds={config.REPLY_SECONDS}', flush=True)
 
     # ------------------------------------------------------------------ harness entry point
@@ -36,14 +38,17 @@ class Agent:
             return self._step(obs, tools)
         except Exception:
             traceback.print_exc()
+            self.sent_tool = 'skip'
             return Action('skip', {}, {'error': traceback.format_exc()[-300:]})
 
     # ------------------------------------------------------------------ internals
     def _new_game(self, obs):
         info = obs.info or {}
         text = f"{info.get('description', '')} {info.get('controls', '')}"
-        self.options = build_options(text, info.get('width', 1600), info.get('height', 1000), mode=config.OPTIONS)
+        self.options = build_options(text, info.get('width', 1600), info.get('height', 1000),
+                                     mode=config.OPTIONS, macros=config.MACROS)
         self.bad, self.last_choice, self.recovery_i = set(), 'none', 0
+        self.skip_run = 0
         self.stuck.reset()
         self.policy.new_game(self.options, info)
 
@@ -52,8 +57,9 @@ class Agent:
         if not la:
             return
         if la.get('notice'):                      # local runs: our reply was NOT played (timeout / exception)
-            self.last_choice = 'none'
-        elif la.get('ok') is False and self.last_choice in self.options:
+            if self.sent_tool != 'skip':          # a skipped-over macro is still running: keep its name
+                self.last_choice = 'none'
+        elif la.get('ok') is False and self.last_choice in self.options and self.sent_tool != 'skip':
             self.bad.add(self.last_choice)        # refused: never pick it again this game
             self.last_choice = f'{self.last_choice} (refused)'
 
@@ -101,6 +107,13 @@ class Agent:
             action, label = self._opener(obs, turn)
         elif is_stuck:
             action, label = self._recover(obs)
+            self.skip_run = 0
+        elif (config.MACROS and self.skip_run < config.SKIP_MAX
+              and obs.program_left_s > config.SKIP_MIN_S
+              and (obs.last_action or {}).get('ok') is not False):
+            # a timed macro is still playing out: skip costs no model call and does not extend it
+            action, label = Action('skip', {}), 'skip (program running)'
+            self.skip_run += 1
         else:
             ctx = {'previous_action': self.last_choice, 'bad': self.bad}
             t1 = time.perf_counter()
@@ -110,6 +123,7 @@ class Agent:
             self.last_choice, label = name, name
             action = to_action(self.options[name], w, h)
             mark('to_action', t1)
+            self.skip_run = 0
         used = time.time() - t0
         if used < config.REPLY_SECONDS:
             time.sleep(config.REPLY_SECONDS - used)
@@ -126,4 +140,5 @@ class Agent:
             parts = ' '.join(f'{k}={v:.1f}' for k, v in prof.items())
             print(f"[stepprof] g{self.tracker.game_index} t{turn} total={(time.time()-t0)*1e3:.1f}ms {parts}", flush=True)
         action.meta.update({'choice': label, 'conf': round(conf, 3)})
+        self.sent_tool = action.tool
         return action

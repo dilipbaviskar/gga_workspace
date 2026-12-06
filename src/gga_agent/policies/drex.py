@@ -15,6 +15,9 @@ INSTRUCTIONS = (
     'click X% Y% clicks X% across and Y% down the screen. right click X% Y% right-clicks there. '
     'aim and hold left button X% Y% moves the mouse there and holds the left mouse button until your next choice. '
     'hover X% Y% then press K moves the mouse there and presses key K. '
+    'tap X presses and releases key X quickly. burst A and B holds those keys for about '
+    '0.4 seconds then releases them (you keep playing while it runs). '
+    'When several frames are shown they are recent past frames, oldest first, then the current one. '
     'wait lets go of every key and button.')
 
 
@@ -35,15 +38,30 @@ class DrexPolicy:
         self.question = {'type': 'choice', 'criteria': dict.fromkeys(self.names), 'instructions': INSTRUCTIONS}
 
     def choose(self, obs, options, ctx):
-        t0 = time.perf_counter()
-        frame = Image.open(io.BytesIO(obs.image)).convert('RGB')
-        t_decode = time.perf_counter() - t0
-        t0 = time.perf_counter()
-        frame.thumbnail((config.IMAGE_MAX_SIDE, config.IMAGE_MAX_SIDE))
-        t_resize = time.perf_counter() - t0
+        dec = res = 0.0
+
+        def _frame(jpeg):
+            nonlocal dec, res
+            t = time.perf_counter()
+            im = Image.open(io.BytesIO(jpeg)).convert('RGB')
+            dec += time.perf_counter() - t
+            t = time.perf_counter()
+            im.thumbnail((config.IMAGE_MAX_SIDE, config.IMAGE_MAX_SIDE))
+            res += time.perf_counter() - t
+            return im
+
+        # obs.frames' last entry IS obs.image, so the past frames are history + frames[:-1];
+        # feed the FRAMES most recent of them, oldest -> newest, then the current frame last.
+        past = [j for _, j in list(obs.history or []) + list(obs.frames or [])]
+        if past:
+            past = past[:-1]
+        images = ([_frame(j) for j in past[-config.FRAMES:]] + [_frame(obs.image)]) if config.FRAMES \
+            else [_frame(obs.image)]
         state = (f"Brief: {obs.info.get('description', '')}\nControls: {obs.info.get('controls', '')}\n"
                  f"Previous action: {ctx['previous_action']}")
-        row = {'state': state, 'question': self.question, 'images': [frame]}
+        if len(images) > 1:
+            state += f"\nFrames shown: {len(images)} recent frames, oldest first, current last."
+        row = {'state': state, 'question': self.question, 'images': images}
         if config.LATENCY_PROF:
             import torch
             t0 = time.perf_counter()
@@ -54,9 +72,9 @@ class DrexPolicy:
                 logits = self.model(batch)
             t_forward = time.perf_counter() - t0
             seq = batch.inputs['input_ids'].shape[1]
-            line = (f"[latprof] decode={t_decode*1e3:.0f}ms resize={t_resize*1e3:.0f}ms "
+            line = (f"[latprof] decode={dec*1e3:.0f}ms resize={res*1e3:.0f}ms "
                     f"prepare={t_prepare*1e3:.0f}ms forward={t_forward*1e3:.0f}ms "
-                    f"seq={seq} img={frame.size}")
+                    f"seq={seq} img={images[-1].size} nimg={len(images)}")
             print(line, flush=True)
             # Kaggle notebook kernels do not expose cell stdout via `kernels output`;
             # mirror to a file inside LOG_DIR so the split survives the download.

@@ -5,7 +5,7 @@ About 24 tasks are pending out of roughly 38 in the plan. Phases 1 and 2 are mos
 | Phase | Plan window | Status | Pending |
 |---|---|---|---|
 | 1. Environment, baselines, eval suite | Dec 2–15 | Done | 0 |
-| 2. Fast decision loop fixes | Dec 16–29 | About 70% done | 7 |
+| 2. Fast decision loop fixes | Dec 16–29 | About 85% done | 4 |
 | 3. Dual-system, async VLM planner | Dec 30–Jan 19 | Not started | 5 |
 | 4. Online memory, model exploration, fine-tuning | Jan 20–Feb 2 | Not started | 3 |
 | 5. Stress, determinism, chaos tests | Feb 3–16 | Not started | 3 |
@@ -15,14 +15,14 @@ About 24 tasks are pending out of roughly 38 in the plan. Phases 1 and 2 are mos
 
 The local harness works, both anchor submissions are in (starter 0.062, Gemma 0.093), `eval_local.py` exists, and the testbed has 16 unseen games. The testbed runs so far used the scripted policy only, not Drex.
 
-## Phase 2 pending (7)
+## Phase 2 pending (4)
 
-- [ ] Make 512 px the default.
-- [ ] Submit the next candidate (512, maybe with basic options).
-- [ ] Run Exp 3, 4 and 5 (`GGA_OPENER=0`, `GGA_STUCK=0`, `GGA_OPTIONS=basic`).
-- [ ] Do the L1b analysis (the private 512 + basic profiling run).
-- [ ] Build multi-frame temporal input (Step 2.3) — the biggest gap.
-- [ ] Add sequence macros (Step 2.4).
+- [x] Make 512 px the default. *(done — `IMAGE_MAX_SIDE` defaults to 512 in `config.py`)*
+- [ ] Submit the next candidate (512, maybe with basic options). *(exp5 = 512+basic, kernel COMPLETE; submission blocked by in-flight cap until exp3/exp4 score)*
+- [ ] Run Exp 3, 4 and 5 (`GGA_OPENER=0`, `GGA_STUCK=0`, `GGA_OPTIONS=basic`). *(exp3 sub-59432646 + exp4 sub-59432647 submitted, PENDING; exp5 kernel done, awaiting submission slot)*
+- [x] Do the L1b analysis (the private 512 + basic profiling run). *(done — seq length dominates latency; see Phase 2-W3-4.md decision log 2026-12-06)*
+- [x] Build multi-frame temporal input (Step 2.3). *(done locally 2026-12-06 — `GGA_FRAMES=N` feeds N past frames oldest→newest before current; pytest 12/12; needs Kaggle latprof/score validation)*
+- [x] Add sequence macros (Step 2.4). *(done locally 2026-12-06 — `tap`/`burst` timed options + skip-while-program-runs, `GGA_MACROS=1`; pytest 11/11; needs Kaggle latprof validation before submission)*
 - [ ] Meet the exit criterion: a clear leaderboard gain over the starter and zero refused actions on all four sample games.
 
 The 384 px probe, the L2 8-bit debug and the G4 stability re-run are optional.
