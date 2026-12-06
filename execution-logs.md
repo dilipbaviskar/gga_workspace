@@ -2581,3 +2581,14 @@ what is kaggle kernel slugs
  The file also carries useful metadata beyond genre — scoring metric/direction/reference, viewport overrides (cavebots 1600×900, off_line 640×640), and control descriptions. Worth diffing
  against your local copy if you want to confirm it's in sync.
 - 2026-12-06 — Step 1.4: added 3 unseen-game testbed entries from testbed_additions.zip (tb_roguelike Adventure, tb_lanedef Strategy, tb_arena Action); testbed now 19 games, genres Action 4 / Arcade 4 / Puzzle 4 / Platformer 2 / Strategy 2 / Racing 1 / Simulation 1 / Adventure 1. Smoke-tested all 3 via eval_local.py --root testbed (scripted, 1 min): ok, 299 steps, 0 refused. Option validation: roguelike 99, lanedef 255, arena 255 — all pass gga.protocol.validate; note lanedef only emits hover-then-press q (W/E parse gap in action_space). pytest 12/12.
+
+
+ Assets are untracked and ready to commit once smoke tests pass. Checking progress.
+
+ ✓ Read shell eb738c
+ ✓ ls /tmp/gga_venv/bin 2>&1 | head; ls /tmp | head -20; ls /tmp/browsers 2>&1 | head
+ ✓ /usr/bin/python3 -m venv ~/gga_venv && ~/gga_venv/bin/pip install -q playwright==1.60.0 pillow numpy fastapi uvicorn pytest 2>&1 | tail -3 && cp -r /mnt/e/Workspace/python-ws/gga_work…
+ ✓ Read shell 8ca89b
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && PLAYWRIGHT_BROWSERS_PATH=$HOME/browsers ~/gga_venv/bin/python scripts/eval_local.py --root testbed --games tb_asteroids tb_breakout tb_p…
+ ● Reading shell 771e37
+

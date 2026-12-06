@@ -1,0 +1,65 @@
+{
+  "run_dirs": [
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152337_gga_workspace_agent",
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152428_gga_workspace_agent",
+    "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152537_gga_workspace_agent"
+  ],
+  "episodes": [
+    {
+      "game": "tb_asteroids",
+      "status": "ok",
+      "steps": 149,
+      "score": null,
+      "latency_median": 0.003,
+      "latency_p95": 0.004,
+      "latency_max": 0.064,
+      "refused": 0,
+      "motion_pct": 100.0,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          122
+        ],
+        [
+          "press_key",
+          17
+        ],
+        [
+          "click",
+          7
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152337_gga_workspace_agent/tb_asteroids/video/page@59294d3a42f9a12181c3f9f795596457.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152337_gga_workspace_agent/tb_asteroids"
+    },
+    {
+      "game": "tb_breakout",
+      "status": "ok",
+      "steps": 149,
+      "score": null,
+      "latency_median": 0.007,
+      "latency_p95": 0.012,
+      "latency_max": 0.033,
+      "refused": 0,
+      "motion_pct": 56.8,
+      "score_reads": 0,
+      "top_tools": [
+        [
+          "sequence",
+          122
+        ],
+        [
+          "press_key",
+          17
+        ],
+        [
+          "click",
+          7
+        ]
+      ],
+      "video": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152428_gga_workspace_agent/tb_breakout/video/page@203ce2f45648fdc7ca185fbe9d1205b5.webm",
+      "dir": "/mnt/e/Workspace/python-ws/gga_workspace/testbed/runs/20261206_152428_gga_workspace_agent/tb_breakout"
+    }
+  ]
+}
