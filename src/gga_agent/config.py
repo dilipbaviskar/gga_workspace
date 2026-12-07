@@ -24,6 +24,9 @@ SKIP_MAX = _f('GGA_SKIP_MAX', 6)                         # max consecutive skips
 IMAGE_MAX_SIDE = _f('GGA_IMAGE_MAX_SIDE', 512)           # 512px default: ~2.5x faster on keyboard games, quality-neutral (exp2 LB 0.069); 768 overridable via env
 FRAMES = _f('GGA_FRAMES', 0)                             # extra past frames fed to the model (0 = current frame only; each adds ~one image's worth of vision tokens)
 LATENCY_PROF = os.environ.get('GGA_LATENCY_PROF', '0') == '1'  # print per-stage [latprof] timings
+PRUNE = os.environ.get('GGA_PRUNE', '0') == '1'               # drop tap/burst options for keys the brief doesn't name (mouse briefs only)
+GRID_STYLE = os.environ.get('GGA_GRID_STYLE', 'uniform')      # uniform | centre (40% full-screen + 60% central-region click cells)
+WARMUP = os.environ.get('GGA_WARMUP', '1') == '1'             # two dummy Drex forward passes at startup (short + long option lists)
 STEP_PROF = os.environ.get('GGA_STEP_PROF', '0') == '1'        # print per-stage [stepprof] timings around policy.choose
 STEP_SOFT_LIMIT_S = _f('GGA_STEP_SOFT_LIMIT_S', 20.0)    # warn in log when a decision is this slow (hard limit is 90 s)
 LOG = os.environ.get('GGA_AGENT_LOG', '1') == '1'

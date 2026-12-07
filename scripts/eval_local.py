@@ -21,6 +21,7 @@ from pathlib import Path
 
 import _env
 from idle_time import idle_fraction
+from behaviour_metrics import behaviour_metrics, loop_flag
 DATASET = _env.setup()
 RUNS = DATASET / 'runs'
 
@@ -61,6 +62,7 @@ def episode_stats(ep_dir: Path):
     n = max(len(hashes) - 1, 1)
     motion = sum(1 for a, b in zip(hashes, hashes[1:]) if a != b) / n if len(hashes) > 1 else 0.0
     idle_pct, _ = idle_fraction(recs)
+    bm = behaviour_metrics(recs)
     videos = [str(p) for p in (ep_dir / 'video').glob('*.webm')] if (ep_dir / 'video').exists() else []
     return {
         'game': ep.get('game'), 'status': ep.get('status'), 'steps': ep.get('steps', 0),
@@ -70,7 +72,9 @@ def episode_stats(ep_dir: Path):
         'latency_max': round(max(lat), 3) if lat else None,
         'refused': refused,
         'motion_pct': round(100 * motion, 1),
-        'idle_pct': round(idle_pct, 1) if idle_pct is not None else None,
+        'approx_idle_pct': round(idle_pct, 1) if idle_pct is not None else None,
+        'behaviour': bm,
+        'loop': loop_flag(bm),
         'score_reads': score_reads,
         'top_tools': sorted(tools.items(), key=lambda kv: -kv[1])[:3],
         'video': videos[0] if videos else None,
@@ -129,14 +133,21 @@ def main():
             if (ep_dir / 'episode.json').exists() and not ep_dir.name.endswith('.crash1'):
                 rows.append(episode_stats(ep_dir))
     print(f'\n{"game":22s} {"status":12s} {"steps":>6s} {"med_s":>7s} {"p95_s":>7s} {"max_s":>7s} '
-          f'{"refused":>7s} {"motion%":>7s} {"idle%":>7s}  video')
+          f'{"refused":>7s} {"motion%":>7s} {"dec/m":>6s} {"top%":>6s} {"alt":>6s} {"streak":>6s} '
+          f'{"rec/m":>6s} {"clk~1s%":>8s} {"approx idle%":>12s}  video')
     for r in rows:
-        idle = r['idle_pct'] if r['idle_pct'] is not None else float('nan')
+        bm = r['behaviour']
+        loop = ' LOOP?' if r['loop'] else ''
+        clk = f'{bm["click_effect_pct"]:.0f}' if bm.get('click_effect_pct') is not None else '-'
+        idle = r['approx_idle_pct'] if r['approx_idle_pct'] is not None else float('nan')
         print(f'{r["game"]:22s} {str(r["status"]):12s} {r["steps"]:>6} '
               f'{(r["latency_median"] if r["latency_median"] is not None else float("nan")):>7} '
               f'{(r["latency_p95"] if r["latency_p95"] is not None else float("nan")):>7} '
               f'{(r["latency_max"] if r["latency_max"] is not None else float("nan")):>7} '
-              f'{r["refused"]:>7} {r["motion_pct"]:>6.1f}% {idle:>6.1f}%  {r["video"] or "-"}')
+              f'{r["refused"]:>7} {r["motion_pct"]:>6.1f}% '
+              f'{bm.get("decisions_per_min", 0):>6} {bm.get("top_option_share", 0):>6.2f} '
+              f'{bm.get("alternation", 0):>6.2f} {bm.get("longest_streak", 0):>6} '
+              f'{bm.get("stuck_per_min", 0):>6} {clk:>8} {idle:>12.1f}%{loop}  {r["video"] or "-"}')
     run_dirs = ', '.join(str(p) for p in new_runs) or '-'
     print(f'run dir(s): {run_dirs}  ({time.time() - t0:.0f}s wall)')
     if a.json_out:

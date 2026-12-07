@@ -45,6 +45,50 @@ class DrexPolicy:
         model = getattr(main, 'model', None)
         return cls(model) if model is not None and hasattr(model, 'predict') else None
 
+    # ------------------------------------------------------------------ startup warm-up
+    _WARMUP_KEYS = ['Space', 'Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft',
+                    'ArrowRight', 'w', 'a', 's', 'd', 'Shift', 'r', 'q']
+
+    @classmethod
+    def _warmup_names(cls, n: int) -> list:
+        """n synthetic option names in the real label formats, so the warm-up forward
+        pass sees a plausible prompt (same name styles build_options emits)."""
+        names = ['wait']
+        names += [f'hold {k}' for k in cls._WARMUP_KEYS]
+        names += [f'tap {k}' for k in cls._WARMUP_KEYS]
+        names += [f'burst {a} and {b}' for a in ('ArrowUp', 'ArrowDown', 'w', 's')
+                  for b in ('ArrowLeft', 'ArrowRight', 'a', 'd', 'Space')]
+        for k in ('ArrowUp', 'w'):
+            names += [f'hold {k} and Space']
+        names += ['right click 50% 50%', 'aim and hold left button 50% 50%',
+                  'hover 50% 50% then press q']
+        i = 0
+        while len(names) < n:
+            fx = (i % 10 + 0.5) / 10
+            fy = (i // 10 % 10 + 0.5) / 10
+            names.append(f'click {fx:.0%} {fy:.0%}')
+            i += 1
+        return names[:n]
+
+    def warmup(self):
+        """Two dummy decisions (blank frame, ~40 and ~120 options) so CUDA kernels,
+        the allocator and shape-dependent paths are initialised before the first real
+        game. Returns the two forward-pass wall times in seconds."""
+        side = config.IMAGE_MAX_SIDE
+        blank = Image.new('RGB', (side, side), (24, 24, 24))
+        images = [blank] * (config.FRAMES + 1)      # same nimg the real path feeds
+        times = []
+        for n in (40, 120):
+            names = self._warmup_names(n)
+            row = {'state': 'Brief: warm-up.\nControls: warm-up.\nPrevious action: none',
+                   'question': {'type': 'choice', 'criteria': dict.fromkeys(names),
+                                'instructions': INSTRUCTIONS},
+                   'images': images}
+            t0 = time.perf_counter()
+            self.model.predict([row])
+            times.append(time.perf_counter() - t0)
+        return times
+
     def new_game(self, options, info):
         self.names = list(options)
         instructions = COMPACT_INSTRUCTIONS if config.LABEL_STYLE == 'compact' else INSTRUCTIONS

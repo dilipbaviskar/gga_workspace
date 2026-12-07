@@ -298,3 +298,129 @@ def test_burst_auto_clamps_and_only_bursts(monkeypatch):
     assert ag._burst_override_ms() == 1500.0
     ag._decision_ms.extend([800.0] * 8)
     assert ag._burst_override_ms() == 800.0
+
+
+# ---------------------------------------------------------------- Step 2.4 follow-up: prune, centre grid, warm-up, behaviour metrics
+
+def test_prune_and_grid_defaults_identical():
+    """GGA_PRUNE=0 / GGA_GRID_STYLE=uniform must reproduce the current option dicts."""
+    for text, w, h in _all_briefs().values():
+        base = build_options(text, w, h)
+        assert build_options(text, w, h, prune=False, grid_style='uniform') == base
+        assert build_options(text, w, h, max_slots=120, prune=False) == \
+            build_options(text, w, h, max_slots=120)
+
+
+def test_prune_mouse_brief_frees_click_cells():
+    text = _all_briefs()['dataset:asteroid_capitalist'][0]
+    w, h = 1600, 1000
+    full = build_options(text, w, h, max_slots=160)
+    pruned = build_options(text, w, h, max_slots=160, prune=True)
+    n_tap_full = sum(n.startswith('tap ') for n in full)
+    n_tap_pruned = sum(n.startswith('tap ') for n in pruned)
+    n_burst_full = sum(n.startswith('burst ') for n in full)
+    n_burst_pruned = sum(n.startswith('burst ') for n in pruned)
+    clicks_full = sum(n.startswith('click ') for n in full)
+    clicks_pruned = sum(n.startswith('click ') for n in pruned)
+    assert n_tap_pruned < n_tap_full and n_burst_pruned < n_burst_full
+    assert clicks_pruned > clicks_full
+    assert len(pruned) <= 160 and 'wait' in pruned
+    for name, spec in pruned.items():
+        a = to_action(spec, w, h)
+        validate(a.tool, a.params, w, h)
+
+
+def test_prune_keeps_brief_named_taps():
+    text = "Fly with WASD. Press Q and R to boost. Click to shoot."
+    opts = build_options(text, 1600, 1000, max_slots=200, prune=True)
+    assert 'tap q' in opts and 'tap r' in opts and 'tap w' in opts
+    assert 'tap Space' not in opts and 'tap ArrowUp' not in opts
+    assert 'burst w and a' in opts                        # all member keys are brief-named
+    assert 'burst ArrowUp' not in opts and 'burst a and Space' not in opts
+
+
+def test_prune_keyboard_only_unchanged():
+    text = "Move with WASD or arrow keys. Press Space to jump."
+    assert 'mouse' not in str(parse_controls(text)) or not parse_controls(text)['mouse']
+    assert build_options(text, 1600, 1000, prune=True) == build_options(text, 1600, 1000)
+
+
+def test_centre_grid_style():
+    text = _all_briefs()['dataset:asteroid_capitalist'][0]
+    for n in (160, 255):                     # budgets where the click grid actually gets cells
+        opts = build_options(text, 1600, 1000, max_slots=n, grid_style='centre')
+        assert len(opts) <= n
+        clicks = [k for k in opts if k.startswith('click ')]
+        assert len(clicks) == len(set(clicks))          # dict keys are unique by construction
+        # centre style must offer cells inside the central band that uniform-at-same-N lacks
+        uni = build_options(text, 1600, 1000, max_slots=n, grid_style='uniform')
+        uni_clicks = {k for k in uni if k.startswith('click ')}
+        assert set(clicks) - uni_clicks                     # different (denser-centre) cells
+        for name, spec in opts.items():
+            a = to_action(spec, 1600, 1000)
+            validate(a.tool, a.params, 1600, 1000)
+
+
+def test_warmup_called_once_and_controllable(monkeypatch):
+    calls = []
+
+    class Fake:
+        def predict(self, rows):
+            calls.append(len(rows[0]['question']['criteria']))
+            return [[0.0] * len(rows[0]['question']['criteria'])]
+    fake = types.SimpleNamespace(predict=Fake().predict)
+    monkeypatch.setattr(sys.modules['__main__'], 'model', fake, raising=False)
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'WARMUP', True)
+    monkeypatch.setattr(config, 'FRAMES', 1)
+    a = Agent()
+    assert calls == [40, 120]                       # two dummy decisions, short then long
+    calls.clear()
+    monkeypatch.setattr(config, 'WARMUP', False)
+    Agent()
+    assert calls == []                              # GGA_WARMUP=0 skips warm-up entirely
+
+
+def test_warmup_never_raises(monkeypatch):
+    class Bad:
+        def predict(self, rows):
+            raise RuntimeError('boom')
+    monkeypatch.setattr(sys.modules['__main__'], 'model', types.SimpleNamespace(predict=Bad().predict),
+                        raising=False)
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'WARMUP', True)
+    a = Agent()                                     # warm-up failure is swallowed
+    assert a.policy.name == 'drex'
+
+
+def _steps(choices, secs_per=0.5):
+    return [{'elapsed_s': i * secs_per,
+             'tool': 'click' if c.startswith('click') else 'press_key', 'ok': True,
+             'meta': {'choice': c}, 'obs_image_sha256': f'h{i}'}
+            for i, c in enumerate(choices)]
+
+
+def test_behaviour_metrics_alternation_loop():
+    from behaviour_metrics import behaviour_metrics, loop_flag
+    # strict A,B,A,B two-option loop over >= 40 decisions
+    choices = ['click 50% 50%', 'wait'] * 30
+    m = behaviour_metrics(_steps(choices))
+    assert m['alternation'] > 0.8 and m['top_option_share'] == 0.5
+    assert loop_flag(m)
+    # one dominant option -> top-share loop
+    m2 = behaviour_metrics(_steps(['tap a'] * 50))
+    assert m2['top_option_share'] == 1.0 and m2['longest_streak'] == 50
+    assert loop_flag(m2)
+
+
+def test_behaviour_metrics_healthy_mix():
+    from behaviour_metrics import behaviour_metrics, loop_flag
+    choices = (['click 10% 20%', 'hold ArrowUp', 'tap Space', 'burst ArrowLeft',
+                'wait', 'click 80% 60%', 'recover Space'] * 8)
+    m = behaviour_metrics(_steps(choices))
+    assert m['distinct_options'] == 7
+    assert m['top_option_share'] < 0.5 and m['alternation'] < 0.5
+    assert not loop_flag(m)
+    assert m['stuck_per_min'] > 0                     # 'recover Space' counted
+    # click_effect: hashes change every step here -> ~100% of clicks saw motion
+    assert m['click_effect_pct'] == 100.0

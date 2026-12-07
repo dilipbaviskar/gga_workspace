@@ -135,10 +135,34 @@ def _trim_to_cap(opts: dict, max_slots: int) -> dict:
     return dict(list(opts.items())[:max_slots])
 
 
+CENTRE_LO, CENTRE_HI = 0.15, 0.85        # GGA_GRID_STYLE=centre: fine grid covers this fraction range
+
+
+def _click_cells(n: int, aspect: float, style: str):
+    """(fx, fy) cell centres for n plain-click slots. 'uniform' is one best_grid over the
+    whole screen; 'centre' spends ~40% on a coarse uniform grid + ~60% on a finer grid over
+    [CENTRE_LO, CENTRE_HI]^2. Returns centres in label order, duplicates possible."""
+    if style != 'centre' or n < 8:
+        return _cells(*best_grid(n, aspect))
+    n_uni = max(1, round(n * 0.4))
+    cells = list(_cells(*best_grid(n_uni, aspect)))
+    rest = n - len(cells)
+    cols, rows = best_grid(rest, aspect)
+    cells += [(CENTRE_LO + (CENTRE_HI - CENTRE_LO) * (c + 0.5) / cols,
+               CENTRE_LO + (CENTRE_HI - CENTRE_LO) * (r + 0.5) / rows)
+              for r in range(rows) for c in range(cols)]
+    return cells
+
+
 def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS,
-                  mode: str = 'full', macros: bool = True, burst_ms: float = BURST_MS) -> dict:
+                  mode: str = 'full', macros: bool = True, burst_ms: float = BURST_MS,
+                  prune: bool = False, grid_style: str = 'uniform') -> dict:
     info = parse_controls(text)
     aspect = width / height
+    # GGA_PRUNE: on mouse briefs, taps/bursts survive only for keys the brief names;
+    # keyboard-only briefs are untouched (prune requires info['mouse']).
+    prune = prune and info['mouse']
+    named = set(info['keys'])
     opts: dict[str, dict] = {'wait': {'kind': 'wait'}}
 
     # 1) keys: brief's keys first, then the basics, as single holds
@@ -189,6 +213,8 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
     # already offer as a hold; bursts for the directional combos from section 2.
     if macros:
         for k in ordered:
+            if prune and k not in named:
+                continue
             opts[f'tap {k}'] = {'kind': 'timed', 'keys': [k], 'ms': TAP_MS}
         burst_combos = []
         if arrows_in:
@@ -201,6 +227,8 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
                              ['w', 'a'], ['w', 'd'], ['s', 'a'], ['s', 'd'],
                              ['a', 'Space'], ['d', 'Space']]
         for keys_ in burst_combos:
+            if prune and not all(k in named for k in keys_):
+                continue
             opts[f"burst {' and '.join(keys_)}"] = {'kind': 'timed', 'keys': keys_, 'ms': burst_ms, 'burst': True}
 
     # 5) plain left-click grid gets everything left, never fewer than a 6x4 menu grid
@@ -210,9 +238,11 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
     if not info['mouse']:                 # keyboard-only brief: keep just a menu-sized grid, fewer options = cleaner choice
         remaining = min(remaining, 40)
     if remaining > 0:
-        cols, rows = best_grid(remaining, aspect)
-        for fx, fy in _cells(cols, rows):
-            opts[f'click {fx:.0%} {fy:.0%}'] = {'kind': 'click', 'fx': fx, 'fy': fy}
+        for fx, fy in _click_cells(remaining, aspect, grid_style):
+            name = f'click {fx:.0%} {fy:.0%}'
+            if name in opts:                 # centre grids can collide on the rounded label
+                continue
+            opts[name] = {'kind': 'click', 'fx': fx, 'fy': fy}
     return _trim_to_cap(opts, max_slots)
 
 

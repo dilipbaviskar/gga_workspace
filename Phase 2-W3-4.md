@@ -479,3 +479,51 @@ queue, because every subsequent experiment inherits the speedup.
     the leading A setting — 120 chosen pending results). All share the
     512px+full+LATENCY_PROF baseline (med 1.122 s, seq ~3505), demo 90 s ×
     cavebots+asteroid_capitalist. pytest 19/19.
+- 2026-12-07: **Step 2.4 follow-up implemented: option pruning (l-a3), centre-dense
+  click grid, cold-start warm-up, behaviour metrics. Flags default to current
+  behaviour; kernels prepared, NOT pushed.** Findings that motivated it (l-a1-160 /
+  l-a1-120 latprof): latency ~0.31 ms/token; at 120 options cavebots degenerated to
+  `tap` 104/105 with 16 stuck recoveries; first real decision ~2.9 s (cold start);
+  `idle%` was reconstructed from option names and read ~100% by construction.
+  - `GGA_PRUNE=1` (default 0; mouse briefs only): keeps `hold` for brief keys +
+    BASE_KEYS, but emits `tap`/`burst` only for keys the brief names. Verified on
+    real briefs: asteroid @120 clicks 15→23, @160 55→63; cavebots @160 19→37;
+    keyboard-only briefs byte-identical.
+  - `GGA_GRID_STYLE=centre` (default uniform): plain click grid = ~40% coarse
+    uniform full-screen + ~60% finer grid over [0.15, 0.85]^2, deduped on the
+    rounded label, never exceeds max_slots, all specs validate.
+  - `GGA_WARMUP=1` (default on): `DrexPolicy.warmup()` runs two dummy
+    `model.predict` passes at Agent construction — blank frame at
+    IMAGE_MAX_SIDE, FRAMES+1 images, ~40 and ~120 synthetic options in real label
+    formats — wrapped in try/except (failure never blocks startup); wall time +
+    both forward times go to the agent log (`event='warmup'` telemetry record +
+    stdout line).
+  - Behaviour metrics (`scripts/behaviour_metrics.py`, wired into
+    `summarize_runs.py` + `eval_local.py`, approx idle% kept as informational):
+    decisions/min, distinct options, top-option share, longest repeat streak,
+    A-B-A-B alternation score, stuck recoveries/min, refused, and click_effect
+    (% of clicks whose obs hash changed ~1 s later — "did the click do anything").
+    `LOOP?` flag when alternation > 0.8 or top share > 0.9 over >= 40 decisions.
+  - Exit criterion updated: **no LOOP? flag, stuck recoveries <= baseline,
+    median latency < ~0.5 s** (idle% criterion retired — it measured option
+    semantics, not behaviour).
+  - `scripts/grid_vs_button.py` — min button guaranteed to contain a click point
+    at 1600x1000 (worst case = outer region, governed by the coarsest full-screen
+    grid):
+
+    | options N | uniform cell px | guaranteed button px | centre: coarse cell | centre fine cell | centre guaranteed button |
+    |---|---|---|---|---|---|
+    | 90  | 160.0 x 111.1 | 160 x 111 | 266.7 x 166.7 | 124.4 x 116.7 | 267 x 167 |
+    | 120 | 106.7 x 125.0 | 107 x 125 | 200.0 x 166.7 |  93.3 x 116.7 | 200 x 167 |
+    | 160 | 100.0 x 100.0 | 100 x 100 | 200.0 x 125.0 |  93.3 x  87.5 | 200 x 125 |
+    | 255 |  94.1 x  66.7 |  94 x  67 |  94.1 x 166.7 |  65.9 x  77.8 |  94 x 167 |
+
+    Read: uniform grids already guarantee ~100–160 px buttons at N<=160; centre
+    trades edge coverage for centre density (fine cells ~66–124 px inside the
+    middle 70%) at the cost of a *larger* guaranteed button (~167–267 px) because
+    the coarse outer grid is what bounds worst-case coverage.
+  - Kernels prepared, NOT pushed (same 512px+LATENCY_PROF baseline, demo 90 s ×
+    cavebots+asteroid_capitalist, warm-up ON): `gga-l-a3-120` (MAX_OPTIONS=120 +
+    PRUNE), `gga-l-a3c-120` (+ GRID_STYLE=centre), `gga-l-a3c-90` (90 + prune +
+    centre). Compare vs l-a1-120 on median + first-3-decision latency, behaviour
+    metrics, stuck recoveries. pytest 28/28.

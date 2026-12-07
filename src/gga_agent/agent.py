@@ -26,6 +26,17 @@ class Agent:
         self.policy = make_policy(config.POLICY)
         self.stuck = StuckDetector(config.STUCK_THRESHOLD, config.STUCK_TURNS)
         self.tel = Telemetry(config.LOG, config.LOG_DIR)
+        if config.WARMUP and hasattr(self.policy, 'warmup'):
+            try:
+                t0 = time.perf_counter()
+                forwards = self.policy.warmup()
+                wall = time.perf_counter() - t0
+                self.tel.write(event='warmup', wall_s=round(wall, 3),
+                               forwards_s=[round(t, 3) for t in forwards])
+                print(f'[gga_agent] warmup wall={wall:.2f}s forwards={[round(t, 2) for t in forwards]}s', flush=True)
+            except Exception:
+                traceback.print_exc()
+                print('[gga_agent] warmup failed; continuing without it', flush=True)
         self.options: dict = {}
         self.display: dict = {}          # policy-visible name -> internal option name (identity when LABEL_STYLE=full)
         self.bad: set = set()
@@ -51,7 +62,8 @@ class Agent:
         text = f"{info.get('description', '')} {info.get('controls', '')}"
         self.options = build_options(text, info.get('width', 1600), info.get('height', 1000),
                                      max_slots=config.MAX_OPTIONS, mode=config.OPTIONS,
-                                     macros=config.MACROS, burst_ms=config.BURST_MS)
+                                     macros=config.MACROS, burst_ms=config.BURST_MS,
+                                     prune=config.PRUNE, grid_style=config.GRID_STYLE)
         if config.LABEL_STYLE == 'compact':
             self.display = {compact_label(k): k for k in self.options}
         else:
