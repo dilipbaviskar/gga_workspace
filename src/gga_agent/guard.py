@@ -92,6 +92,7 @@ class AntiRepeat:
         self.prev_thumb = None
         self.display_names: list = []
         self.explore_pool: list = []
+        self.brief_text = ''
         self._step = 0
         self.last_events: list = []
 
@@ -104,6 +105,7 @@ class AntiRepeat:
         self.pending = None
         self.prev_thumb = None
         self.display_names = list(display_names)
+        self.brief_text = text or ''
         self.explore_pool = self._build_pool(text, specs)
         self.last_events = []
 
@@ -178,9 +180,14 @@ class AntiRepeat:
             # wait limiter: suppressed when non-wait actions also see ~no change
             # (turn-based game or a brief that says to wait)
             if sum(1 for e in win if e['name'] == 'wait') / w >= config.WAIT_SHARE \
-                    and self._has_action_options() and not self._turn_based():
+                    and self._has_action_options() and not self._turn_based() \
+                    and not self._brief_says_wait():
                 events += self._ban('wait', 'wait_share')
         return events
+
+    def _brief_says_wait(self) -> bool:
+        """The brief itself asks for waiting/patience -> never ban wait."""
+        return bool(re.search(r'\bwait\b', self.brief_text.lower()))
 
     def _has_action_options(self) -> bool:
         return any(opt_type(n) in ('hold', 'tap', 'burst', 'click', 'aim', 'hover', 'right click')
@@ -212,9 +219,15 @@ class AntiRepeat:
         return set(self.bans)
 
     def maybe_explore(self, masked: set):
-        """With GGA_EXPLORE_P probability while >=3 recent decisions saw a stuck flag,
-        pick uniformly from the brief-derived pool. Returns a display name or None."""
-        if sum(1 for e in self.ring if e['stuck']) < config.STUCK_BAN_COUNT:
+        """With GGA_EXPLORE_P probability while the last GGA_STUCK_BAN_COUNT
+        decisions in a row all saw a stuck flag, pick uniformly from the
+        brief-derived pool. Returns a display name or None."""
+        stuck_run = 0
+        for e in reversed(self.ring):
+            if not e['stuck']:
+                break
+            stuck_run += 1
+        if stuck_run < config.STUCK_BAN_COUNT:
             return None
         candidates = [n for n in self.explore_pool if n not in masked]
         if not candidates:

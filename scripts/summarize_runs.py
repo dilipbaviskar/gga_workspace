@@ -34,14 +34,17 @@ if '--agent-logs' in sys.argv:
                 if m.get('decisions', 0) == 0:
                     continue
                 lat3 = ','.join(f'{x:.2f}' for x in (m.get('latency_first3') or []))
+                top3 = ' '.join(f'{c}={s:.2f}' for c, s in (m.get('top3') or []))
                 print(f"{Path(f).parent.parent.name}/{Path(f).name[:22]:22s} g{g} "
                       f"n={m['decisions']:4d} dec/min={m['decisions_per_min']:6.1f} "
                       f"alt={m['alternation']:.2f} top%={m['top_option_share']:.2f} "
                       f"wait%={m['wait_share']:.2f} streak={m['longest_streak']} "
-                      f"stuck/min={m['stuck_per_min']:5.1f} ref={m['refused']} "
+                      f"stuck={m.get('stuck_count', 0)} stuck/min={m['stuck_per_min']:5.1f} "
+                      f"ref={m['refused']} "
                       f"ban={m['ban_count']} waitban={m['wait_ban_count']} "
                       f"recov={m['recovery_fires']} explore={m['explore_count']} "
-                      f"lat3=[{lat3}] latmed={m['latency_median']}"
+                      f"lat3=[{lat3}] latmed={m['latency_median']}\n"
+                      f"    top3: {top3}"
                       + (' LOOP?' if m.get('loop') else ''))
     sys.exit(0)
 
@@ -69,16 +72,18 @@ for ep in sorted(root.glob('*/*/episode.json')):
     rows.append((ep.parent.parent.name, ep.parent.name, e.get('status'), e.get('steps', len(steps)),
                  e.get('score'), refused, bm, idle_pct))
 hdr = (f'{"run":28s} {"game":20s} {"status":10s} {"steps":>6s} {"score":>8s} {"refused":>7s} '
-       f'{"dec/m":>6s} {"distinct":>8s} {"top%":>6s} {"streak":>6s} {"alt":>6s} {"rec/m":>6s} '
-       f'{"clk~1s%":>8s} {"approx idle%":>12s}')
+       f'{"dec/m":>6s} {"distinct":>8s} {"top%":>6s} {"wait%":>6s} {"streak":>6s} {"alt":>6s} '
+       f'{"stk":>4s} {"rec/m":>6s} {"clk~1s%":>8s} {"approx idle%":>12s}  top3')
 print(hdr)
 for r in rows:
     bm = r[6]
     loop = ' LOOP?' if loop_flag(bm) else ''
     clk = f'{bm["click_effect_pct"]:.0f}' if bm.get('click_effect_pct') is not None else '-'
     idle = f'{r[7]:.1f}' if r[7] is not None else '-'
+    top3 = ' '.join(f'{c}={s:.2f}' for c, s in (bm.get('top3') or []))
     print(f'{r[0][:28]:28s} {r[1]:20s} {str(r[2]):10s} {r[3]:>6} {str(r[4]):>8s} {r[5]:>7} '
           f'{bm.get("decisions_per_min", 0):>6} {bm.get("distinct_options", 0):>8} '
-          f'{bm.get("top_option_share", 0):>6.2f} {bm.get("longest_streak", 0):>6} '
-          f'{bm.get("alternation", 0):>6.2f} {bm.get("stuck_per_min", 0):>6} '
-          f'{clk:>8} {idle:>12}{loop}')
+          f'{bm.get("top_option_share", 0):>6.2f} {bm.get("wait_share", 0):>6.2f} '
+          f'{bm.get("longest_streak", 0):>6} {bm.get("alternation", 0):>6.2f} '
+          f'{bm.get("stuck_count", 0):>4} {bm.get("stuck_per_min", 0):>6} '
+          f'{clk:>8} {idle:>12}{loop}  {top3}')

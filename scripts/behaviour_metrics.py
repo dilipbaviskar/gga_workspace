@@ -103,6 +103,9 @@ def behaviour_metrics(steps):
         'distinct_options': len(counts),
         'top_option': top_name,
         'top_option_share': round(top / n, 3),
+        'top3': [(c, round(v / n, 3)) for c, v in Counter(choices).most_common(3)],
+        'wait_share': round(sum(1 for c in choices if c == 'wait') / n, 3),
+        'stuck_count': recoveries,
         'longest_streak': best,
         'alternation': round(alternation, 3),
         'stuck_per_min': round(recoveries / minutes, 2),
@@ -160,6 +163,7 @@ def extended_metrics(records):
     real = [r for r in decisions if not str(_choice(r)).startswith('opener')]
     lats = [x for x in (_lat(r) for r in real) if x is not None]
     first3 = [round(x, 3) for x in lats[:3]]
+    stuck_count = sum(1 for c in choices if str(c).startswith('recover'))
     # frame change after click decisions: frame_delta logged on the *next* record
     # belongs to the previous action, so pair consecutive records
     click_deltas = []
@@ -177,7 +181,8 @@ def extended_metrics(records):
         'longest_streak': best,
         'alternation': round(alt / max(n - 2, 1), 3),
         'wait_share': round(sum(1 for c in choices if c == 'wait') / n, 3),
-        'stuck_per_min': round(sum(1 for c in choices if c.startswith('recover')) / minutes, 2),
+        'stuck_per_min': round(stuck_count / minutes, 2),
+        'stuck_count': stuck_count,
         'refused': sum(1 for r in decisions if r.get('ok') is False or r.get('last_ok') is False),
         'ban_count': kinds.get('ban', 0),
         'wait_ban_count': sum(1 for g in guards if g.get('kind') == 'ban' and g.get('option') == 'wait'),

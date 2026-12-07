@@ -119,12 +119,14 @@ class Agent:
 
     def _recover(self, obs):
         if self.menu_rec is not None:
+            # GGA_RECOVERY=1: the click-sweep script is the only recovery path.
             w = obs.info.get('width', 1600)
             h = obs.info.get('height', 1000)
             res = self.menu_rec.action(obs, w, h)
+            self.stuck.reset()
             if res is not None:
-                self.stuck.reset()
                 return res
+            return Action('wait', {'duration_ms': 1, 'release_inputs': True}), 'recover idle'
         kind, arg = RECOVERY[self.recovery_i % len(RECOVERY)]
         self.recovery_i += 1
         self.stuck.reset()
@@ -198,6 +200,8 @@ class Agent:
                 name, conf = explore, 1.0
                 label = f'explore {name}'
                 opt_kind = 'explore'
+                self.tel.write(event='guard', game=self.tracker.game_index, turn=turn,
+                               kind='explore', option=name, reason='stuck_explore')
             else:
                 ctx = {'previous_action': self.last_choice, 'bad': masked}
                 t1 = time.perf_counter()

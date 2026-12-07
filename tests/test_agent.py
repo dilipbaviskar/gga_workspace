@@ -561,3 +561,85 @@ def test_menu_recovery_bounce_and_handback(monkeypatch):
         for t in range(200 + fire * 100, 200 + fire * 100 + 30):
             mr.observe(0.0, 'q', False, t)
     assert mr.disabled
+
+
+def test_flags_off_reproduce_current_behaviour(monkeypatch):
+    """GGA_ANTIREPEAT=0 / GGA_RECOVERY=0 (the defaults): no guard objects exist, the
+    option dicts equal build_options() defaults, and every choice is exactly what the
+    stub policy returns — identical to current main on the 4 public briefs."""
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'ANTIREPEAT', False)
+    monkeypatch.setattr(config, 'RECOVERY', False)
+    monkeypatch.setattr(config, 'OPENER', False)
+    games = json.loads((_env.DATASET / 'games.json').read_text())['games']
+    assert set(games) == {'asteroid_capitalist', 'blarglike', 'cavebots', 'off_line'}
+    for gname, g in games.items():
+        w, h = g.get('viewport') or [1600, 900]
+        desc, ctl = g.get('description', ''), g.get('controls', '')
+        info = {'description': desc, 'controls': ctl, 'width': w, 'height': h,
+                'fps': 20, 'grid_frames': 4}
+        a = Agent()
+        assert a.ar is None and a.menu_rec is None
+        a.step(Observation(image=jpeg(1), elapsed_s=0.2, info=dict(info), last_action={}), None)
+        assert a.options == build_options(f'{desc} {ctl}', w, h)
+        pool = [n for n in a.display if n != 'wait'][:6] or ['wait']
+        state = {'i': 0}
+
+        def stub(obs, opts, ctx, _pool=pool, _state=state):
+            n = _pool[_state['i'] % len(_pool)]
+            _state['i'] += 1
+            return n, 1.0
+        a.policy.choose = stub
+        got = []
+        for i in range(2, 2 + len(pool)):
+            o = Observation(image=jpeg(i), elapsed_s=0.2 * i, info=dict(info),
+                            last_action={'ok': True})
+            a.step(o, None)
+            got.append(a.last_choice)
+        assert got == pool, gname
+
+
+def test_antirepeat_explore_needs_consecutive_stuck(monkeypatch):
+    from gga_agent.guard import AntiRepeat
+    monkeypatch.setattr(config, 'EXPLORE_P', 1.0)
+    monkeypatch.setattr(config, 'STUCK_BAN_COUNT', 3)
+    names = ['wait', 'hold Space', 'tap Enter', 'click 50% 50%']
+    ar = AntiRepeat(seed=7)
+    ar.new_game(names, {n: {} for n in names}, "press 'R' to restart")
+    # 3 stuck flags total but alternating -> not consecutive -> no explore
+    for i in range(6):
+        ar.observe(_thumbs(i)[0] + 20.0, i % 2 == 0)
+        ar.record('wait', i % 2 == 0)
+    assert ar.maybe_explore(set()) is None
+    # 3 consecutive stuck flags at the tail -> explore fires deterministically
+    for i in range(6, 9):
+        ar.observe(_thumbs(i)[0] + 20.0, True)
+        ar.record('wait', True)
+    assert ar.maybe_explore(set()) in names
+
+
+def test_menu_recovery_brief_parser_ok_retry_continue():
+    from gga_agent.guard import brief_actions
+    acts = brief_actions('Press OK to continue. Retry or press R to restart.')
+    assert ('key', 'Enter') in acts          # OK / continue / retry all map to Enter
+    assert ('key', 'r') in acts
+    acts2 = brief_actions('Click PLAY to start the game.')
+    assert ('key', 'r') not in acts2 and any(a[0] == 'click' for a in acts2)
+
+
+def test_menu_recovery_remembers_winner_and_clears_on_new_game():
+    from gga_agent.guard import MenuRecovery
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('')
+    mr.memory['key Enter'] = ('key', 'Enter')     # what worked last time
+    mr.triggered = True
+    act, label = mr.action(None, 1600, 900)
+    assert act.tool == 'press_key' and act.params['key'] == 'Enter'
+    # new game -> reset() (the agent's reset guard) forgets the winner
+    mr.reset()
+    mr.set_brief('')
+    assert mr.memory == {}
+    mr.triggered = True
+    act2, _ = mr.action(None, 1600, 900)
+    assert act2.tool == 'click'                   # sweep cell first, not the remembered key
