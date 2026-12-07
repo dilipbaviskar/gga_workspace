@@ -2868,3 +2868,707 @@ $ docs: appended Step-2.4b decision-log entry to Phase 2-W3-4.md; Taks-Pending.m
 
    •  Phase 2-W3-4-logs.md  and  Prompt-Phase2-Task2.md  have uncommitted changes that aren't mine (session-log appends);  as_old_tmp.py  is an untracked stray copy of  action_space.py  — left alone.
    • Skip-rule review (B4): 0 skips in 505 Kaggle drex decisions — rule never fires at ~1s latency; left unchanged per spec.
+
+
+
+    No — not yet. Here's where each half stands:
+
+ 1. Public LB jump over the starter — weak/marginal
+
+ ┌────────────────────────────────┬────────────────────────────┐
+ │ Submission                     │ Public LB                  │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ Drex Max starter (baseline)    │ 0.062                      │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ exp1 workspace-full            │ 0.055                      │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ exp2 512px                     │ 0.069                      │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ exp3 ( OPENER=0 )              │ PENDING                    │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ exp4 ( STUCK=0 )               │ PENDING                    │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ exp5 (512+basic)               │ kernel done, not submitted │
+ ├────────────────────────────────┼────────────────────────────┤
+ │ Gemma anchor (different model) │ 0.093                      │
+ └────────────────────────────────┴────────────────────────────┘
+
+ The best Drex-agent score is 0.069 vs 0.062 = +0.007. Your own quality-guard note in  Phase 2-W3-4.md  says "treat <0.05 delta as noise" — so by that standard this is not a measurable 
+ jump, it's within noise. And the new Step-2.4b levers (option cap, compact labels, adaptive burst) haven't been validated on Kaggle at all — the 6 latprof kernels are still unpushed.
+
+ 2. Zero refused actions on all 4 sample games — partially verified
+
+   • 0 refused confirmed in every measurable Drex run: 505 decisions across latprof kernels (cavebots + asteroid_capitalist demos, plus off_line in one run).
+   • But the demo cells only exercised 2–3 of the 4 sample games — blarglike has no recent Drex telemetry check, and the scored submissions' refused counts aren't fully retrievable from
+     the CLI.
+   • Local smoke tests: 0 refused, but those were scripted-policy runs, not Drex.
+
+ What's blocking completion
+
+   1. exp3/exp4 still PENDING (~6h scoring lag, submitted 08:57 UTC)
+   2. exp5 submission slot waiting on those
+   3. Step-2.4b kernels need pushing + results before knowing if the latency levers help
+   4. A refused-action audit across all 4 sample games (blarglike especially) hasn't been done for the current build
+
+ Bottom line: the criterion is not met. The +0.007 is arguably noise, and refused=0 is verified only on a subset of games. If you want, I can push the 6 prepared latprof kernels now —
+ they're test kernels and don't consume submission slots.
+
+
+Yes — completely independent. The  l-*  kernels are private test kernels: they run the demo cell (90s × cavebots+asteroid, or off_line) and write  latprof.log /telemetry to  /kaggle/work
+ ing , never touching the competition submission pipeline. Pushing them now consumes zero submission slots and doesn't interact with the pending exp3/exp4 scores.
+
+ ✗ cd /mnt/e/Workspace/python-ws/gga_workspace && kaggle kernels push -p kaggle/l-a1-160_push 2>&1 | tail -3 · Exited with code 127
+ ✓ which kaggle 2>/dev/null; ls /mnt/d/tools/Python/3_13_9/Scripts/kaggle* /mnt/c/Users/dilip.DBAVISKA/AppData/Roaming/Python/*/Scripts/kaggle* 2>/dev/null; /mnt/d/tools/Python/3_13_9/py…
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels push -p kaggle/l-a1-160_push 2>&1 | tail -3
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels push -p kaggle/l-a1-120_push 2>&1 | tail -2 && /mnt/d/tools/Python/3_13_9/Scripts/…
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && for k in gga-l-a1-160 gga-l-a1-120 gga-l-a1-90 gga-l-a2 gga-l-b2 gga-l-a1-120-offline; do /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe …
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe kernels status dilipbdilipb/gga-l-a1-160; /mnt/d/tools/Python/3_13_9/Scripts/kaggle.exe ke…
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && cat > /tmp/push_l.sh <<'EOF' (+14 lines) · Running in shell b283d5
+ ✓ cd /mnt/e/Workspace/python-ws/gga_workspace && cat >> Phase-2-Task2_4.log <<'EOF' (+8 lines)
+
+ Pushing now — here's the state:
+
+ Pushed (QUEUED on Kaggle)
+
+   •  gga-l-a1-160  — MAX_OPTIONS=160
+   •  gga-l-a1-120  — MAX_OPTIONS=120
+
+ Waiting on the 2-GPU-session cap
+
+ Kaggle limits batch GPU sessions to 2, so the rest are queued in a background retry loop (checks every 2 min, pushes as slots free):
+
+   •  gga-l-a1-90  — MAX_OPTIONS=90
+   •  gga-l-a2  — 120 + compact labels
+   •  gga-l-b2  — BURST_AUTO=1
+   •  gga-l-a1-120-offline  — off_line keyboard-only check
+
+ Why this doesn't interfere with exp3/exp4
+
+   • These are private test kernels — they run a 90s demo cell and write logs to  /kaggle/working ; they never produce or submit a  submission.parquet  to the competition.
+   • Competition submissions score independently on Kaggle's eval infrastructure — the pending exp3/exp4 scores are unaffected.
+   • The only shared resource is your 2-GPU-session quota, which the retry loop manages automatically.
+
+ Each kernel takes ~10–17 min once running (setup + 90s×2 games demo). I'll monitor and pull  latprof.log  + telemetry when they complete — want me to keep polling and report the seq/
+ forward/idle numbers as they land?
+
+
+ Here's the current status of everything pushed to Kaggle (competition:  generalist-gaming-agent ):
+
+ Leaderboard submissions — all scored now
+
+ ┌──────────┬──────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ ref      │ experiment                   │ public score                                                                                                             │
+ ├──────────┼──────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 59432646 │ exp3:  GGA_OPENER=0          │ 0.065 (was pending)                                                                                                      │
+ ├──────────┼──────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ 59432647 │ exp4:  GGA_STUCK=0           │ 0.060 (was pending)                                                                                                      │
+ ├──────────┼──────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ —        │ exp5 (512px + basic options) │ kernel COMPLETE,  submission.parquet  ready but not yet submitted — submission slot is now free since exp3/exp4 finished │
+ └──────────┴──────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ For reference: starter baseline 0.062, exp2/img512 0.069, exp1 full 0.055, Gemma anchor 0.093.
+
+ Latprof kernels (Step 2.4b)
+
+   •  gga-l-a1-160  — COMPLETE
+   •  gga-l-a1-120  — COMPLETE
+   •  gga-l-a1-90 ,  gga-l-a2 ,  gga-l-b2 ,  gga-l-a1-120-offline  — never made it to the server.  l-a1-90  was rejected by the 2-session GPU cap, and the background retry loop ( /tmp/pus
+     h_l.sh ) apparently didn't push the remaining four — they don't appear in  kaggle kernels list --mine  at all.
+
+ Notable
+
+   • No  l-*  output directories exist locally yet, so the two completed latprof runs haven't been downloaded ( kaggle kernels output dilipbdilipb/gga-l-a1-160  etc.).
+   • With exp3/exp4 scored, the in-flight submission cap should be clear — exp5 can be submitted, and the 4 remaining latprof kernels can be pushed.
+
+ Want me to push the 4 remaining latprof kernels, download the two completed latprof outputs, or submit exp5?
+
+❭ yes
+
+ ● Updated todo list (3 items)
+ │ ● 1. Push 4 remaining latprof kernels (l-a1-90, l-a2, l-b2, l-a1-120-offline)
+ │ ○ 2. Download outputs of completed latprof kernels (l-a1-160, l-a1-120)
+ └ ○ 3. Submit exp5 submission.parquet to competition
+
+ ✓ grep -rn "competitions submit\|kernels output\|submit" Makefile docs/ scripts/ 2>/dev/null | head -20; ls kaggle/exp5_out/
+ ✓ grep -rn "submit" "Phase 2-W3-4.md" "Phase 1-W1-2.md" README.md workspace-info.md starter-code-gga.md 2>/dev/null | head -20
+ ✓ grep -rn "submit\|competitions" "Phase 2-W3-4.md" | head -30; sed -n '425,450p' "Phase 2-W3-4.md"
+ ✓ grep -rn "competitions submit\|submit -" . --include="*.py" --include="*.sh" --include="*.md" -l 2>/dev/null | head; grep -rn "in-flight\|in_flight\|max.*submission" "Phase 2-W3-4.md"…
+ ✓ Searched for submit in .\Phase 2-W3-4-logs.md
+
+ Found the submit pattern from the logs:  kaggle competitions submit -c generalist-gaming-agent -k <kernel> -v <ver> -f submission.parquet -m "..." . Now pushing the 4 remaining latprof
+ kernels one at a time.
+
+ ● Running command
+ └ $ cat kaggle/exp5_push/kernel-metadata.json 2>/dev/null | head -5; kaggle.exe kernels push -p kaggle/l-a1-90_push 2>&1 | grep -v Warning
+
+ 
+ Both latprof outputs downloaded. Now submitting exp5 (kernel  gga-exp5-basic  v1).
+
+ ✓ kaggle.exe competitions submit -c generalist-gaming-agent -k dilipbdilipb/gga-exp5-basic -v 1 -f submission.parquet -m "exp5: 512px + GGA_OPTIONS=basic" 2>&1 | grep -v Warning
+ ✓ kaggle.exe competitions submissions generalist-gaming-agent 2>&1 | grep -v Warning | head -8
+
+ ● Updated todo list (3 items)
+ │ ● 1. Push 4 remaining latprof kernels (l-a1-90, l-a2, l-b2, l-a1-120-offline)
+ │ ✓ 2. Download outputs of completed latprof kernels (l-a1-160, l-a1-120)
+ └ ✓ 3. Submit exp5 submission.parquet to competition
+
+ ✓ Read shell 38ab79
+
+ The retry script had a syntax error. Let me write it properly and relaunch.
+
+ ● Writing .\scripts\push_l2.sh
+ │  1 +  #!/bin/bash                                                                                                                                                                       
+ │  2 +  cd /mnt/e/Workspace/python-ws/gga_workspace                                                                                                                                       
+ │  3 +  for pair in kaggle/l-b2_push kaggle/l-a1-120-offline_push; do                                                                                                                     
+ │  4 +    for i in $(seq 1 60); do                                                                                                                                                        
+ │  5 +      out=$(kaggle.exe kernels push -p "$pair" 2>&1 | grep -v Warning)                                                                                                              
+ │  6 +      echo "$(date +%H:%M:%S) $pair -> $out"                                                                                                                                        
+ │  7 +      if echo "$out" | grep -q "successfully pushed"; then
+ │  8 +        break
+ │  9 +      fi
+ │ 10 +      sleep 150
+ │ 11 +    done
+ └ 12 +  done
+
+
+
+ All three actions are done or in motion:
+
+ Pushed
+
+   •  gga-l-a1-90  — pushed v1, now running
+   •  gga-l-a2  — pushed v1, now running
+   •  gga-l-b2 ,  gga-l-a1-120-offline  — hit the 2-session GPU cap; a background retry loop ( scripts/push_l2.sh , polls every 150s) will push them as slots free
+
+ Downloaded — outputs for  gga-l-a1-160  and  gga-l-a1-120  are in  kaggle/l-a1-160_out/  and  kaggle/l-a1-120_out/ . Quick look at  latprof.log :
+
+ ┌──────────┬──────┬─────────┬─────────┬───────────────────────┐
+ │ config   │ opts │ seq len │ forward │ est. decision latency │
+ ├──────────┼──────┼─────────┼─────────┼───────────────────────┤
+ │ l-a1-160 │ 160  │ ~2260   │ ~708ms  │ ~0.72s                │
+ ├──────────┼──────┼─────────┼─────────┼───────────────────────┤
+ │ l-a1-120 │ 120  │ ~1790   │ ~570ms  │ ~0.59s                │
+ └──────────┴──────┴─────────┴─────────┴───────────────────────┘
+
+ Both are still above the ~0.5s median target —  l-a1-90  and the label-style/compact runs ( l-a2 ,  l-b2 ) are the ones that might get under it.
+
+ Submitted — exp5 is now  sub-59451884  (PENDING, ~6h scoring lag). 2 submission slots remain today.
+
+ I'll leave the push retry loop running in the background — it'll keep retrying for ~2.5h per kernel. Want me to also analyze the full latprof logs (idle %, per-game breakdown) once the
+ remaining kernels finish?
+
+ Analysis of the two completed latprof runs ( cavebots  = game 0,  asteroid_capitalist  = game 1, 90s demo each, 512px + drex + LATENCY_PROF):
+
+ Latency
+
+ ┌──────────┬──────┬─────────┬─────────────────┬──────────────────────┬──────────────────────┐
+ │ run      │ opts │ seq med │ forward med/p95 │ decision lat med/p95 │ vs 512+full baseline │
+ ├──────────┼──────┼─────────┼─────────────────┼──────────────────────┼──────────────────────┤
+ │ l-a1-160 │ 160  │ ~2266   │ 708 / 712ms     │ 0.728 / 0.740s       │ 1.122s → −35%        │
+ ├──────────┼──────┼─────────┼─────────────────┼──────────────────────┼──────────────────────┤
+ │ l-a1-120 │ 120  │ ~1783   │ 570 / 571ms     │ 0.581 / 0.590s       │ −48%                 │
+ └──────────┴──────┴─────────┴─────────────────┴──────────────────────┴──────────────────────┘
+
+   • Per-token forward cost is constant (~0.31 ms/token); seq length is the whole story.  prompt_tokens  in telemetry matches latprof  seq  (2281 vs 2266).
+   • Decision latency ≈ forward + ~20ms (decode/resize/prepare/to_action). Cadence  dt_med  = 0.80s = latency + ~0.1s step floor.
+   • One cold-start outlier per run: first real decision takes ~2.9s (turn 4), then settles. p95 is tight — no mid-run stalls.
+   • Exit criterion (<0.5s median) not met yet —  l-a1-90  (~0.45s projected) is the candidate, with  l-a2  (compact labels) and  l-b2  (burst_auto) still queued behind the GPU cap.
+
+ Per-game breakdown
+
+ ┌────────┬──────────┬───────────┬─────────┬────────┬───────┬─────────────────────────────────┐
+ │ run    │ game     │ decisions │ lat med │ idle%* │ stuck │ dominant choices                │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-160 │ cavebots │ 103       │ 0.728s  │ ~100%  │ 13    │ click ×99, wait ×3, recover ×13 │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-160 │ asteroid │ 112       │ 0.726s  │ ~100%  │ 0     │ click ×56, wait ×55             │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-120 │ cavebots │ 105       │ 0.581s  │ ~89.5% │ 16    │ tap ×104, recover ×16           │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-120 │ asteroid │ 112       │ 0.589s  │ ~100%  │ 0     │ click ×56, wait ×55             │
+ └────────┴──────────┴───────────┴─────────┴────────┴───────┴─────────────────────────────────┘
+
+ * idle% reconstructed from action semantics ( hold / aim and hold  = full interval,  tap  = 90ms,  burst  = 400ms, click/wait = 0).
+
+ Findings
+
+   1. Idle% is ~90–100% and the  prog_left_s  telemetry is useless on Kaggle — it only ever reads 0.0 or 0.1 (the step floor), never real program time. My idle numbers are derived from
+      choice names instead.
+   2. The agent mostly picks momentary actions. On these two games it never chose  hold / aim and hold / burst , so nothing is held between decisions — idle% can't get under 20% here
+      regardless of latency. The <20% criterion only becomes reachable on games where the model actually picks sustained-input options (or if  l-b2 's burst_auto changes behavior — though
+      that only affects  burst  choices, which weren't picked anyway).
+   3. Cavebots is the problem child: 13–16 stuck detections per 90s (vs 0 on asteroid), and the two runs disagree on strategy — a1-160 clicked, a1-120 tapped. Worth checking whether the
+      smaller option cap is hurting decision quality there.
+   4. Asteroid degenerated into click/wait alternation (56/56) in both runs — possibly a menu/idle-ish game, but the strict alternation looks like a possible loop worth a look.
+
+ Caveat: 2 games × 90s is a thin sample; the real test is a scored submission.  l-a1-90  results should complete the A-sweep picture — the background loop is still working through the
+ push queue for  l-b2  and  l-a1-120-offline .
+
+
+
+ Analysis of the two completed latprof runs ( cavebots  = game 0,  asteroid_capitalist  = game 1, 90s demo each, 512px + drex + LATENCY_PROF):
+
+ Latency
+
+ ┌──────────┬──────┬─────────┬─────────────────┬──────────────────────┬──────────────────────┐
+ │ run      │ opts │ seq med │ forward med/p95 │ decision lat med/p95 │ vs 512+full baseline │
+ ├──────────┼──────┼─────────┼─────────────────┼──────────────────────┼──────────────────────┤
+ │ l-a1-160 │ 160  │ ~2266   │ 708 / 712ms     │ 0.728 / 0.740s       │ 1.122s → −35%        │
+ ├──────────┼──────┼─────────┼─────────────────┼──────────────────────┼──────────────────────┤
+ │ l-a1-120 │ 120  │ ~1783   │ 570 / 571ms     │ 0.581 / 0.590s       │ −48%                 │
+ └──────────┴──────┴─────────┴─────────────────┴──────────────────────┴──────────────────────┘
+
+   • Per-token forward cost is constant (~0.31 ms/token); seq length is the whole story.  prompt_tokens  in telemetry matches latprof  seq  (2281 vs 2266).
+   • Decision latency ≈ forward + ~20ms (decode/resize/prepare/to_action). Cadence  dt_med  = 0.80s = latency + ~0.1s step floor.
+   • One cold-start outlier per run: first real decision takes ~2.9s (turn 4), then settles. p95 is tight — no mid-run stalls.
+   • Exit criterion (<0.5s median) not met yet —  l-a1-90  (~0.45s projected) is the candidate, with  l-a2  (compact labels) and  l-b2  (burst_auto) still queued behind the GPU cap.
+
+ Per-game breakdown
+
+ ┌────────┬──────────┬───────────┬─────────┬────────┬───────┬─────────────────────────────────┐
+ │ run    │ game     │ decisions │ lat med │ idle%* │ stuck │ dominant choices                │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-160 │ cavebots │ 103       │ 0.728s  │ ~100%  │ 13    │ click ×99, wait ×3, recover ×13 │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-160 │ asteroid │ 112       │ 0.726s  │ ~100%  │ 0     │ click ×56, wait ×55             │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-120 │ cavebots │ 105       │ 0.581s  │ ~89.5% │ 16    │ tap ×104, recover ×16           │
+ ├────────┼──────────┼───────────┼─────────┼────────┼───────┼─────────────────────────────────┤
+ │ a1-120 │ asteroid │ 112       │ 0.589s  │ ~100%  │ 0     │ click ×56, wait ×55             │
+ └────────┴──────────┴───────────┴─────────┴────────┴───────┴─────────────────────────────────┘
+
+ * idle% reconstructed from action semantics ( hold / aim and hold  = full interval,  tap  = 90ms,  burst  = 400ms, click/wait = 0).
+
+ Findings
+
+   1. Idle% is ~90–100% and the  prog_left_s  telemetry is useless on Kaggle — it only ever reads 0.0 or 0.1 (the step floor), never real program time. My idle numbers are derived from
+      choice names instead.
+   2. The agent mostly picks momentary actions. On these two games it never chose  hold / aim and hold / burst , so nothing is held between decisions — idle% can't get under 20% here
+      regardless of latency. The <20% criterion only becomes reachable on games where the model actually picks sustained-input options (or if  l-b2 's burst_auto changes behavior — though
+      that only affects  burst  choices, which weren't picked anyway).
+   3. Cavebots is the problem child: 13–16 stuck detections per 90s (vs 0 on asteroid), and the two runs disagree on strategy — a1-160 clicked, a1-120 tapped. Worth checking whether the
+      smaller option cap is hurting decision quality there.
+   4. Asteroid degenerated into click/wait alternation (56/56) in both runs — possibly a menu/idle-ish game, but the strict alternation looks like a possible loop worth a look.
+
+ Caveat: 2 games × 90s is a thin sample; the real test is a scored submission.  l-a1-90  results should complete the A-sweep picture — the background loop is still working through the
+ push queue for  l-b2  and  l-a1-120-offline .
+
+❭ 0. Diagnose first (about half a day)
+  Replay the Gemma run and the best Drex run on the 4 sample games and label each failure: never left the menu, loop, wrong control, died fast, or progressed slowly. Your plan already 
+  says to watch replays first. If Gemma mainly wins by getting past title screens and menus, the fix is different than if it wins at in-game play. This decides which option below to pick.
+
+ I'll start by seeing what replay material exists locally — run outputs, videos, and whether the Gemma kernel's logs are downloadable.
+
+ ✓ ls dataset/ testbed/ 2>/dev/null | head -40; find . -name "*.mp4" -o -name "*.webm" -o -name "video*" 2>/dev/null | grep -v node_modules | head -20; ls kaggle/llm_starter/ 2>/dev/null
+ ✓ python3 -c "import json;d=json.load(open('dataset/games.json'));print(type(d)); print(json.dumps(d,indent=1)[:2000])"; ls dataset/runs/ 2>/dev/null | head; cat experiments/eval_local_…
+ ✓ python3 -c " (+7 lines)
+ ✓ python3 -c " (+7 lines)
+ ✓ Read .\scripts\run_local.py · 29 lines
+ ✓ Read .\scripts\eval_local.py · 149 lines
+ ✓ ls dataset/gga/ dataset/gga/gga 2>/dev/null | head -30; find dataset -name "runner*" -o -name "game.py" | head; grep -rn "video\|record" dataset/gga/runner.py 2>/dev/null | head -20
+
+ Video recording lives in  gga.runner . Let me check how it invokes the agent and whether it can run inside a Kaggle kernel.
+
+ ✓ Read lines 80-199 in .\dataset\gga\runner.py · 120 lines
+ ✓ grep -n "video\|record\|screencast\|class Game\|def __init__\|minutes" dataset/gga/game.py | head -30; grep -n "video\|record\|screencast" dataset/gga/gateway.py | head -20; grep -n "…
+
+  Game  supports  video_dir  directly — much simpler than the full runner. Now checking the Gemma starter notebook's agent structure to see how to replay it.
+
+ ✓ python3 - <<'PY' (+7 lines)
+ ✓ python3 - <<'PY' (+7 lines)
+
+ Both replays are feasible on Kaggle:  Game(name, video_dir=...)  records webm video, and both notebooks already have the agent code. Let me check how the submission notebook is
+ generated.
+
+ ✓ Read .\kaggle\build_notebook.py · 125 lines
+ ✓ grep -n "def stop\|def score\|self.score\|raw_best\|def is_terminal\|return.*score" dataset/gga/game.py | head -20; sed -n '815,900p' dataset/gga/game.py
+ ✓ Searched for _final\|def get_score\|score in .\dataset\gga\game.py
+ ✓ Read lines 635-664 in .\dataset\gga\game.py · 30 lines
+ ✓ Read .\kaggle\llm_starter\kernel-metadata.json · 24 lines
+ ✓ cat kaggle/l-a1-160_push/kernel-metadata.json; grep -rn "minutes" dataset/gga/spec.py | head -10
+
+ Both replays are buildable. Plan:
+
+   1. Drex replay kernel — extend  build_notebook.py  with video+score demo options, build with the best-scored config (512px defaults = exp2), 4 games × 5 min.
+   2. Gemma replay kernel — clone the llm starter notebook, swap the play cell for a 4-game video loop, drop the submit cell.
+
+ Editing  build_notebook.py  first.
+
+ ✓ Edited .\kaggle\build_notebook.py +4
+ ✓ Edited .\kaggle\build_notebook.py +20 -1
+ ✓ Edited .\kaggle\build_notebook.py -1
+ ✓ Edited .\kaggle\build_notebook.py +2 -1
+ ✓ python3 kaggle/build_notebook.py --demo-seconds 300 --demo-video --no-serve --game asteroid_capitalist,blarglike,cavebots,off_line --env GGA_IMAGE_MAX_SIDE=512 --env GGA_LATENCY_PROF=…
+ ✓ python3 -c " (+5 lines)
+
+ Drex replay notebook looks right. Now building the Gemma replay variant.
+
+ ✓ python3 - <<'PY' (+41 lines)
+ ✓ kaggle.exe kernels push -p kaggle/replay_drex_push 2>&1 | grep -v Warning; kaggle.exe kernels push -p kaggle/replay_gemma_push 2>&1 | grep -v Warning
+ ✓ Wrote .\scripts\push_pending.sh +16
+ ✓ Killed shell cf9872
+ ✓ sed -i 's/\r$//' scripts/push_pending.sh && bash scripts/push_pending.sh · Running in shell 90c547
+ ✓ Read shell 90c547
+ ✓ Edited .\Taks-Pending.md +2 -1
+
+ ● Updated todo list (5 items)
+ │ ● 1. Push 4 remaining latprof kernels (l-a1-90, l-a2, l-b2, l-a1-120-offline)
+ │ ✓ 2. Download outputs of completed latprof kernels (l-a1-160, l-a1-120)
+ │ ✓ 3. Submit exp5 submission.parquet to competition
+ │ ● 4. Build + queue replay kernels (gga-replay-drex, gga-replay-gemma) for failure labeling
+ └ ○ 5. Label failures from replay videos once kernels complete
+
+ Done — both replay kernels are built and queued. Here's the setup:
+
+ What I built
+
+  gga-replay-drex  ( kaggle/replay_drex_push/ ) — generated via  build_notebook.py  with new  --demo-video / --no-serve  flags. Runs the best-scored Drex config (512px, full options,
+ opener+stuck+macros = exp2's 0.069 config) on all 4 sample games × 5 min each, recording webm per game into  /kaggle/working/replay_<game>/  and printing  score=  +  video=  path per
+ game. No inference server, so the kernel finishes on its own.
+
+  gga-replay-gemma  ( kaggle/replay_gemma_push/ ) — clone of the LLM starter notebook (same Gemma 4 31B QAT weights, same  Agent  with  REPLY_SECONDS=1.25 ), play cell replaced with the
+ same 4-game × 5 min loop + video recording, submit cell removed.
+
+ Why Kaggle, not local
+
+ Drex and Gemma only exist on Kaggle — all local runs are the scripted policy (~0.01s latency), so there are no local Drex/Gemma replays to watch.  Game(name, video_dir=...)  records the
+ same webm the local harness produces, and  kaggle kernels output  will download them.
+
+ Queue status
+
+ Both pushes hit the 2-GPU-session cap ( l-a1-90  +  l-a2  are running). I consolidated the retry into  scripts/push_pending.sh  — round-robin every 150s over all 4 pending kernels:  l-b
+ 2 ,  l-a1-120-offline ,  replay-drex ,  replay-gemma . It'll keep retrying for ~3h.
+
+ One caveat: kernel ordering means the latprof runs go first, then replays — each replay kernel needs ~25-35 min wall (model load + 20 min of games). Once outputs land I'll pull the
+ videos +  agent_logs  and do the failure labeling (menu-stuck / loop / wrong control / died fast / slow progress) per game for both agents.
+
+ Done — outputs for all 6 completed latprof kernels are downloaded:
+
+ ┌────────────────────────────────┬───────────────────────────────┬───────────────────────────────────────────────────────────────────────────┐
+ │ Kernel                         │ Directory                     │ Contents                                                                  │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex              │  kaggle/latprof_out/          │ agent_logs (2 jsonl), latprof pkg, submission.parquet, kernel log (59 KB) │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex-512          │  kaggle/latprof512_out/       │ agent_logs (2 jsonl), submission.parquet, kernel log (76 KB)              │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex-512-basic    │  kaggle/latprof512basic_out/  │ agent_logs + latprof.log, submission.parquet, kernel log (87 KB)          │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex-512-full     │  kaggle/latprof512full_out/   │ same layout, kernel log (67 KB)                                           │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex-512-frames1  │  kaggle/latprof512f1_out/     │ same layout, kernel log (56 KB)                                           │
+ ├────────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────────────────┤
+ │  gga-latprof-drex-8bit         │  kaggle/8bit_out/             │ agent_logs + latprof.log, submission.parquet, kernel log (8.3 MB)         │
+ └────────────────────────────────┴───────────────────────────────┴───────────────────────────────────────────────────────────────────────────┘
+
+ Two notes:
+
+   •  kaggle kernels output  kept a few files skipped as "more recently modified local copy" — those were identical sources already on disk; the fresh  agent_logs/*.jsonl  telemetry and  
+     latprof.log  files did come down.
+   • The CLI hit a  charmap  encoding bug before saving the kernel  .log  files, so I fetched those separately via  api.kernels_logs()  — all six logs are now populated (previously 0
+     bytes except 8bit).
+
+
+Build + queue replay kernels (gga-replay-drex, gga-replay-gemma) for failure labeling
+
+ ✓ ls -la kaggle/replay_drex_push kaggle/replay_gemma_push 2>/dev/null; grep -rn "replay" Taks-Pending.md "Phase 2-W3-4.md" 2>/dev/null | head -20
+ ✓ cat kaggle/replay_drex_push/kernel-metadata.json kaggle/replay_gemma_push/kernel-metadata.json; ls scripts/ | head; cat scripts/push_pending.sh 2>/dev/null | head -40
+
+ Both push dirs are already built ( kaggle/replay_drex_push ,  kaggle/replay_gemma_push  — staged Dec 6, queued behind the GPU cap per  Taks-Pending.md ). Pushing them now.
+
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels push -p kaggle/replay_drex_push 2>&1 | tail -4
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels push -p kaggle/replay_gemma_push 2>&1 | tail -4
+ ✓ sleep 15; /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels status dilipbdilipb/gga-replay-drex 2>&1 | tail -1; /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels status di…
+ ✓ Read shell 5174ff
+
+ Done — both replay kernels pushed and queued:
+
+   •  dilipbdilipb/gga-replay-drex  — QUEUED (Drex Max, best config, 4 games × 5 min, webm + scores)
+   •  dilipbdilipb/gga-replay-gemma  — QUEUED (Gemma 4 31B starter, same 4 games)
+
+ The notebooks were already built in  kga/replay_*_push/  — no rebuild needed, just the pushes.
+
+ Also noteworthy:  gga-l-b2  and  gga-l-a1-120-offline  (pushed earlier) are now COMPLETE. Want me to download their outputs too?
+
+ Both kernels are already done — I checked live status:
+
+   •  dilipbdilipb/gga-replay-drex  — COMPLETE
+   •  dilipbdilipb/gga-replay-gemma  — COMPLETE
+
+ For reference, the estimate recorded in the workspace ( Phase 2-W3-4-logs.md:3242 ) was ~25–35 min wall each — model load/download plus 4 games × 5 min of gameplay. The Gemma kernel may run a bit longer since it loads the 31B QAT
+ weights.
+
+ I also pulled their outputs — each produced  replay_<game>/page@*.webm  videos with scores for the 4 games. Want me to label the failures from the videos now (the pending task in  Taks-Pending.md )?
+✓ for d in /mnt/c/tmp/drex_out /mnt/c/tmp/gemma_out /mnt/e/tmp/drex_out /mnt/e/tmp/gemma_out tmp/drex_out tmp/gemma_out; do [ -d "$d" ] && echo "FOUND $d"; done; find /mnt/c/tmp /mnt/e/tmp -maxdepth 2 -name "*.webm" 2>/dev/null |…
+ ✓ find /mnt/e/Workspace/python-ws/gga_workspace -name "*.webm" -newermt "2026-12-06" 2>/dev/null | head -20; find /mnt/e/tmp /mnt/c/tmp /mnt/d/tmp -maxdepth 3 -name "*.webm" 2>/dev/null | head -20
+ ✓ find /mnt/e/tmp/drex_out /mnt/e/tmp/gemma_out -type f | sort; du -sh /mnt/e/tmp/drex_out /mnt/e/tmp/gemma_out
+ ✓ grep -nE "score=|video=|game" /mnt/e/tmp/drex_out/gga-replay-drex.log | tail -30; echo =====; grep -nE "score=|video=|game" /mnt/e/tmp/gemma_out/gga-replay-gemma.log | tail -30
+ ✓ wc -l /mnt/e/tmp/drex_out/gga-replay-drex.log /mnt/e/tmp/gemma_out/gga-replay-gemma.log; tail -50 /mnt/e/tmp/drex_out/gga-replay-drex.log
+ ✓ tail -5 /mnt/e/tmp/drex_out/agent_logs/agent_1796614309_65.jsonl; echo =====; tail -30 /mnt/e/tmp/drex_out/agent_logs/latprof.log; echo =====; ls -la /mnt/e/tmp/gemma_out/
+ ✗ which ffmpeg ffprobe; ffprobe -v error -show_entries format=duration -of csv=p=0 "/mnt/e/tmp/drex_out/replay_cavebots/page@dd833ad7b23e1486ec72b06653f44c5a.webm" 2>&1 · Exited with code 127
+ ✓ python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())" 2>&1; python3 -c "import cv2; print('cv2 ok')" 2>&1; which python3; ls /mnt/c/ffmpeg* /mnt/d/tools 2>/dev/null | head
+ ✓ find /mnt/d/tools -maxdepth 3 -iname "ffmpeg*" 2>/dev/null | head; ls /mnt/d/tools/Python 2>/dev/null; where ffmpeg 2>/dev/null; powershell.exe -Command "Get-Command ffmpeg -ErrorAction SilentlyContinue" 2>/dev/null | head
+ ✗ python3 -m pip install --quiet imageio-ffmpeg 2>&1 | tail -3; python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())" · Exited with code 1
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -c "import imageio_ffmpeg" 2>&1; /mnt/d/tools/Python/3_13_9/python.exe -m pip --version 2>&1 | head -2
+ ✓ ls -d .venv venv env 2>/dev/null; cat requirements.txt; grep -rln "ffmpeg\|imageio\|cv2\|av\b" src scripts kaggle --include="*.py" | head
+ ✓ find /mnt/e/Workspace/python-ws/gga_workspace -maxdepth 2 -name "*.cfg" -o -maxdepth 2 -name "pyproject.toml" -o -maxdepth 2 -name "*.toml" | head; find /mnt/e/Workspace/python-ws/gga_workspace -maxdepth 3 -name "ffmpeg*" 2>/de…
+ ✓ find /mnt/e/Workspace/python-ws/gga_workspace -maxdepth 3 -name "pyvenv.cfg" 2>/dev/null; find /mnt/e/Workspace/python-ws -maxdepth 2 -name "pyvenv.cfg" 2>/dev/null | head
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -c "import playwright, PIL; print('pw ok')" 2>&1; grep -rn "webm\|screencast\|record" testbed/gga/*.py | head -20
+
+ Playwright produced the webms; I'll install  imageio-ffmpeg  (bundles an ffmpeg binary) to extract frames.
+
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -m pip install --quiet imageio-ffmpeg pillow imageio 2>&1 | tail -3; /mnt/d/tools/Python/3_13_9/python.exe -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())" · Running in ba…
+ ✓ Read shell 7952ce
+ ✓ FF="D:/tools/Python/3_13_9/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe"; for f in /mnt/e/tmp/drex_out/replay_*/*.webm /mnt/e/tmp/gemma_out/replay_*/*.webm; do d=$("$FF" -i "$f" 2>&1 | grep Duration | …
+
+ ● Running command
+ └ $ FF=/mnt/d/tools/Python/3_13_9/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe; "$FF" -version 2>&1 | head -2
+   $ FF=/mnt/d/tools/Python/3_13_9/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe; "$FF" -version 2>&1 | head -2
+  
+   Done — labels written to  replay-failure-labels.md  and the pending task checked off.
+
+ Caveat on method: this model can't render images, so instead of watching the videos I extracted frames every 15s, ran OCR (tesseract) + frame-diff analysis on all 8 replays, and combined that with drex's agent telemetry jsonl.
+ Borderline calls are marked.
+
+ Results:
+
+ Drex (best config):
+
+   •  asteroid_capitalist  — success: "congratulations $160" victory screen at ~285s
+   •  blarglike  — wrong control: battery 50→29,  tap a  spam = 85% of turns
+   •  cavebots  — loop/slow progress: energy flat, same-coordinate click spam, title screens reappearing
+   •  off_line  — loop: wait/Space idling, score oscillating 19–46
+
+ Gemma (starter 31B):
+
+   •  asteroid_capitalist  — inconclusive: active whole run, no end screen captured
+   •  blarglike  — died fast: battery hit 0 by ~2min, dead static after
+   •  cavebots  — died fast → menu-stuck: "Defeat!" at ~105s, then bounced title↔credits for 3min
+   •  off_line  — slow progress: repeated deaths/restarts, highscore 98
+
+ Takeaway: drex's remaining issues are action-repetition/wrong-control, not infrastructure; gemma dies early and can't recover menus. The clearest Phase 2 fix targets: anti-spam penalty for drex policies and menu/restart recovery
+ for the LLM path.
+
+ Artifacts: videos+OCR at  E:\tmp\{drex_out,gemma_out,frames15} , raw OCR dump  E:\tmp\ocr_results.json .
+
+
+ =============================================================================================================
+ December 07th 2026
+
+======================
+Prompt 1
+======================
+
+ TASK: Step 2.4 follow-up: (1) new option-pruning variant "l-a3" with an optional centre-dense click grid, (2) cold-start warm-up, (3) replace the idle% metric with behaviour metrics. Flags off or behaviour-preserving by default; prepare Kaggle kernels but do NOT push or submit.
+
+CONTEXT (from the l-a1-160 and l-a1-120 latprof runs; 512px, drex, LATENCY_PROF, cavebots + asteroid_capitalist, 90 s each)
+- Latency is linear in prompt tokens (~0.31 ms/token): 160 options -> 0.73 s, 120 -> 0.58 s.
+- Problem 1 (quality): at 120 options cavebots chose "tap" 104/105 times and had 16 stuck recoveries; at 160 it chose "click" 99/103 times and had 13. Asteroid alternated click/wait 56/56 in both runs, possibly missing the Play button because the click cells are too coarse.
+- Problem 2: the first real decision takes ~2.9 s (cold start), then settles to ~0.58-0.73 s.
+- Problem 3: "idle%" was reconstructed from option names (prog_left_s is only ever 0.0/0.1 on Kaggle), so it is unreliable and ~100% for click games by construction.
+- In build_options() (src/gga_agent/action_space.py), every key gets a hold AND a tap (plus combos/bursts), and the final plain click grid takes whatever slots remain up to max_slots. So pruning redundant key options automatically gives the click grid more cells at the same token count.
+- Constraints: no game-ID hardcoding; defaults must reproduce current option dicts exactly; do not edit tests to make them pass; do not touch testbed/, dataset/, or other kaggle/ folders.
+
+
+PART 1: l-a3 option pruning
+1a. Add config GGA_PRUNE (0/1, default 0). When 1 and parse_controls(text)['mouse'] is true:
+    - keep `hold k` for every key in the brief's keys and for the basic menu keys already in BASE_KEYS (read it first; do not remove Space/Enter/Escape-type keys);
+    - skip `tap k` and the burst combos for any key NOT named in the brief;
+    - keep taps for keys the brief names (needed for build/ability keys such as Q/W/E/R).
+    Keyboard-only briefs are unchanged by this flag.
+1b. Add config GGA_GRID_STYLE = uniform | centre (default uniform = current behaviour). centre: spend the plain click-grid budget as ~40% on a coarse uniform grid over the full screen plus ~60% on a finer grid over the central region x in [0.15, 0.85], y in [0.15, 0.85], deduplicating cells; labels stay in the existing "click X% Y%" format and the total option count must not exceed max_slots.
+1c. Add a small helper scripts/grid_vs_button.py: given --width --height --options N (and optional --button-w --button-h in pixels), print the click-cell size in pixels for the chosen grid style and whether a button of that size is guaranteed to contain a cell centre. Use it to answer: at 1600x1000 with 90/120/160/255 options, how large must a button be to always contain a click point? Put the table in the Phase 2 doc.
+
+PART 2: cold-start warm-up
+2a. Add DrexPolicy.warmup() (src/gga_agent/policies/drex.py) and call it from the agent after the policy is constructed (not per game). It runs two dummy decisions with a blank frame at the configured image size and GGA_FRAMES count: one with ~40 options and one with ~120 options (synthetic labels in the real option-name format), so CUDA kernels, allocator and shape-dependent paths are initialised for both short and long sequences. Do not use a KV cache or torch.compile.
+2b. Config GGA_WARMUP (0/1, default 1). Wrap in try/except so a failed warm-up never blocks startup; log the warm-up wall time and the two forward times to telemetry / agent log.
+2c. Add a test with a stub model confirming warmup() is called once, never raises, and is skipped when GGA_WARMUP=0.
+
+PART 3: replacement behaviour metrics
+3a. First inspect what each decision record in steps.jsonl / agent_logs/*.jsonl and eval_local output actually contains (chosen option, latency, stuck flag, motion, frame change). Do not assume fields.
+3b. In scripts/summarize_runs.py (and eval_local summary) replace idle% with these per-game metrics, computed from the logs only: decisions per minute; distinct options used; top-option share; longest repeat streak; alternation score (fraction of consecutive pairs forming an A,B,A,B pattern); stuck recoveries per minute; refused actions; and, if a frame-change or motion field exists, the mean frame change in the ~1 s after each click decision (a proxy for "did the click do anything"). Keep a clearly labelled "approx idle% (from option semantics)" column only as informational.
+3c. Flag likely loops automatically: alternation score > 0.8 or top-option share > 0.9 over >= 40 decisions -> print "LOOP?" next to the game.
+3d. Add unit tests for these metrics using small synthetic logs (one click/wait alternation, one healthy mix).
+
+PART 4: kernels (prepare only; print the commands, do not run kaggle push)
+Reuse kaggle/build_notebook.py and the folder pattern of the existing l_a1_120 push dir. Games: cavebots,asteroid_capitalist; --demo-seconds 90; env GGA_POLICY=drex GGA_LATENCY_PROF=1 plus:
+  l_a3_120   : GGA_MAX_OPTIONS=120 GGA_PRUNE=1
+  l_a3c_120  : GGA_MAX_OPTIONS=120 GGA_PRUNE=1 GGA_GRID_STYLE=centre
+  l_a3c_90   : GGA_MAX_OPTIONS=90  GGA_PRUNE=1 GGA_GRID_STYLE=centre
+Warm-up stays at its default (on) for these three. Compare each against l-a1-120 on: median decision latency, first-3-decision latency (to confirm the 2.9 s cold start is gone), the new behaviour metrics, and stuck recoveries.
+
+TESTS / DOCS
+- Defaults (GGA_PRUNE=0, GGA_GRID_STYLE=uniform) give identical option dicts to current main for the 4 sample-game briefs and the 3 new testbed briefs.
+- GGA_PRUNE=1 on a mouse brief has fewer keys options and more click cells than the unpruned build at the same max_slots; on a keyboard-only brief it changes nothing.
+- centre style never exceeds max_slots, has no duplicate labels, and all options validate with gga.protocol.validate.
+- make test passes.
+- Update "Phase 2-W3-4.md" Step 2.4: replace the "<20% idle" criterion with "no degenerate loops (no LOOP? flag), stuck recoveries <= baseline, median latency < ~0.5 s"; document the new flags, the warm-up and the grid_vs_button table.
+- Add log rows to experiments/log.csv for the 3 prepared kernels ("prepared, not pushed"); update Taks-Pending.md.
+
+OUTPUT
+Commit as "Phase-2 Step-2.4 option pruning, centre grid, warm-up, behaviour metrics (flags default to current behaviour)". Final message: files changed, test results, the grid_vs_button table, exact kaggle commands for me to run, and anything that differed from this description. Stop and ask before pushing a kernel or making a submission.
+
+
+ All green. Now commit — check status/diff/log style first.
+
+ ✓ git status --short | head -30; git log --oneline -5 · Running in background shell bf404e
+ ✓ Read shell bf404e
+ ✓ git diff --stat kaggle/build_notebook.py "Phase 2-W3-4-logs.md" | tail -5; git diff kaggle/build_notebook.py | head -30
+ ✓ git add src/gga_agent/action_space.py src/gga_agent/agent.py src/gga_agent/config.py src/gga_agent/policies/drex.py scripts/summarize_runs.py scripts/eval_local.py scripts/behaviour_metrics.py scripts/grid_vs_button.py tests/te…
+ ✓ git commit -m "$(cat <<'EOF' (+7 lines)
+
+ ● Updated todo list (9 items)
+ │ ✓ 1. Explore codebase: action_space.py, config.py, drex.py, agent.py, summarize_runs.py, build_notebook.py, tests
+ │ ✓ 2. Part 1: GGA_PRUNE + GGA_GRID_STYLE=centre in action_space/config
+ │ ✓ 3. Part 1c: scripts/grid_vs_button.py + table
+ │ ✓ 4. Part 2: DrexPolicy.warmup() + GGA_WARMUP + agent hookup + test
+ │ ✓ 5. Part 3: behaviour metrics in summarize_runs/eval_local + LOOP? flag + tests
+ │ ✓ 6. Part 4: prepare 3 latprof kernels (build, no push)
+ │ ✓ 7. Tests: make test passes; defaults identical option dicts
+ │ ✓ 8. Docs: Phase 2-W3-4.md, experiments/log.csv, Taks-Pending.md
+ └ ✓ 9. Commit with specified message
+
+ Done — committed as  0cf4096 . Nothing pushed or submitted.
+
+ Files changed
+
+   •  src/gga_agent/config.py  —  GGA_PRUNE ,  GGA_GRID_STYLE ,  GGA_WARMUP  (all default to current behaviour; warm-up defaults ON)
+   •  src/gga_agent/action_space.py  —  prune  +  grid_style  params,  _click_cells()  centre split with label dedupe
+   •  src/gga_agent/policies/drex.py  —  DrexPolicy.warmup()  (two dummy predicts: ~40 and ~120 options, blank frame, FRAMES+1 images)
+   •  src/gga_agent/agent.py  — passes flags to  build_options , calls  warmup()  once at construction, try/except + telemetry/stdout logging
+   •  scripts/behaviour_metrics.py  (new) — decisions/min, distinct, top share, streak, alternation, stuck/min, refused, click-effect %,  loop_flag() 
+   •  scripts/summarize_runs.py ,  scripts/eval_local.py  — idle% replaced by behaviour columns +  LOOP? , approx idle% kept informational
+   •  scripts/grid_vs_button.py  (new)
+   •  tests/test_agent.py  — 7 new tests
+   •  Phase 2-W3-4.md ,  experiments/log.csv  (3 rows),  Taks-Pending.md 
+   •  kaggle/l-a3-120_push/ ,  l-a3c-120_push/ ,  l-a3c-90_push/  — built notebooks + metadata
+
+ Test results
+
+  pytest -q tests : 28/28 pass. Defaults verified byte-identical option dicts across all 23 briefs; prune frees click cells (asteroid @120: 15→23 clicks, @160: 55→63; cavebots @160: 19→37); centre style ≤ max_slots, validates via  
+ gga.protocol.validate ; warmup called once  [40,120] , skipped at  GGA_WARMUP=0 , never raises.
+
+ grid_vs_button table (1600×1000, min button guaranteed to contain a click point)
+
+ ┌─────────┬──────────────┬────────────────┬───────────────┬─────────────┬───────────────────────┐
+ │ options │ uniform cell │ guaranteed btn │ centre coarse │ centre fine │ centre guaranteed btn │
+ ├─────────┼──────────────┼────────────────┼───────────────┼─────────────┼───────────────────────┤
+ │ 90      │ 160.0×111.1  │ 160×111        │ 266.7×166.7   │ 124.4×116.7 │ 267×167               │
+ ├─────────┼──────────────┼────────────────┼───────────────┼─────────────┼───────────────────────┤
+ │ 120     │ 106.7×125.0  │ 107×125        │ 200.0×166.7   │ 93.3×116.7  │ 200×167               │
+ ├─────────┼──────────────┼────────────────┼───────────────┼─────────────┼───────────────────────┤
+ │ 160     │ 100.0×100.0  │ 100×100        │ 200.0×125.0   │ 93.3× 87.5  │ 200×125               │
+ ├─────────┼──────────────┼────────────────┼───────────────┼─────────────┼───────────────────────┤
+ │ 255     │ 94.1× 66.7   │ 94× 67         │ 94.1×166.7    │ 65.9× 77.8  │ 94×167                │
+ └─────────┴──────────────┴────────────────┴───────────────┴─────────────┴───────────────────────┘
+
+ Note:  centre  increases the guaranteed button size — the coarse 40% outer grid bounds worst-case coverage. Its benefit is finer cells (~66–124px) inside the central 70%.
+
+ Kaggle commands (for you to run — I did not push)
+
+ 
+   kaggle kernels push -p kaggle/l-a3-120_push    # MAX_OPTIONS=120 + PRUNE
+   kaggle kernels push -p kaggle/l-a3c-120_push   # + GRID_STYLE=centre
+   kaggle kernels push -p kaggle/l-a3c-90_push    # MAX_OPTIONS=90 + PRUNE + centre
+ 
+
+ All three: 512px +  GGA_POLICY=drex  +  GGA_LATENCY_PROF=1 , demo 90s × cavebots+asteroid_capitalist, warm-up ON (default).
+
+ Deviations from the spec
+
+   • Burst pruning: I kept a burst combo only when all its member keys are brief-named (e.g.  burst w and a  survives on WASD briefs,  burst ArrowLeft and Space  drops unless Space/arrows are named). Spec said "burst combos for any
+     key NOT named" — this is the strictest reading.
+   •  click_effect : computed as fraction of  click  steps whose  obs_image_sha256  changed at the first step ≥1s later (steps.jsonl has no explicit motion field).
+   • Warm-up logs via  tel.write(event='warmup', ...)  + stdout rather than a separate file.
+   • Pre-existing uncommitted changes ( build_notebook.py ,  Phase 2-W3-4-logs.md ,  kaggle/*_out  logs, other  l-*_out / replay_*  dirs) were left out of the commit;  replay-failure-labels.md  was included since  Taks-Pending.md 
+     references it.
+
+
+All four outputs downloaded to  kaggle/l-{a1-90,a2,b2,a1-120-offline}_out/  (b2 and offline were already there from earlier). Analysis of the newly completed latprof runs:
+
+ Results (512px, LATENCY_PROF, 90s × cavebots+asteroid)
+
+ ┌───────────────────┬─────────┬───────┬─────────────┬───────┬───────────────────────────────────────────────────────────────────────┐
+ │ run               │ med lat │ seq~  │ cold start* │ stuck │ notes                                                                 │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-a1-160          │ 0.727s  │ ~2270 │ 2.90s       │ 13+0  │ cavebots:  click 50% 50%  ×77                                         │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-a1-120          │ 0.587s  │ ~1760 │ 2.83s       │ 16+0  │ cavebots:  tap Enter  ×105 — degenerate                               │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-a1-90           │ 0.471s  │ ~1330 │ 2.62s       │ 21+0  │ fastest; cavebots still  tap Enter  ×135                              │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-a2 (compact)    │ 0.518s  │ ~1500 │ 5.15s       │ 20+0  │ worst cold start; latency gain over 120 real but small                │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-b2 (BURST_AUTO) │ 1.067s  │ ~3390 │ 3.24s       │ 10+0  │ only 163 decisions — burst skips cut decision count                   │
+ ├───────────────────┼─────────┼───────┼─────────────┼───────┼───────────────────────────────────────────────────────────────────────┤
+ │ l-a1-120-offline  │ 0.476s  │ ~1400 │ 2.64s       │ 1+0   │ off_line keyboard-only: sane mix ( wait / tap Space /arrows), no loop │
+ └───────────────────┴─────────┴───────┴─────────────┴───────┴───────────────────────────────────────────────────────────────────────┘
+
+ *cold start = first real (non-opener) decision latency — confirms the ~2.6–2.9s problem on every run; l-a2 hit 5.15s.
+
+ Takeaways
+
+   • Option cap works linearly: 160→120→90 gives 0.73→0.59→0.47s. a1-90 is the only run under the ~0.5s target.
+   • But quality degrades with cap: cavebots collapses to single-option spam ( tap Enter  83–87% of turns) at ≤120 options — exactly the LOOP? pattern the new metrics flag.
+   • off_line (keyboard-only) is healthy at 120 options — pruning didn't hurt it.
+   • Cold start ~2.6–2.9s confirmed everywhere → the new  GGA_WARMUP  in the a3 kernels should show first-3-decision latency dropping to ~median.
+   • l-b2's BURST_AUTO halves decision count but at 255 options latency stays ~1.07s — burst auto isn't a latency fix, it's an idle-time fix.
+
+  experiments/log.csv  updated with these results. The a3 kernels (with warm-up + prune + centre grid) are queued/running — once they complete we can compare first-3-decision latency
+ directly against this 2.6–2.9s baseline.
+ 
+======================
+Prompt 2
+======================
+
+TASK: Phase 2 follow-up. (A) anti-repeat layer for the Drex policy, (B) generic restart/menu recovery, (C) cold-start warm-up and behaviour metrics, (D) prepare a Drex-vs-Gemma run on all 19 testbed games. Everything behind env flags, defaults reproduce current behaviour, prepare Kaggle kernels but do NOT push or submit.
+
+CONTEXT (from the 2026-12-07 replay analysis, experiments/log.csv and the latprof runs)
+- Drex's failures on the 4 public games are repetition, not menus: blarglike `tap a` in 472/554 turns (78 stuck flags, battery drains); cavebots the same click coordinate x123 plus x74; off_line `wait` x270 and `tap Space` x158 (dies and restarts); asteroid reached the victory screen but scored ~3% of reference.
+- Gemma 4 31B starter (REPLY_SECONDS=1.25) is NOT clearly better on those 4 games (died early on blarglike/cavebots, stuck on title<->credits after a defeat), yet it scores 0.093 vs Drex 0.069 on the leaderboard, so the hidden games matter and we need the testbed to find where Gemma wins.
+- The first real Drex decision takes ~2.9 s (cold start); steady state is 0.58-0.73 s.
+- Existing pieces to READ FIRST and extend, not duplicate: src/gga_agent/agent.py (reset guard, refusal tracking ctx['bad'], existing stuck detector and "recover" choice, program skip rule), policies/drex.py, action_space.py, config.py, scripts/summarize_runs.py, scripts/eval_local.py, kaggle/build_notebook.py and the folders of the existing gga-replay-drex / gga-replay-gemma / latprof kernels.
+- Constraints: no game-ID hardcoding anywhere; defaults must keep current option dicts and choices identical; do not edit tests to make them pass; do not modify testbed/gga/, dataset/ or the original 16+3 testbed games; do not modify the official kit or the Gemma starter code except through the existing build_notebook.py mechanism.
+
+PART A: anti-repeat layer (GGA_ANTIREPEAT=0|1, default 0)
+A1. Per game keep a ring buffer of the last 24 decisions: option name, a frame-change score (mean absolute difference between the downscaled frame at decision time and the next frame; reuse the stuck detector's measure if one exists), and the stuck flag.
+A2. Detect a useless repeat when EITHER (a) the same option was chosen >= GGA_REPEAT_N (default 5) consecutive times and mean frame change over those turns is below GGA_REPEAT_EPS, OR (b) one option makes up >= 70% of the last 20 decisions and the stuck flag fired >= 3 times in them. Never treat an option as useless only because it is repeated while the frame is changing a lot (continuous movement is legitimate).
+A3. Penalty: put the repeated option into a temporary mask for GGA_BAN_TURNS (default 6), doubling on each re-trigger for the same option up to 40, with decay when the game state changes substantially (large frame change). Reuse the existing refused-action mask mechanism in the policy so Drex picks its next-best option; never mask `wait` forever and never leave fewer than 8 unmasked options.
+A4. Exploration on persistent stuckness: after >= 3 consecutive stuck flags, with probability GGA_EXPLORE_P (default 0.25) choose uniformly from a small pool built from the brief (keys named in the controls text, the centre 3x3 click cells, Space/Enter) instead of the model's pick. Seed the RNG from GGA_SEED so runs are reproducible.
+A5. Log every ban/explore event (turn, option, reason) into the agent log and telemetry.
+
+PART B: generic restart and menu recovery (GGA_RECOVERY=0|1, default 0)
+B1. Detect two situations without game knowledge: (i) static screen: frame change below eps for >= 4 consecutive turns; (ii) menu bounce: frame hashes (small perceptual hash) cycle A,B,A,B over >= 6 turns, or the same two screens alternate every few turns (the cavebots title<->credits loop).
+B2. Build a recovery script from the brief text: parse words such as play, start, restart, play again, press R, press any key, OK, retry, continue and map them to actions (the matching key press, or a click on the centre and the lower-centre/upper-centre grid cells and a coarse 3x3 sweep). Order the script by what the brief actually mentions, then fall back to Enter, Space, Escape, centre click.
+B3. Run the script one action per turn, check frame change after each step, stop early once the screen changes substantially and does not return to the previous hash, and put a cooldown of >= 20 turns before it can fire again. If it fires 3 times in a row without effect, hand control back to the model and log it.
+B4. Integrate with the existing "recover" choice rather than duplicating it: unify so one recovery path exists.
+
+PART C: warm-up and metrics
+C1. DrexPolicy.warmup() called once after policy construction (not per game): two dummy decisions on a blank frame at the configured image size and GGA_FRAMES, one with ~40 and one with ~120 synthetic options in the real option-name format. No KV cache, no torch.compile. GGA_WARMUP (default 1) wrapped in try/except; log the wall time.
+C2. First inspect which fields exist in steps.jsonl and agent_logs/*.jsonl; do not assume. Then extend scripts/summarize_runs.py with per-game: decisions/min; distinct options used; top-option share; longest repeat streak; alternation score (fraction of consecutive pairs forming an A,B,A,B pattern); stuck recoveries/min; refused actions; ban and explore counts; recovery-script fires; mean frame change after each click decision; first-3-decision latency. Print "LOOP?" when alternation > 0.8 or top-option share > 0.9 over >= 40 decisions. Drop the old idle% from headline output (keep it only as a clearly labelled informational column).
+
+PART D: dual-policy testbed run (prepare only)
+D1. The testbed assets are gitignored. Work out how the existing replay kernels get the games to Kaggle and prepare what is needed to run all 19 testbed games there: a script scripts/package_testbed.py that zips testbed/ (games.json, assets/, harness copy) into a dataset folder with dataset-metadata.json (title "gga-testbed", private). Print the kaggle commands to create it, do not run them.
+D2. Prepare three kernels with build_notebook.py, each running all 19 testbed games for 120 s per game at 512px, saving video/screenshots every 15 s and the agent telemetry:
+   tb_drex_base : exp2 config (512px, full options, GGA_ANTIREPEAT=0 GGA_RECOVERY=0, GGA_WARMUP=1)
+   tb_drex_new  : same plus GGA_ANTIREPEAT=1 GGA_RECOVERY=1
+   tb_gemma     : the unmodified Gemma 4 31B starter path used by gga-replay-gemma
+   Keep each kernel under Kaggle's runtime limit; if 19x120 s plus load time is too long, split into two sequential halves and say so.
+D3. Score proxy: add an OPTIONAL "score_js" field to testbed/games.json for the 3 original tb_ games (e.g. tb_roguelike "floor*nutrients", tb_lanedef "surv", tb_arena "score") and have eval_local.py read it via page.evaluate for local runs. Check whether the official kit/harness on Kaggle lets a kernel read page state; if not, DO NOT hack the kit: fall back to per-15 s screenshots plus the behaviour metrics, and state that scores are unavailable for the other games.
+D4. Add scripts/compare_runs.py: input = the three runs' telemetry/metrics folders; output = one table per game (rows = games, columns = policy) with the behaviour metrics, LOOP? flags, and score where available, plus a summary of games where tb_gemma is clearly better than tb_drex_new and vice versa (e.g. fewer loops and higher score or progress), clearly labelled as an unscored local proxy, not a leaderboard estimate.
+
+TESTS
+- With all flags at defaults, option dicts and policy choices are identical to current main on the 4 sample briefs and 3 testbed briefs (use a stub model).
+- Anti-repeat: a synthetic sequence "same option x6, frame change ~0" triggers a ban; the same sequence with large frame change does not; the ban never leaves < 8 unmasked options and `wait` is not banned permanently; seeded exploration is deterministic.
+- Recovery: the bounce pattern A,B,A,B triggers the script; the script text parser extracts R / Play / OK from several example briefs; cooldown and the 3-failure handback work.
+- Metrics: synthetic logs (click/wait alternation, healthy mix) give the expected LOOP? flags.
+- Warm-up: called once, never raises, skipped when GGA_WARMUP=0.
+- make test passes.
+
+DOCS AND LOGS
+- Update "Phase 2-W3-4.md" Step 2.4 and add a short "Phase 2.5: anti-repeat and recovery" note: the flags, thresholds, the evidence (replay labels), and the exit criterion: on the 4 public games and the 19 testbed games, no LOOP? flag and stuck recoveries per minute not higher than tb_drex_base, with tb_drex_new at least matching tb_drex_base on progress/score where scores exist.
+- Add experiments/log.csv rows for the 3 prepared kernels ("prepared, not pushed") and update Taks-Pending.md (remove idle% from the criteria).
+
+OUTPUT
+Commit as "Phase-2 anti-repeat layer, generic restart recovery, warm-up, behaviour metrics, testbed dual-policy kernels (flags default off)". Final message: files changed, test results, the exact kaggle commands (dataset create + three kernel pushes) for me to run, any place where the code differed from this description, and any assumption you could not verify. Stop and ask before pushing, submitting, or touching anything outside this list.
+
+

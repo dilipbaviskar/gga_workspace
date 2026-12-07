@@ -25,6 +25,10 @@ ap.add_argument('--env', action='append', default=[], metavar='KEY=VALUE',
                 help='force an env var before package import (repeatable); beats setdefault defaults')
 ap.add_argument('--setup-variant', choices=['base', 'drex8bit', 'drexcompile'], default='base',
                 help='patch the setup cell model construction (Phase 2 W4 levers L2/L3)')
+ap.add_argument('--demo-video', action='store_true',
+                help='demo cell records webm per game into /kaggle/working/replay_<game>/ and prints scores')
+ap.add_argument('--no-serve', action='store_true',
+                help='omit the inference-server cell (replay/test kernels only)')
 a = ap.parse_args()
 
 env_pairs = []
@@ -88,7 +92,25 @@ print('package written:', sorted(FILES))
 '''
 
 games = json.dumps([g.strip() for g in a.game.split(',') if g.strip()])
-demo_cell = f'''from gga.game import Game
+if a.demo_video:
+    demo_cell = f'''from gga.game import Game
+from gga_agent.agent import Agent
+agent = None
+for name in {games}:
+    game = Game(name, video_dir=f'/kaggle/working/replay_{{name}}')
+    game.initialize({{'minutes': {a.demo_seconds / 60}}})
+    tools = game.tools()
+    if agent is None:
+        agent = Agent()
+    while not game.is_terminal():
+        obs = game.get_observation()
+        act = agent.step(obs, tools)
+        game.handle_tool(act.tool, act.params)
+    game.stop()
+    print(f'REPLAY {{name}} score={{game.get_score()}} video={{game.video}}', flush=True)
+'''
+else:
+    demo_cell = f'''from gga.game import Game
 from gga_agent.agent import Agent
 agent = None
 for name in {games}:
@@ -117,7 +139,8 @@ cells = [cell('markdown', '# GGA submission: Drex Max + gga_agent package\nBuilt
          cell('code', setup), cell('code', package_cell)]
 if a.demo_seconds > 0:
     cells.append(cell('code', demo_cell))
-cells.append(cell('code', serve_cell))
+if not a.no_serve:
+    cells.append(cell('code', serve_cell))
 out = HERE / 'out'
 out.mkdir(exist_ok=True)
 nb = {'cells': cells, 'metadata': nb_in.get('metadata', {}), 'nbformat': 4, 'nbformat_minor': nb_in.get('nbformat_minor', 5)}
