@@ -13,6 +13,7 @@ from gga.protocol import Action
 from . import config
 from .action_space import build_options, compact_label, to_action
 from .game_state import GameTracker
+from .guard import AntiRepeat, MenuRecovery, frame_delta, frame_thumb, opt_type, phash
 from .policies import make_policy
 from .stuck import RECOVERY, StuckDetector
 from .telemetry import Telemetry
@@ -44,6 +45,9 @@ class Agent:
         self.recovery_i = 0
         self.skip_run = 0
         self.sent_tool = ''
+        self.ar = AntiRepeat(config.SEED) if config.ANTIREPEAT else None
+        self.menu_rec = MenuRecovery() if config.RECOVERY else None
+        self._prev_thumb = None
         self._decision_ms: deque = deque(maxlen=8)   # GGA_BURST_AUTO rolling window, reset per game
         print(f'[gga_agent] policy={self.policy.name} reply_seconds={config.REPLY_SECONDS}', flush=True)
 
@@ -72,6 +76,20 @@ class Agent:
         self.skip_run = 0
         self._decision_ms.clear()
         self.stuck.reset()
+        self._prev_thumb = None
+        if self.ar is not None:
+            self.ar.new_game(list(self.display),
+                             {d: self.options[i] for d, i in self.display.items()}, text)
+        if self.menu_rec is not None:
+            self.menu_rec.reset()
+            self.menu_rec.set_brief(text)
+        if config.LOG:
+            counts = {}
+            for n in self.options:
+                t = opt_type(n)
+                counts[t] = counts.get(t, 0) + 1
+            self.tel.write(event='options', game=self.tracker.game_index, counts=counts,
+                           n_options=len(self.options))
         self.policy.new_game({d: self.options[i] for d, i in self.display.items()}, info)
 
     def _burst_override_ms(self):
@@ -100,6 +118,13 @@ class Agent:
         return Action('press_key', {'key': opener}), f'opener {opener}'
 
     def _recover(self, obs):
+        if self.menu_rec is not None:
+            w = obs.info.get('width', 1600)
+            h = obs.info.get('height', 1000)
+            res = self.menu_rec.action(obs, w, h)
+            if res is not None:
+                self.stuck.reset()
+                return res
         kind, arg = RECOVERY[self.recovery_i % len(RECOVERY)]
         self.recovery_i += 1
         self.stuck.reset()
@@ -131,30 +156,64 @@ class Agent:
         mark('stuck', t1)
         turn = self.tracker.turn
         w, h = obs.info.get('width', 1600), obs.info.get('height', 1000)
+        guard_on = self.ar is not None or self.menu_rec is not None
+        delta = ph = None
+        if guard_on:
+            cur = frame_thumb(obs.image)
+            delta = frame_delta(self._prev_thumb, cur)
+            ph = phash(cur)
+            self._prev_thumb = cur
+            if self.ar is not None:
+                for ev in self.ar.observe(cur, is_stuck):
+                    self.tel.write(event='guard', game=self.tracker.game_index, turn=turn, **ev)
+            if self.menu_rec is not None:
+                self.menu_rec.observe(delta, ph, is_stuck, turn)
+                for ev in self.menu_rec.events:
+                    self.tel.write(event='guard', game=self.tracker.game_index, turn=turn, **ev)
         conf, label = 0.0, ''
+        opt_kind = ''
         if config.OPENER and turn <= len(OPENING):
             action, label = self._opener(obs, turn)
-        elif is_stuck:
+            opt_kind = 'opener'
+        elif is_stuck or (self.menu_rec is not None and self.menu_rec.wants_action(turn)):
             action, label = self._recover(obs)
+            opt_kind = 'recover'
             self.skip_run = 0
         elif (config.MACROS and self.skip_run < config.SKIP_MAX
               and obs.program_left_s > config.SKIP_MIN_S
               and (obs.last_action or {}).get('ok') is not False):
             # a timed macro is still playing out: skip costs no model call and does not extend it
             action, label = Action('skip', {}), 'skip (program running)'
+            opt_kind = 'skip'
             self.skip_run += 1
+        if opt_kind in ('opener', 'recover', 'skip'):
+            if self.ar is not None:
+                self.ar.record(label, is_stuck)
         else:
-            ctx = {'previous_action': self.last_choice, 'bad': self.bad}
-            t1 = time.perf_counter()
-            name, conf = self.policy.choose(obs, self.display, ctx)
-            mark('choose', t1)
+            masked = set(self.bad)
+            if self.ar is not None:
+                masked |= self.ar.active_mask()
+            explore = self.ar.maybe_explore(masked) if self.ar is not None else None
+            if explore is not None:
+                name, conf = explore, 1.0
+                label = f'explore {name}'
+                opt_kind = 'explore'
+            else:
+                ctx = {'previous_action': self.last_choice, 'bad': masked}
+                t1 = time.perf_counter()
+                name, conf = self.policy.choose(obs, self.display, ctx)
+                mark('choose', t1)
+                label = name
             if config.BURST_AUTO:
                 self._decision_ms.append((time.perf_counter() - t1) * 1e3)
             t1 = time.perf_counter()
-            self.last_choice, label = name, name
+            self.last_choice = name
+            opt_kind = opt_kind or opt_type(name)
             action = to_action(self.options[self.display.get(name, name)], w, h,
                                burst_ms=self._burst_override_ms() if config.BURST_AUTO else None)
             mark('to_action', t1)
+            if self.ar is not None:
+                self.ar.record(name, is_stuck)
             self.skip_run = 0
         used = time.time() - t0
         if used < config.REPLY_SECONDS:
@@ -163,12 +222,13 @@ class Agent:
         if used > config.STEP_SOFT_LIMIT_S:
             print(f'[gga_agent] slow decision {used:.1f}s at game {self.tracker.game_index} turn {turn}', flush=True)
         t1 = time.perf_counter()
-        extra = {'prog_left_s': round(getattr(obs, 'program_left_s', 0.0) or 0.0, 3)}
-        if config.LATENCY_PROF:
-            seq = getattr(self.policy, 'last_seq', None)
-            if seq is not None:
-                extra['prompt_tokens'] = seq
-            extra['n_options'] = len(self.options)
+        extra = {'prog_left_s': round(getattr(obs, 'program_left_s', 0.0) or 0.0, 3),
+                 'opt_type': opt_kind, 'n_options': len(self.options)}
+        if guard_on:
+            extra['frame_delta'] = round(delta, 3) if delta is not None else None
+        seq = getattr(self.policy, 'last_seq', None)
+        if seq is not None:
+            extra['prompt_tokens'] = seq
         self.tel.write(game=self.tracker.game_index, turn=turn, t=round(obs.elapsed_s, 2), event=event, choice=label,
                        policy=self.policy.name,
                        conf=round(conf, 3), stuck=bool(is_stuck), latency=round(used, 3), n_bad=len(self.bad),

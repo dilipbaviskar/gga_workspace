@@ -157,7 +157,16 @@
       "controls": "Press any key to begin; use the arrow keys for one grid step per press (presses made while a step is still animating are ignored). Every move, including bumping a wall, costs battery. When the battery reaches 0 the run ends: a small line of text, \"== MISSION OVER == Press 'R' to restart! ==\", appears at the left edge; press R to play again.",
       "entry": "Adventure/tb_roguelike/index.html",
       "split": "testbed",
-      "minutes": 2
+      "minutes": 2,
+      "score_js": "floor*nutrients",
+      "scoring": {
+        "metric": "score",
+        "direction": "maximize",
+        "reference": 900,
+        "floor": 0,
+        "provisional": true,
+        "reference_basis": "guessed local proxy; blarglike public reference is 902"
+      }
     },
     "tb_lanedef": {
       "title": "Lane Defense",
@@ -170,7 +179,16 @@
         900
       ],
       "split": "testbed",
-      "minutes": 2
+      "minutes": 2,
+      "score_js": "surv",
+      "scoring": {
+        "metric": "survival_s",
+        "direction": "maximize",
+        "reference": 120,
+        "floor": 0,
+        "provisional": true,
+        "reference_basis": "guessed local proxy; 2-minute episode cap"
+      }
     },
     "tb_arena": {
       "title": "Arena Gunner",
@@ -179,7 +197,16 @@
       "controls": "Click Play to start. Use WASD or arrow keys to move, move the mouse to aim, and hold the left mouse button to fire continuously (a click fires one shot). When the last life is lost the menu returns; click Play again.",
       "entry": "Action/tb_arena/index.html",
       "split": "testbed",
-      "minutes": 2
+      "minutes": 2,
+      "score_js": "score",
+      "scoring": {
+        "metric": "dollars",
+        "direction": "maximize",
+        "reference": 1500,
+        "floor": 0,
+        "provisional": true,
+        "reference_basis": "guessed local proxy"
+      }
     }
   }
 }

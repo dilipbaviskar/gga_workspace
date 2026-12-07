@@ -3351,6 +3351,7 @@ Build + queue replay kernels (gga-replay-drex, gga-replay-gemma) for failure lab
  Artifacts: videos+OCR at  E:\tmp\{drex_out,gemma_out,frames15} , raw OCR dump  E:\tmp\ocr_results.json .
 
 
+
  =============================================================================================================
  December 07th 2026
 
@@ -3515,60 +3516,100 @@ All four outputs downloaded to  kaggle/l-{a1-90,a2,b2,a1-120-offline}_out/  (b2 
 
   experiments/log.csv  updated with these results. The a3 kernels (with warm-up + prune + centre grid) are queued/running — once they complete we can compare first-3-decision latency
  directly against this 2.6–2.9s baseline.
+
+
+  All three latest kernels finished. Let me check which ran last.
+
+ ✓ /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels status dilipbdilipb/gga-l-a3c-90 2>&1 | grep -v Warning; /mnt/d/tools/Python/3_13_9/python.exe -m kaggle kernels list --mine 2>&1 | grep -v Warning | head -15
+
+ Your most recently submitted kernel is  dilipbdilipb/gga-l-a3c-120  (GGA L A3C 120) — last run 2026-12-07 05:24 UTC, status COMPLETE.
+
+ The other two kernels pushed in the same batch are also done:
+
+ ┌───────────────┬──────────┬──────────┐
+ │ Kernel        │ Last run │ Status   │
+ ├───────────────┼──────────┼──────────┤
+ │ gga-l-a3c-120 │ 05:24    │ COMPLETE │
+ ├───────────────┼──────────┼──────────┤
+ │ gga-l-a3-120  │ 05:23    │ COMPLETE │
+ ├───────────────┼──────────┼──────────┤
+ │ gga-l-a3c-90  │ ~05:2x   │ COMPLETE │
+ └───────────────┴──────────┴──────────┘
+
+ Want me to pull the outputs ( kaggle kernels output ) for any of them to check scores/logs?
  
 ======================
 Prompt 2
 ======================
 
-TASK: Phase 2 follow-up. (A) anti-repeat layer for the Drex policy, (B) generic restart/menu recovery, (C) cold-start warm-up and behaviour metrics, (D) prepare a Drex-vs-Gemma run on all 19 testbed games. Everything behind env flags, defaults reproduce current behaviour, prepare Kaggle kernels but do NOT push or submit.
+TASK: Phase 2 follow-up. (A) anti-repeat layer incl. wait limiter, (B) generic restart/menu recovery with click sweep, (C) option pruning flag, cold-start warm-up and behaviour metrics, (D) menu-coverage check, (E) prepare a testbed run for Drex variants vs Gemma. Everything behind env flags, defaults reproduce current behaviour exactly. Prepare Kaggle kernels but do NOT push or submit.
 
-CONTEXT (from the 2026-12-07 replay analysis, experiments/log.csv and the latprof runs)
-- Drex's failures on the 4 public games are repetition, not menus: blarglike `tap a` in 472/554 turns (78 stuck flags, battery drains); cavebots the same click coordinate x123 plus x74; off_line `wait` x270 and `tap Space` x158 (dies and restarts); asteroid reached the victory screen but scored ~3% of reference.
-- Gemma 4 31B starter (REPLY_SECONDS=1.25) is NOT clearly better on those 4 games (died early on blarglike/cavebots, stuck on title<->credits after a defeat), yet it scores 0.093 vs Drex 0.069 on the leaderboard, so the hidden games matter and we need the testbed to find where Gemma wins.
-- The first real Drex decision takes ~2.9 s (cold start); steady state is 0.58-0.73 s.
-- Existing pieces to READ FIRST and extend, not duplicate: src/gga_agent/agent.py (reset guard, refusal tracking ctx['bad'], existing stuck detector and "recover" choice, program skip rule), policies/drex.py, action_space.py, config.py, scripts/summarize_runs.py, scripts/eval_local.py, kaggle/build_notebook.py and the folders of the existing gga-replay-drex / gga-replay-gemma / latprof kernels.
-- Constraints: no game-ID hardcoding anywhere; defaults must keep current option dicts and choices identical; do not edit tests to make them pass; do not modify testbed/gga/, dataset/ or the original 16+3 testbed games; do not modify the official kit or the Gemma starter code except through the existing build_notebook.py mechanism.
+CONTEXT (replay analysis 2026-12-07, experiments/log.csv, latprof sweeps)
+- Drex's failures on the 4 public games are repetition, not infra: blarglike `tap a` in 472/554 turns (78 stuck flags, battery drains); cavebots the same click coordinate x123 plus x74; off_line `wait` x270 and `tap Space` x158 (dies and restarts); asteroid reached the victory screen but scored ~3% of reference.
+- Gemma 4 31B starter (REPLY_SECONDS=1.25) is NOT clearly better on those 4 games (died early on blarglike/cavebots, stuck title<->credits after a defeat) yet scores 0.093 vs Drex 0.069 on the leaderboard, so hidden games matter and the testbed must show where Gemma wins.
+- Latprof sweeps (512px, 90 s, game 0 = cavebots, game 1 = asteroid_capitalist):
+  * latency is linear in prompt tokens: cap 160 / 120 / 90 -> ~0.73 / 0.59 / 0.47 s;
+  * unpruned caps (l-a1-*) collapse: cavebots `tap Enter` 85% at 120, `click 50% 50%` 65% at 160; asteroid click/wait alternation 0.95-0.98;
+  * pruned options with the uniform grid at 120 (l-a3-120) are better: asteroid alternation 0.41 with aimed clicks kept (`aim and hold left button 69% 42%` 11%), cavebots no single-option tap spam (`wait` .47, `hold Enter` .37) though still stuck 16 times;
+  * centre-dense grid (l-a3c-*) changes game-1 choices (57 of 237) by collapsing aimed clicks to `click 50% 50%`/`wait` and reproduces the bad 0.98 alternation: CLOSED, do not implement or use it. Compact labels (l-a2) gave a small latency gain and a 5.15 s cold start: CLOSED;
+  * all stuck/recover events (13-21 per run) are on cavebots; asteroid has none. The cavebots stuck cycle (about every 7 turns) is identical across variants because the stuck path (is_stuck -> _recover) bypasses the policy; the screen never changes, so the title/menu is never passed. In the earlier full-option replay Drex got in by clicking 50% 42%; capped runs picked `click 50% 50%` / `tap Enter` / `hold Enter`. Hypothesis to verify in Part D: capped grids may lack a cell on the PLAY button;
+  * `wait` is 45-66% of asteroid's choices even in l-a3-120 (frame changes, so it is not caught by a "no frame change" repeat rule): it needs its own limiter;
+  * warm-up works: first-3-decision latency 0.65 s in the a3 runs vs 2.6-2.9 s in the a1 runs.
+- Existing pieces to READ FIRST and extend, not duplicate: src/gga_agent/agent.py (reset guard, refusal tracking ctx['bad'], stuck detector, _recover, program skip rule), policies/drex.py, action_space.py (build_options, parse_controls, BASE_KEYS), config.py, scripts/summarize_runs.py, scripts/eval_local.py, kaggle/build_notebook.py and the folders of the existing gga-replay-drex / gga-replay-gemma / l-a3-120 / latprof kernels. Check whether a GGA_PRUNE implementation already exists from the l-a3 kernels; if so, reuse and keep its behaviour.
+- Constraints: no game-ID hardcoding anywhere; defaults must keep current option dicts and choices identical; do not edit tests to make them pass; do not modify testbed/gga/, dataset/ or the original testbed games; do not modify the official kit or the Gemma starter code except through the existing build_notebook.py mechanism.
 
-PART A: anti-repeat layer (GGA_ANTIREPEAT=0|1, default 0)
-A1. Per game keep a ring buffer of the last 24 decisions: option name, a frame-change score (mean absolute difference between the downscaled frame at decision time and the next frame; reuse the stuck detector's measure if one exists), and the stuck flag.
-A2. Detect a useless repeat when EITHER (a) the same option was chosen >= GGA_REPEAT_N (default 5) consecutive times and mean frame change over those turns is below GGA_REPEAT_EPS, OR (b) one option makes up >= 70% of the last 20 decisions and the stuck flag fired >= 3 times in them. Never treat an option as useless only because it is repeated while the frame is changing a lot (continuous movement is legitimate).
-A3. Penalty: put the repeated option into a temporary mask for GGA_BAN_TURNS (default 6), doubling on each re-trigger for the same option up to 40, with decay when the game state changes substantially (large frame change). Reuse the existing refused-action mask mechanism in the policy so Drex picks its next-best option; never mask `wait` forever and never leave fewer than 8 unmasked options.
-A4. Exploration on persistent stuckness: after >= 3 consecutive stuck flags, with probability GGA_EXPLORE_P (default 0.25) choose uniformly from a small pool built from the brief (keys named in the controls text, the centre 3x3 click cells, Space/Enter) instead of the model's pick. Seed the RNG from GGA_SEED so runs are reproducible.
-A5. Log every ban/explore event (turn, option, reason) into the agent log and telemetry.
+PART A: anti-repeat layer and wait limiter (GGA_ANTIREPEAT=0|1, default 0)
+A1. Per game keep a ring buffer of the last 24 decisions: option name, option type, a frame-change score (mean absolute difference between the downscaled frame at decision time and the next frame; reuse the stuck detector's measure if one exists) and the stuck flag.
+A2. Useless repeat when EITHER (a) the same option was chosen >= GGA_REPEAT_N (default 5) consecutive times and mean frame change over those turns is below GGA_REPEAT_EPS, OR (b) one option makes up >= 70% of the last 20 decisions and the stuck flag fired >= 3 times in them. Never treat an option as useless merely because it repeats while the frame changes a lot (continuous movement is legitimate).
+A3. Wait limiter: if `wait` is >= 40% of the last 20 decisions AND at least one hold/aim/click-type option exists, ban `wait` for GGA_BAN_TURNS, then let it return. Do NOT apply it when the game looks turn-based or the brief says to wait (frame change after non-wait actions is near zero). Log each ban with reason "wait_share".
+A4. Penalty mechanism: put the offending option into a temporary mask for GGA_BAN_TURNS (default 6), doubling on each re-trigger for the same option up to 40, decaying when the game state changes substantially. Reuse the existing refused-action mask mechanism in the policy so Drex picks its next-best option. Never mask `wait` permanently and never leave fewer than 8 unmasked options.
+A5. Exploration on persistent stuckness: after >= 3 consecutive stuck flags, with probability GGA_EXPLORE_P (default 0.25), choose uniformly from a small pool built from the brief (keys named in the controls text, the centre 3x3 click cells, Space/Enter) instead of the model's pick. Seed the RNG from GGA_SEED so runs are reproducible.
+A6. Log every ban/explore event (turn, option, reason) into the agent log and telemetry.
 
-PART B: generic restart and menu recovery (GGA_RECOVERY=0|1, default 0)
-B1. Detect two situations without game knowledge: (i) static screen: frame change below eps for >= 4 consecutive turns; (ii) menu bounce: frame hashes (small perceptual hash) cycle A,B,A,B over >= 6 turns, or the same two screens alternate every few turns (the cavebots title<->credits loop).
-B2. Build a recovery script from the brief text: parse words such as play, start, restart, play again, press R, press any key, OK, retry, continue and map them to actions (the matching key press, or a click on the centre and the lower-centre/upper-centre grid cells and a coarse 3x3 sweep). Order the script by what the brief actually mentions, then fall back to Enter, Space, Escape, centre click.
-B3. Run the script one action per turn, check frame change after each step, stop early once the screen changes substantially and does not return to the previous hash, and put a cooldown of >= 20 turns before it can fire again. If it fires 3 times in a row without effect, hand control back to the model and log it.
-B4. Integrate with the existing "recover" choice rather than duplicating it: unify so one recovery path exists.
+PART B: generic restart and menu recovery with click sweep (GGA_RECOVERY=0|1, default 0)
+B1. Detect two situations without game knowledge: (i) static screen: frame change below eps for >= 4 consecutive turns; (ii) menu bounce: small perceptual hashes cycling A,B,A,B over >= 6 turns (the cavebots title<->credits loop).
+B2. Recovery script, executed one action per turn, in this order:
+    1) brief-derived actions: parse words such as play, start, restart, play again, press R, press any key, OK, retry, continue and map them to the matching key press or to clicks on the centre and lower-centre/upper-centre cells;
+    2) if none changes the screen, a systematic sweep of a fine uniform grid (12 columns x 8 rows, row by row, centre-out order), one click per turn, skipping the outer 3% of the screen so a pointer cannot edge-scroll a camera;
+    3) fallback keys: Enter, Space, Escape.
+B3. Stop at the first substantial frame change that does not revert to the previous screen hash. Remember the (x%, y%) or key that worked, per game, and try it FIRST on the next restart/menu bounce in the same game. Reset the memory on a new game (existing reset guard). Cooldown >= 20 turns before it can fire again. If it fires 3 times in a row without effect, hand control back to the model and log it.
+B4. Integrate with the existing _recover/"recover" choice instead of duplicating it: one recovery path only.
 
-PART C: warm-up and metrics
-C1. DrexPolicy.warmup() called once after policy construction (not per game): two dummy decisions on a blank frame at the configured image size and GGA_FRAMES, one with ~40 and one with ~120 synthetic options in the real option-name format. No KV cache, no torch.compile. GGA_WARMUP (default 1) wrapped in try/except; log the wall time.
-C2. First inspect which fields exist in steps.jsonl and agent_logs/*.jsonl; do not assume. Then extend scripts/summarize_runs.py with per-game: decisions/min; distinct options used; top-option share; longest repeat streak; alternation score (fraction of consecutive pairs forming an A,B,A,B pattern); stuck recoveries/min; refused actions; ban and explore counts; recovery-script fires; mean frame change after each click decision; first-3-decision latency. Print "LOOP?" when alternation > 0.8 or top-option share > 0.9 over >= 40 decisions. Drop the old idle% from headline output (keep it only as a clearly labelled informational column).
+PART C: option pruning, warm-up, metrics
+C1. GGA_PRUNE (0|1, default 0). When 1 and parse_controls(text)['mouse'] is true: keep `hold k` for every key in the brief and for the basic menu keys in BASE_KEYS (never remove Space/Enter/Escape-type keys); skip `tap k` and burst combos for keys NOT named in the brief; keep taps for keys the brief names (needed for build/ability keys such as Q/W/E/R). Keyboard-only briefs are unchanged. The freed slots go to the plain click grid, which stays UNIFORM. Do not implement GGA_GRID_STYLE=centre or compact labels. GGA_MAX_OPTIONS (int, default 255) caps the total as before, never shrinking the grid below the existing 6x4 minimum.
+C2. DrexPolicy.warmup() called once after policy construction (not per game): two dummy decisions on a blank frame at the configured image size and GGA_FRAMES, one with ~40 and one with ~120 synthetic options in the real option-name format. No KV cache, no torch.compile. GGA_WARMUP (default 1), wrapped in try/except, wall time logged. Report whether first-3-decision latency is near the median (expected ~0.65 s).
+C3. Telemetry: log per decision the option TYPE (hold/tap/burst/click/aim/wait/recover/opener), the prompt token count and n_options; log once per game the count of options by type in the prompt.
+C4. First inspect which fields exist in steps.jsonl and agent_logs/*.jsonl; do not assume. Extend scripts/summarize_runs.py with per-game: decisions/min; distinct options used; top-3 options with shares; top-option share; longest repeat streak; alternation score (fraction of i with choice[i]==choice[i+2] and choice[i]!=choice[i+1]); wait share; stuck recoveries/min; refused actions; ban/explore/wait_share counts; recovery-script fires; option counts by type; mean frame change after each click decision; first-3-decision latency; median latency. Print "LOOP?" when alternation > 0.8 or top-option share > 0.9 over >= 40 decisions. Drop the old idle% from headline output (keep as a clearly labelled informational column).
 
-PART D: dual-policy testbed run (prepare only)
-D1. The testbed assets are gitignored. Work out how the existing replay kernels get the games to Kaggle and prepare what is needed to run all 19 testbed games there: a script scripts/package_testbed.py that zips testbed/ (games.json, assets/, harness copy) into a dataset folder with dataset-metadata.json (title "gga-testbed", private). Print the kaggle commands to create it, do not run them.
-D2. Prepare three kernels with build_notebook.py, each running all 19 testbed games for 120 s per game at 512px, saving video/screenshots every 15 s and the agent telemetry:
-   tb_drex_base : exp2 config (512px, full options, GGA_ANTIREPEAT=0 GGA_RECOVERY=0, GGA_WARMUP=1)
-   tb_drex_new  : same plus GGA_ANTIREPEAT=1 GGA_RECOVERY=1
-   tb_gemma     : the unmodified Gemma 4 31B starter path used by gga-replay-gemma
-   Keep each kernel under Kaggle's runtime limit; if 19x120 s plus load time is too long, split into two sequential halves and say so.
-D3. Score proxy: add an OPTIONAL "score_js" field to testbed/games.json for the 3 original tb_ games (e.g. tb_roguelike "floor*nutrients", tb_lanedef "surv", tb_arena "score") and have eval_local.py read it via page.evaluate for local runs. Check whether the official kit/harness on Kaggle lets a kernel read page state; if not, DO NOT hack the kit: fall back to per-15 s screenshots plus the behaviour metrics, and state that scores are unavailable for the other games.
-D4. Add scripts/compare_runs.py: input = the three runs' telemetry/metrics folders; output = one table per game (rows = games, columns = policy) with the behaviour metrics, LOOP? flags, and score where available, plus a summary of games where tb_gemma is clearly better than tb_drex_new and vice versa (e.g. fewer loops and higher score or progress), clearly labelled as an unscored local proxy, not a leaderboard estimate.
+PART D: menu-coverage check (run FIRST, report only)
+D1. For each of the 4 public briefs and the 3 new testbed briefs, build the option list at GGA_MAX_OPTIONS = 255, 160, 120 and 90, both with GGA_PRUNE=0 and 1, and report whether a click option exists within 6% (x and y) of the brief's named button area.
+D2. For cavebots use the title-screen screenshot from the gga-replay-drex run (look under kaggle/ and experiments/) to get the PLAY button bounds as percentages. For other games use the brief text and screenshots if available; if a button location is unknown, say so instead of guessing.
+D3. Print a table: game x cap x prune -> covered yes/no, nearest click coordinate. If a capped grid has no cell on the cavebots PLAY button, state it clearly and PROPOSE (do not implement) a rule that always includes cells on brief-named buttons in the option list.
+
+PART E: testbed run (prepare only)
+E1. The testbed assets are gitignored. Work out how the existing replay kernels get games to Kaggle and prepare what is needed to run the testbed there: scripts/package_testbed.py that zips testbed/ (games.json, assets/, harness copy) into a dataset folder with dataset-metadata.json (title "gga-testbed", private). Print the kaggle commands to create it, do not run them.
+E2. Licence check before packaging: for each of the 16 third-party testbed games read the repo's LICENSE file if present and list the licence; mark any game that does not clearly allow redistribution in a private dataset and EXCLUDE it from the package, saying so. The 3 new tb_ games are original and included.
+E3. Prepare these kernels with build_notebook.py, each running all included testbed games for 120 s per game at 512px, saving screenshots/video every 15 s and the agent telemetry:
+    tb_drex_base : exp2 config (512px, 255 options, ANTIREPEAT=0, RECOVERY=0, PRUNE=0, WARMUP=1)
+    tb_drex_prune: GGA_PRUNE=1 GGA_MAX_OPTIONS=120, ANTIREPEAT=0, RECOVERY=0
+    tb_drex_new  : GGA_PRUNE=1 GGA_MAX_OPTIONS=120 GGA_ANTIREPEAT=1 GGA_RECOVERY=1
+    tb_gemma     : the unmodified Gemma 4 31B starter path used by gga-replay-gemma
+    If games x 120 s plus model load exceed Kaggle's runtime limit, split into sequential halves; if four kernels are too many for the queue/GPU cap, drop tb_drex_prune first and say so.
+E4. Score proxy: add an OPTIONAL "score_js" field to testbed/games.json for the 3 new tb_ games (tb_roguelike "floor*nutrients", tb_lanedef "surv", tb_arena "score") and have eval_local.py read it via page.evaluate for local runs. Check whether the official kit/harness on Kaggle lets a kernel read page state; if not, DO NOT hack the kit: fall back to screenshots plus the behaviour metrics and state that scores are unavailable for the other games.
+E5. Add scripts/compare_runs.py: input = the runs' telemetry/metrics folders; output = one table per game (rows = games, columns = policy) with behaviour metrics, LOOP? flags, median and first-3-decision latency, and score where available, plus a summary of games where tb_gemma is clearly better than tb_drex_new and vice versa, labelled as an unscored local proxy, not a leaderboard estimate.
 
 TESTS
 - With all flags at defaults, option dicts and policy choices are identical to current main on the 4 sample briefs and 3 testbed briefs (use a stub model).
-- Anti-repeat: a synthetic sequence "same option x6, frame change ~0" triggers a ban; the same sequence with large frame change does not; the ban never leaves < 8 unmasked options and `wait` is not banned permanently; seeded exploration is deterministic.
-- Recovery: the bounce pattern A,B,A,B triggers the script; the script text parser extracts R / Play / OK from several example briefs; cooldown and the 3-failure handback work.
-- Metrics: synthetic logs (click/wait alternation, healthy mix) give the expected LOOP? flags.
+- Prune: GGA_PRUNE=1 on a mouse brief has fewer key options and more click cells than unpruned at the same cap, keeps menu keys and brief-named keys, never exceeds the cap, all options pass gga.protocol.validate; on a keyboard-only brief it changes nothing.
+- Anti-repeat: a synthetic sequence "same option x6, frame change ~0" triggers a ban; the same sequence with large frame change does not; a ban never leaves < 8 unmasked options and `wait` is not banned permanently; wait limiter fires at >= 40% wait share only when other action types exist and not on a turn-based/no-motion pattern; seeded exploration is deterministic.
+- Recovery: A,B,A,B hashes trigger the script; the brief parser extracts R / Play / OK from several example briefs; the sweep skips the outer 3%, goes centre-out and stops at the first frame change; the remembered cell is tried first next time and cleared on a new game; cooldown and the 3-failure handback work.
+- Metrics: synthetic logs (click/wait alternation, healthy mix) give the expected LOOP? flags and alternation values.
 - Warm-up: called once, never raises, skipped when GGA_WARMUP=0.
 - make test passes.
 
 DOCS AND LOGS
-- Update "Phase 2-W3-4.md" Step 2.4 and add a short "Phase 2.5: anti-repeat and recovery" note: the flags, thresholds, the evidence (replay labels), and the exit criterion: on the 4 public games and the 19 testbed games, no LOOP? flag and stuck recoveries per minute not higher than tb_drex_base, with tb_drex_new at least matching tb_drex_base on progress/score where scores exist.
-- Add experiments/log.csv rows for the 3 prepared kernels ("prepared, not pushed") and update Taks-Pending.md (remove idle% from the criteria).
+- Update "Phase 2-W3-4.md" Step 2.4 and add a short "Phase 2.5: anti-repeat and recovery" note: the flags, thresholds, the evidence (replay labels and option sweeps), the closed experiments (centre grid, compact labels, burst-auto as a latency fix) and the exit criterion: on the 4 public games and the testbed, no LOOP? flag, stuck recoveries per minute not higher than tb_drex_base, tb_drex_new at least matching tb_drex_base on progress/score where scores exist, and median plus first-3-decision latency not worse than the exp2/512px baseline.
+- Add experiments/log.csv rows for each prepared kernel ("prepared, not pushed") and update Taks-Pending.md (remove idle% from the criteria; record the closed experiments).
 
 OUTPUT
-Commit as "Phase-2 anti-repeat layer, generic restart recovery, warm-up, behaviour metrics, testbed dual-policy kernels (flags default off)". Final message: files changed, test results, the exact kaggle commands (dataset create + three kernel pushes) for me to run, any place where the code differed from this description, and any assumption you could not verify. Stop and ask before pushing, submitting, or touching anything outside this list.
-
-
+Commit as "Phase-2 anti-repeat + wait limiter, click-sweep recovery, GGA_PRUNE, warm-up, behaviour metrics, menu-coverage check, testbed kernels (flags default off)". Final message, in this order: (1) the menu-coverage table from Part D, (2) files changed, (3) test results, (4) licence results for the packaged testbed, (5) the exact kaggle commands (dataset create + kernel pushes) for me to run, (6) any place the code differed from this description and any assumption you could not verify. Stop and ask before pushing, submitting, or touching anything outside this list.

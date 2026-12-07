@@ -19,6 +19,8 @@ games) with measures of *what the agent actually does*:
 loop_flag(): alternation > 0.8 or top_option_share > 0.9 over >= 40 decisions -> LOOP?
 """
 import json
+import statistics
+from collections import Counter
 
 
 def _elapsed(rec):
@@ -113,3 +115,93 @@ def loop_flag(m):
     """True when the behaviour metrics look like a degenerate loop."""
     n = m.get('decisions', 0)
     return n >= 40 and (m.get('alternation', 0) > 0.8 or m.get('top_option_share', 0) > 0.9)
+
+
+# ---------------------------------------------------------------- Phase 2.5 extended metrics
+
+def _lat(rec):
+    return rec.get('latency', rec.get('reply_s'))
+
+
+def _opt_counts(records):
+    counts = {}
+    for r in records:
+        if r.get('event') == 'options':
+            for k, v in (r.get('counts') or {}).items():
+                counts[k] = counts.get(k, 0) + v
+            return counts
+    return counts
+
+
+def extended_metrics(records):
+    """Full per-game metric set from agent_*.jsonl records (decision rows plus
+    event='guard'/'options' rows). Missing fields stay None — never inferred."""
+    decisions = [r for r in records
+                 if r.get('event') not in ('warmup', 'new_game', 'guard', 'options')
+                 and _choice(r) not in (None, '?')]
+    n = len(decisions)
+    out = {'decisions': n}
+    if n == 0:
+        return out
+    times = [_elapsed(r) for r in decisions if _elapsed(r) is not None]
+    span = (times[-1] - times[0]) if len(times) > 1 else 0.0
+    minutes = max(span / 60.0, 1e-6)
+    choices = [_choice(r) for r in decisions]
+    counts = Counter(choices)
+    top3 = counts.most_common(3)
+    streak = best = 0
+    prev = None
+    for c in choices:
+        streak = streak + 1 if c == prev else 1
+        best = max(best, streak)
+        prev = c
+    alt = sum(1 for i in range(n - 2)
+              if choices[i] == choices[i + 2] and choices[i] != choices[i + 1])
+    real = [r for r in decisions if not str(_choice(r)).startswith('opener')]
+    lats = [x for x in (_lat(r) for r in real) if x is not None]
+    first3 = [round(x, 3) for x in lats[:3]]
+    # frame change after click decisions: frame_delta logged on the *next* record
+    # belongs to the previous action, so pair consecutive records
+    click_deltas = []
+    for i in range(n - 1):
+        if opt_type_of(choices[i]) == 'click' and decisions[i + 1].get('frame_delta') is not None:
+            click_deltas.append(decisions[i + 1]['frame_delta'])
+    guards = [r for r in records if r.get('event') == 'guard']
+    kinds = Counter(g.get('kind') for g in guards)
+    out.update({
+        'minutes': round(span / 60.0, 2),
+        'decisions_per_min': round(n / minutes, 1),
+        'distinct_options': len(counts),
+        'top3': [(c, round(v / n, 3)) for c, v in top3],
+        'top_option_share': round(top3[0][1] / n, 3) if top3 else 0.0,
+        'longest_streak': best,
+        'alternation': round(alt / max(n - 2, 1), 3),
+        'wait_share': round(sum(1 for c in choices if c == 'wait') / n, 3),
+        'stuck_per_min': round(sum(1 for c in choices if c.startswith('recover')) / minutes, 2),
+        'refused': sum(1 for r in decisions if r.get('ok') is False or r.get('last_ok') is False),
+        'ban_count': kinds.get('ban', 0),
+        'wait_ban_count': sum(1 for g in guards if g.get('kind') == 'ban' and g.get('option') == 'wait'),
+        'ban_skipped': kinds.get('ban_skipped', 0),
+        'explore_count': sum(1 for c in choices if str(c).startswith('explore')),
+        'recovery_fires': kinds.get('recovery_start', 0),
+        'recovery_success': kinds.get('recovery_success', 0),
+        'recovery_handback': kinds.get('recovery_handback', 0),
+        'option_counts_by_type': _opt_counts(records) or None,
+        'mean_frame_delta_after_click': (round(sum(click_deltas) / len(click_deltas), 3)
+                                       if click_deltas else None),
+        'latency_first3': first3,
+        'latency_median': round(statistics.median(lats), 3) if lats else None,
+    })
+    out['loop'] = loop_flag({'decisions': n, 'alternation': out['alternation'],
+                             'top_option_share': out['top_option_share']})
+    return out
+
+
+def opt_type_of(choice):
+    c = str(choice)
+    for prefix, t in (('aim and hold', 'aim'), ('right click', 'right click'),
+                      ('hover ', 'hover'), ('burst ', 'burst'), ('tap ', 'tap'),
+                      ('hold ', 'hold'), ('click ', 'click')):
+        if c.startswith(prefix):
+            return t
+    return 'wait' if c == 'wait' else 'other'

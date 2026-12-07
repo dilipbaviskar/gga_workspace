@@ -98,8 +98,12 @@ def main():
 
     root = Path(a.root).resolve()
     before = {p.name for p in (root / 'runs').glob('*')} if (root / 'runs').exists() else set()
+    # score_shim/usercustomize.py registers score_js readers for testbed games
+    # that declare one in games.json (local scoring proxy; no-op elsewhere).
+    shim = str(_env.WS / 'scripts' / 'score_shim')
     env = {**os.environ, 'GGA_HEADLESS': os.environ.get('GGA_HEADLESS', '1'), 'GGA_POLICY': a.policy,
-           'GGA_ROOT': str(root), 'PYTHONPATH': os.pathsep.join([str(root), str(_env.WS / 'src')])}
+           'GGA_ROOT': str(root),
+           'PYTHONPATH': os.pathsep.join([shim, str(root), str(_env.WS / 'src')])}
     # --games takes a split/all, not ids: one agent process across games when the request
     # covers the whole registry (like the real eval); otherwise run each game alone.
     all_ids = set(json.loads((root / 'games.json').read_text())['games'])

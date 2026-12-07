@@ -527,3 +527,80 @@ queue, because every subsequent experiment inherits the speedup.
     PRUNE), `gga-l-a3c-120` (+ GRID_STYLE=centre), `gga-l-a3c-90` (90 + prune +
     centre). Compare vs l-a1-120 on median + first-3-decision latency, behaviour
     metrics, stuck recoveries. pytest 28/28.
+- 2026-12-07: **Phase 2.5 implemented: anti-repeat + wait limiter, click-sweep
+  menu recovery, testbed kernels. All flags default OFF = current behaviour;
+  kernels prepared, NOT pushed.** Motivation (replay analysis 2026-12-07):
+  Drex's failures on the 4 public games are repetition loops, not infra —
+  blarglike `tap a` 78% of turns, cavebots same click x123, off_line `wait` x270;
+  the cavebots stuck cycle bypasses the policy entirely (is_stuck -> _recover)
+  so no policy-side fix reaches it.
+  - `GGA_ANTIREPEAT=1` (default 0): `src/gga_agent/guard.py` AntiRepeat keeps a
+    24-decision ring (option, type, next-frame delta, stuck flag). Bans via the
+    existing `ctx['bad']` refusal mask: (a) same option >= GGA_REPEAT_N(5)
+    consecutive picks with mean frame delta < GGA_REPEAT_EPS(1.5); (b) one
+    option >= 70% of last 20 decisions with >= 3 stuck flags; (c) wait limiter —
+    `wait` >= GGA_WAIT_SHARE(0.40) of last GGA_WAIT_WINDOW(20) decisions while
+    action-type options exist and non-wait deltas are not ~0 (turn-based/brief-
+    says-wait suppression). Ban TTL GGA_BAN_TURNS(6), doubling per re-trigger to
+    GGA_BAN_MAX(40), halved on frame delta > GGA_BAN_DECAY_EPS(8.0); never
+    leaves < GGA_MIN_OPTIONS(8) unmasked; `wait` is never banned permanently
+    (frame-change decay + expiry). After >= 3 stuck-flagged decisions, with
+    probability GGA_EXPLORE_P(0.25) picks uniformly from a brief-derived pool
+    (named keys' hold/tap + centre 3x3 click cells + Space/Enter), RNG seeded
+    by GGA_SEED. Every ban/skip/decay/explore event -> agent jsonl `event='guard'`.
+  - `GGA_RECOVERY=1` (default 0): MenuRecovery in guard.py, integrated into the
+    existing `_recover` path (one recovery path). Detects (i) static screen
+    (delta < threshold 4 turns) and (ii) A,B,A,B perceptual-hash bounce over
+    >= 6 turns — no game knowledge. Script one action/turn: remembered winner
+    -> brief_actions() parse (press R / any key / OK / continue / play|start ->
+    centre+upper/lower-centre clicks) -> 12x8 uniform sweep centre-out skipping
+    outer 3% -> Enter/Space/Escape. Stops at first substantial change that does
+    not revert to the pre-action hash; remembers the winning action per game
+    (reset on new game), cooldown >= 20 turns, hands back to the model after 3
+    consecutive dry fires (logged `recovery_handback`).
+  - Telemetry (always on, no flag): every decision record now carries
+    `opt_type` (hold/tap/burst/click/aim/hover/right click/wait/recover/opener/
+    explore/skip), `n_options`, `prompt_tokens` (when available), and
+    `frame_delta` when a guard flag is on; one `event='options'` record per game
+    with the prompt's option counts by type.
+  - Metrics: `scripts/behaviour_metrics.py::extended_metrics` +
+    `summarize_runs.py --agent-logs DIR` + `scripts/compare_runs.py` — per game:
+    decisions/min, distinct options, top-3 shares, top share, longest streak,
+    alternation, wait share, stuck/min, refused, ban/wait-ban/ban-skip counts,
+    explore count, recovery fires/success/handback, option counts by type, mean
+    frame delta after click decisions, first-3 + median latency, LOOP? flag
+    (alternation > 0.8 or top share > 0.9 over >= 40 decisions).
+  - Menu-coverage check (`scripts/menu_coverage.py`, report only): builds the
+    option list at caps 255/160/120/90 x prune 0/1 and tests a click cell within
+    6% of the brief's named button. Headline result: **cavebots has ZERO plain
+    click options at caps 120 and 90** (pre-grid options alone = 141 > cap, so
+    _trim_to_cap drops the whole click family) — the PLAY button is unreachable,
+    which explains the identical stuck cycle in every capped run. At 160 only
+    19 click cells remain but one lands on PLAY. Proposed (NOT implemented):
+    guarantee a minimum plain-click grid (the 6x4 menu floor) before spending
+    slots on mouse macros, or always include cells on brief-named buttons.
+    tb_lanedef covered at all caps; tb_arena covered except cap 90 (and one
+    prune=255 edge); blarglike/off_line/tb_roguelike are keyboard menus (n/a);
+    asteroid_capitalist button location unknown (minified bundle).
+  - Testbed kernels prepared (NOT pushed): `kaggle/tb-drex-{base,prune,new}_push`
+    (build_notebook.py --harness-input gga-testbed --demo-video --demo-seconds
+    120, all 19 testbed games, 512px) + `kaggle/tb-gemma_push` (unmodified Gemma
+    4 31B starter path, same game list, MINUTES=2). Dataset folder
+    `kaggle/tb_dataset/gga-testbed/` built by `scripts/package_testbed.py`
+    (games.json + gga/ harness + assets/, 717 files ~59 MB). Licences: all 16
+    third-party bundles permissive (MIT/BSD/WTFPL/GPLv3; boulderdash MIT per
+    upstream README — no LICENSE file shipped); 3 tb_ games original. Optional
+    `score_js` + provisional `scoring` added for tb_roguelike/tb_lanedef/
+    tb_arena; `scripts/score_shim/usercustomize.py` (on eval_local's PYTHONPATH)
+    registers local score readers — verified end-to-end on tb_arena
+    (get_score returns a reading). On Kaggle the official kit's readers are
+    withheld and the harness cannot be modified, so kernel scores come from
+    screenshots/video + behaviour metrics only.
+  - Exit criterion for the tb comparison: on the 4 public games and the
+    testbed, no LOOP? flag; stuck recoveries/min not higher than tb_drex_base;
+    tb_drex_new at least matching tb_drex_base on progress/score where scores
+    exist; median + first-3-decision latency not worse than the exp2/512px
+    baseline. CLOSED experiments (do not revisit): GGA_GRID_STYLE=centre
+    (collapses aimed clicks to click 50% 50%/wait, alternation 0.98),
+    compact labels (small latency gain, 5.15 s cold start), burst-auto as a
+    latency fix.

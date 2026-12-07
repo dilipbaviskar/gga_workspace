@@ -8,9 +8,43 @@ import sys
 from pathlib import Path
 import _env
 from idle_time import idle_fraction
-from behaviour_metrics import behaviour_metrics, loop_flag
+from behaviour_metrics import behaviour_metrics, loop_flag, extended_metrics, load_steps
 DATASET = _env.setup()
 root = Path(sys.argv[1]) if len(sys.argv) > 1 else DATASET / 'runs'
+
+if '--agent-logs' in sys.argv:
+    # Phase 2.5 mode: directories of agent_*.jsonl telemetry (kaggle kernel outputs
+    # or local runs). One extended-metrics row per game per log file.
+    import glob as _glob
+    logdirs = [a for a in sys.argv[1:] if a != '--agent-logs'] or ['.']
+    for d in logdirs:
+        files = sorted(_glob.glob(str(Path(d) / '**' / 'agent_*.jsonl'), recursive=True))
+        if not files:
+            print(f'{d}: no agent_*.jsonl found')
+            continue
+        for f in files:
+            recs = load_steps(f)
+            games = {}
+            for r in recs:
+                g = r.get('game')
+                if g is not None:
+                    games.setdefault(g, []).append(r)
+            for g in sorted(games):
+                m = extended_metrics(games[g])
+                if m.get('decisions', 0) == 0:
+                    continue
+                lat3 = ','.join(f'{x:.2f}' for x in (m.get('latency_first3') or []))
+                print(f"{Path(f).parent.parent.name}/{Path(f).name[:22]:22s} g{g} "
+                      f"n={m['decisions']:4d} dec/min={m['decisions_per_min']:6.1f} "
+                      f"alt={m['alternation']:.2f} top%={m['top_option_share']:.2f} "
+                      f"wait%={m['wait_share']:.2f} streak={m['longest_streak']} "
+                      f"stuck/min={m['stuck_per_min']:5.1f} ref={m['refused']} "
+                      f"ban={m['ban_count']} waitban={m['wait_ban_count']} "
+                      f"recov={m['recovery_fires']} explore={m['explore_count']} "
+                      f"lat3=[{lat3}] latmed={m['latency_median']}"
+                      + (' LOOP?' if m.get('loop') else ''))
+    sys.exit(0)
+
 shown = False
 rows = []
 for ep in sorted(root.glob('*/*/episode.json')):

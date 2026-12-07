@@ -424,3 +424,140 @@ def test_behaviour_metrics_healthy_mix():
     assert m['stuck_per_min'] > 0                     # 'recover Space' counted
     # click_effect: hashes change every step here -> ~100% of clicks saw motion
     assert m['click_effect_pct'] == 100.0
+
+
+# ---------------------------------------------------------------- Phase 2.5: anti-repeat, wait limiter, menu recovery
+
+def _thumbs(seed=0, n=40):
+    """Deterministic 64x36 thumbnails: constant unless seed changes."""
+    rng = np.random.default_rng(seed)
+    base = rng.integers(0, 255, (36, 64), dtype=np.uint8).astype(np.float32)
+    return [base + i * 0.0 for i in range(n)]
+
+
+def test_antirepeat_bans_useless_repeat(monkeypatch):
+    from gga_agent.guard import AntiRepeat
+    monkeypatch.setattr(config, 'REPEAT_N', 5)
+    monkeypatch.setattr(config, 'REPEAT_EPS', 1.5)
+    monkeypatch.setattr(config, 'BAN_TURNS', 6)
+    ar = AntiRepeat(seed=0)
+    names = ['wait', 'hold Space', 'click 50% 50%', 'tap Enter'] + [f'hold k{i}' for i in range(8)]
+    ar.new_game(names, {n: {'kind': 'wait'} for n in names}, 'click to play')
+    # same option x6 with ~zero frame change -> ban
+    for i in range(6):
+        ar.observe(_thumbs(0)[0], False)
+        ar.record('hold Space', False)
+    assert any(e['kind'] == 'ban' and e['option'] == 'hold Space' for e in ar.last_events)
+    assert 'hold Space' in ar.active_mask()
+    # same sequence but large frame change -> no ban
+    ar2 = AntiRepeat(seed=0)
+    ar2.new_game(names, {n: {'kind': 'wait'} for n in names}, 'click to play')
+    for i in range(6):
+        ar2.observe(_thumbs(i)[0] + 50.0, False)     # big delta each step
+        ar2.record('hold Space', False)
+    assert 'hold Space' not in ar2.active_mask()
+
+
+def test_antirepeat_wait_limiter_and_min_options(monkeypatch):
+    from gga_agent.guard import AntiRepeat
+    monkeypatch.setattr(config, 'WAIT_WINDOW', 20)
+    monkeypatch.setattr(config, 'WAIT_SHARE', 0.4)
+    names = ['wait'] + [f'hold k{i}' for i in range(10)] + [f'click {i}% {i}%' for i in range(10)]
+    specs = {n: {'kind': 'wait'} for n in names}
+    ar = AntiRepeat(seed=0)
+    ar.new_game(names, specs, 'click to play')
+    for i in range(21):
+        ar.observe(_thumbs(i % 3)[0] + 30.0, False)   # frames DO change
+        ar.record('wait', False)
+    assert any(e['kind'] == 'ban' and e['option'] == 'wait' and e['reason'] == 'wait_share'
+               for e in ar.last_events)
+    # turn-based suppression: non-wait deltas ~0 -> no wait ban
+    ar2 = AntiRepeat(seed=0)
+    ar2.new_game(names, specs, 'click to play')
+    for i in range(21):
+        ar2.observe(_thumbs(0)[0], False)
+        ar2.record('wait' if i % 2 == 0 else 'hold k1', False)
+    ar2.observe(_thumbs(0)[0], False)
+    assert 'wait' not in ar2.active_mask()
+    # never leaves < MIN_OPTIONS unmasked
+    few = ['wait', 'a', 'b', 'c', 'd', 'e', 'f', 'g']
+    ar3 = AntiRepeat(seed=0)
+    ar3.new_game(few, {n: {} for n in few}, 'x')
+    ev = ar3._ban('a', 'repeat_stale')
+    assert ev and ev[0]['kind'] == 'ban_skipped'
+
+
+def test_antirepeat_explore_deterministic(monkeypatch):
+    from gga_agent.guard import AntiRepeat
+    monkeypatch.setattr(config, 'EXPLORE_P', 1.0)
+    monkeypatch.setattr(config, 'STUCK_BAN_COUNT', 3)
+    names = ['wait', 'hold Space', 'tap Enter', 'click 50% 50%']
+    ar = AntiRepeat(seed=7)
+    ar.new_game(names, {n: {} for n in names}, "press 'R' to restart. click to play")
+    for i in range(6):
+        ar.observe(_thumbs(i)[0] + 20.0, i >= 3)
+        ar.record('wait', i >= 3)
+    pick = ar.maybe_explore(set())
+    assert pick in names
+    ar_b = AntiRepeat(seed=7)
+    ar_b.new_game(names, {n: {} for n in names}, "press 'R' to restart. click to play")
+    for i in range(6):
+        ar_b.observe(_thumbs(i)[0] + 20.0, i >= 3)
+        ar_b.record('wait', i >= 3)
+    assert ar_b.maybe_explore(set()) == pick          # same seed -> same pick
+
+
+def test_menu_recovery_brief_parser_and_sweep():
+    from gga_agent.guard import brief_actions, sweep_cells, MenuRecovery
+    acts = brief_actions("Press 'R' to restart! Click PLAY. Press any key to begin.")
+    kinds = [a[0] for a in acts]
+    assert ('key', 'r') in acts and ('key', 'Space') in acts and ('key', 'Enter') in acts
+    assert any(a[0] == 'click' for a in acts)
+    cells = sweep_cells()
+    assert len(cells) == 96
+    assert all(0.03 <= fx <= 0.97 and 0.03 <= fy <= 0.97 for fx, fy in cells)
+    # centre-out: first cell is the centre
+    assert abs(cells[0][0] - 0.5) < 0.06 and abs(cells[0][1] - 0.5) < 0.06
+
+
+def test_menu_recovery_static_trigger_and_success(monkeypatch):
+    from gga_agent.guard import MenuRecovery
+    monkeypatch.setattr(config, 'STUCK_THRESHOLD', 1.0)
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('Click PLAY to start.')
+    base = _thumbs(0)[0]
+    # 4 static turns -> triggered
+    for t in range(1, 6):
+        mr.observe(0.0, 'aaaa', False, t)
+    assert mr.wants_action(6)
+    # run two script actions
+    a1 = mr.action(None, 1600, 900)
+    assert a1 is not None and a1[0].tool in ('press_key', 'click')
+    mr.observe(10.0, 'bbbb', False, 7)      # big change, not a revert -> success
+    assert 'recovery_success' in [e['kind'] for e in mr.events]
+    assert mr.memory                          # remembered for next bounce
+    assert mr.cooldown_until == 27
+    # cooldown blocks retrigger
+    for t in range(8, 12):
+        mr.observe(0.0, 'aaaa', False, t)
+    assert not mr.wants_action(12)
+
+
+def test_menu_recovery_bounce_and_handback(monkeypatch):
+    from gga_agent.guard import MenuRecovery
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('')
+    # A,B,A,B,A,B hashes -> bounce triggers
+    for t, h in enumerate(['A', 'B'] * 4, start=1):
+        mr.observe(2.0, h, False, t)
+    assert mr.wants_action(9)
+    # exhaust the whole script with no effect -> fires accumulate; 3 dry fires -> handback
+    for fire in range(3):
+        while mr.wants_action(100 + fire * 100):
+            mr.action(None, 1600, 900)
+            mr.observe(0.5, 'zz', False, 100 + fire * 100)
+        for t in range(200 + fire * 100, 200 + fire * 100 + 30):
+            mr.observe(0.0, 'q', False, t)
+    assert mr.disabled

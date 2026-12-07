@@ -27,6 +27,20 @@ LATENCY_PROF = os.environ.get('GGA_LATENCY_PROF', '0') == '1'  # print per-stage
 PRUNE = os.environ.get('GGA_PRUNE', '0') == '1'               # drop tap/burst options for keys the brief doesn't name (mouse briefs only)
 GRID_STYLE = os.environ.get('GGA_GRID_STYLE', 'uniform')      # uniform | centre (40% full-screen + 60% central-region click cells)
 WARMUP = os.environ.get('GGA_WARMUP', '1') == '1'             # two dummy Drex forward passes at startup (short + long option lists)
+ANTIREPEAT = os.environ.get('GGA_ANTIREPEAT', '0') == '1'     # ban useless-repeat options + wait-share limiter + stuck exploration
+REPEAT_N = _f('GGA_REPEAT_N', 5)                              # consecutive identical picks with ~no frame change -> useless
+REPEAT_EPS = _f('GGA_REPEAT_EPS', 1.5)                        # mean |frame diff| below this counts as "nothing happened"
+BAN_TURNS = _f('GGA_BAN_TURNS', 6)                            # initial ban length; doubles per re-trigger, capped at BAN_MAX
+BAN_MAX = _f('GGA_BAN_MAX', 40)
+BAN_DECAY_EPS = _f('GGA_BAN_DECAY_EPS', 8.0)                  # a frame change this large halves every active ban
+WAIT_SHARE = _f('GGA_WAIT_SHARE', 0.40)                       # wait >= this share of last WAIT_WINDOW decisions -> ban wait
+WAIT_WINDOW = _f('GGA_WAIT_WINDOW', 20)
+DOMINANT_SHARE = _f('GGA_DOMINANT_SHARE', 0.70)               # one option >= this share of last WAIT_WINDOW + stucks -> ban
+STUCK_BAN_COUNT = _f('GGA_STUCK_BAN_COUNT', 3)                # stuck flags inside that window needed for the dominant-option ban
+MIN_OPTIONS = _f('GGA_MIN_OPTIONS', 8)                        # a ban never leaves fewer unmasked options than this
+EXPLORE_P = _f('GGA_EXPLORE_P', 0.25)                         # chance of a brief-derived pick while stuck persists
+SEED = _f('GGA_SEED', 0)                                      # seeds the exploration RNG (0 = deterministic default)
+RECOVERY = os.environ.get('GGA_RECOVERY', '0') == '1'         # restart/menu recovery script with click sweep (replaces fixed RECOVERY cycle)
 STEP_PROF = os.environ.get('GGA_STEP_PROF', '0') == '1'        # print per-stage [stepprof] timings around policy.choose
 STEP_SOFT_LIMIT_S = _f('GGA_STEP_SOFT_LIMIT_S', 20.0)    # warn in log when a decision is this slow (hard limit is 90 s)
 LOG = os.environ.get('GGA_AGENT_LOG', '1') == '1'

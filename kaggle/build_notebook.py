@@ -25,6 +25,9 @@ ap.add_argument('--env', action='append', default=[], metavar='KEY=VALUE',
                 help='force an env var before package import (repeatable); beats setdefault defaults')
 ap.add_argument('--setup-variant', choices=['base', 'drex8bit', 'drexcompile'], default='base',
                 help='patch the setup cell model construction (Phase 2 W4 levers L2/L3)')
+ap.add_argument('--harness-input', default=None, metavar='DATASET_SLUG',
+                help='point the harness root at /kaggle/input/<slug> instead of rglob discovery '
+                     '(testbed kernels: the gga-testbed dataset ships its own gga/ + assets/ + games.json)')
 ap.add_argument('--demo-video', action='store_true',
                 help='demo cell records webm per game into /kaggle/working/replay_<game>/ and prints scores')
 ap.add_argument('--no-serve', action='store_true',
@@ -72,6 +75,12 @@ if a.setup_variant != 'base':
     assert setup.count(_MODEL_LINE) == 1, 'setup cell model-load line not found verbatim'
     setup = setup.replace(_MODEL_LINE, _VARIANTS[a.setup_variant])
 
+_HARNESS_LINE = "harness = next(root.rglob('gga/protocol.py')).parents[1]"
+if a.harness_input:
+    assert setup.count(_HARNESS_LINE) == 1, 'setup cell harness-discovery line not found verbatim'
+    setup = setup.replace(_HARNESS_LINE,
+                          f"harness = Path('/kaggle/input/{a.harness_input}')")
+
 files = {p.relative_to(SRC.parent).as_posix(): p.read_text() for p in sorted(SRC.rglob('*.py'))}
 env_lines = ''.join(f"os.environ[{json.dumps(k)}] = {json.dumps(v)}\n" for k, v in env_pairs)
 package_cell = f'''import os, sys
@@ -84,6 +93,7 @@ for rel, text in FILES.items():
     f.write_text(text)
 {env_lines}os.environ.setdefault('GGA_POLICY', 'auto')
 os.environ.setdefault('GGA_REPLY_SECONDS', '{a.reply_seconds}')
+os.environ.setdefault('GGA_WARMUP', '1')
 Path('/kaggle/working/agent.py').write_text(
     "import sys\\nsys.path.insert(0, '/kaggle/working/gga_pkg')\\nfrom gga_agent.agent import Agent\\n")
 sys.path.insert(0, '/kaggle/working/gga_pkg')
