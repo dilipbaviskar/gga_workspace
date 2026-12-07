@@ -6,8 +6,12 @@ whether a plain `click` option lands within 6% (x and y) of the game's named
 button area. Button areas come from measured screenshots where available;
 otherwise the row is reported as unknown — never guessed.
 
-    python scripts/menu_coverage.py
+    python scripts/menu_coverage.py [--floor N] [--games g1 g2 ...]
+
+--floor N passes click_floor=N to build_options (GGA_CLICK_FLOOR) and adds a
+"floor" column: the number of plain click cells vs the guaranteed grid size.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -15,7 +19,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / 'src'))
 sys.path.insert(0, str(_ROOT / 'dataset'))
-from gga_agent.action_space import build_options  # noqa: E402
+from gga_agent.action_space import _floor_grid, build_options  # noqa: E402
 
 # Named button areas as (x_lo, x_hi, y_lo, y_hi) fractions of the frame.
 # cavebots PLAY: measured on frames/cavebots_title.jpg (1600x900 title screen) —
@@ -73,20 +77,36 @@ def covered(cells, area):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--floor', type=int, default=0)
+    ap.add_argument('--games', nargs='*', default=None)
+    a = ap.parse_args()
     games = {}
     for path in ('dataset/games.json', 'testbed/games.json'):
         d = json.loads(Path(path).read_text())
         for gid, g in d['games'].items():
             games[gid] = g
+    if a.games:
+        games = {k: v for k, v in games.items() if k in set(a.games)}
 
-    print(f'{"game":22s} {"cap":>4s} {"prune":>5s} {"n_opt":>5s} {"covered":>8s}  nearest click')
+    hdr = (f'{"game":22s} {"cap":>4s} {"prune":>5s} {"n_opt":>5s} {"covered":>8s}  nearest click')
+    if a.floor > 0:
+        hdr += '  floor(grid/clicks)'
+    print(hdr)
     print('-' * 100)
     for gid in sorted(games):
         text = brief_text(games[gid])
+        w, h = games[gid].get('viewport') or [1600, 900]
+        aspect = w / h
         area = BUTTON_AREAS.get(gid)
+        guaranteed = 0
+        if a.floor > 0:
+            fc, fr = _floor_grid(max(a.floor, 24), aspect)
+            guaranteed = fc * fr
         for cap in CAPS:
             for prune in (0, 1):
-                opts = build_options(text, max_slots=cap, prune=bool(prune))
+                opts = build_options(text, max_slots=cap, prune=bool(prune),
+                                     width=w, height=h, click_floor=a.floor)
                 cells = click_cells(opts)
                 ok, near = covered(cells, area)
                 if near and area:
@@ -99,7 +119,10 @@ def main():
                     near_s = 'n/a'
                 cov = ('keyboard' if gid in KEYBOARD_MENUS
                        else 'yes' if ok else ('no' if area else 'unknown'))
-                print(f'{gid:22s} {cap:>4d} {prune:>5d} {len(opts):>5d} {cov:>8s}  {near_s}')
+                line = f'{gid:22s} {cap:>4d} {prune:>5d} {len(opts):>5d} {cov:>8s}  {near_s}'
+                if a.floor > 0:
+                    line += f'  {guaranteed}/{len(cells)}'
+                print(line)
         print()
 
 

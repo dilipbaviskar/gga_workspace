@@ -306,8 +306,9 @@ class MenuRecovery:
 
     # ------------------------------------------------------------- detection
     def observe(self, delta, ph, is_stuck: bool, turn: int):
-        """Feed frame stats each step. Returns nothing; agent polls wants_action()."""
-        self.events = []
+        """Feed frame stats each step. Returns nothing; agent polls wants_action().
+        self.events accumulates until the agent drains it (observe + action both
+        append; the agent clears after writing so no event is lost)."""
         self.prev_delta = delta
         if delta is not None and delta < config.STUCK_THRESHOLD:
             self.still += 1

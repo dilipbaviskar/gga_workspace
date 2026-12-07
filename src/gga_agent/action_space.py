@@ -154,9 +154,77 @@ def _click_cells(n: int, aspect: float, style: str):
     return cells
 
 
+def _floor_grid(n: int, aspect: float = 16 / 10) -> tuple[int, int]:
+    """Smallest uniform (cols, rows) grid with >= n cells for GGA_CLICK_FLOOR.
+    Landscape only (cols >= rows), >= 3 rows and cols/rows <= 2.6 so the grid is
+    not degenerate; ties prefer odd column counts (an x=50% cell exists), then
+    closeness to the screen aspect ratio."""
+    best = None
+    for rows in range(3, 33):
+        for cols in range(rows, 66):
+            if cols / rows > 2.6:
+                break
+            cells = cols * rows
+            if cells < n:
+                continue
+            score = (cells, 0 if cols % 2 else 1, abs(cols / rows - aspect))
+            if best is None or score < best[0]:
+                best = (score, cols, rows)
+    if best is None:                     # unreachable for n >= 24; safety net
+        return best_grid(n, aspect)
+    return best[1], best[2]
+
+
+def _ensure_click_floor(opts: dict, max_slots: int, floor: int, aspect: float,
+                        base_holds: set) -> dict:
+    """Guarantee a plain uniform click grid of >= max(floor, 24) cells on mouse
+    briefs (GGA_CLICK_FLOOR). Adds the floor grid, then trims the least useful
+    non-click options until the cap fits: timed tap/burst variants, combos,
+    extra (non-base) hold keys, mouse macros, then surplus plain clicks.
+    wait, base hold keys and the floor cells are never trimmed."""
+    n = max(floor, 24)                   # never go under the existing 6x4 minimum
+    cols, rows = _floor_grid(n, aspect)
+    floor_names = set()
+    for fx, fy in _cells(cols, rows):
+        name = f'click {fx:.0%} {fy:.0%}'
+        floor_names.add(name)
+        opts.setdefault(name, {'kind': 'click', 'fx': fx, 'fy': fy})
+    protected = {'wait'} | base_holds | floor_names
+
+    def bucket(name):
+        if name in protected:
+            return -1
+        if name.startswith(('tap ', 'burst ')):
+            return 0
+        if name.startswith('hold ') and ' and ' in name:
+            return 1
+        if name.startswith('hold '):
+            return 2
+        if name.startswith(('right click', 'aim and hold', 'hover ')):
+            return 3
+        if name.startswith('click '):
+            return 4
+        return 5
+
+    while len(opts) > max_slots:
+        pick = None
+        for name in opts:
+            b = bucket(name)
+            if b >= 0 and (pick is None or b < pick):
+                pick = b
+        if pick is None:
+            break                               # only protected options left; the cap wins
+        for name in [k for k in reversed(list(opts)) if bucket(k) == pick]:
+            if len(opts) <= max_slots:
+                break
+            del opts[name]
+    return opts
+
+
 def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: int = MAX_SLOTS,
                   mode: str = 'full', macros: bool = True, burst_ms: float = BURST_MS,
-                  prune: bool = False, grid_style: str = 'uniform') -> dict:
+                  prune: bool = False, grid_style: str = 'uniform',
+                  click_floor: int = 0) -> dict:
     info = parse_controls(text)
     aspect = width / height
     # GGA_PRUNE: on mouse briefs, taps/bursts survive only for keys the brief names;
@@ -243,6 +311,9 @@ def build_options(text: str, width: int = 1600, height: int = 1000, max_slots: i
             if name in opts:                 # centre grids can collide on the rounded label
                 continue
             opts[name] = {'kind': 'click', 'fx': fx, 'fy': fy}
+    if click_floor > 0 and info['mouse']:
+        opts = _ensure_click_floor(opts, max_slots, click_floor, aspect,
+                                   {f'hold {k}' for k in ordered})
     return _trim_to_cap(opts, max_slots)
 
 

@@ -643,3 +643,60 @@ def test_menu_recovery_remembers_winner_and_clears_on_new_game():
     mr.triggered = True
     act2, _ = mr.action(None, 1600, 900)
     assert act2.tool == 'click'                   # sweep cell first, not the remembered key
+
+
+# ---------------------------------------------------------------- GGA_CLICK_FLOOR
+
+def _cavebots_text():
+    g = json.loads((_env.DATASET / 'games.json').read_text())['games']['cavebots']
+    return f"{g['description']} {g['controls']}"
+
+
+def test_click_floor_off_is_identical():
+    """click_floor=0 (default) reproduces current option dicts exactly."""
+    for text, w, h in _all_briefs().values():
+        assert build_options(text, w, h) == build_options(text, w, h, click_floor=0)
+        for cap in (255, 160, 120, 90):
+            assert build_options(text, w, h, max_slots=cap) ==                 build_options(text, w, h, max_slots=cap, click_floor=0)
+
+
+def test_click_floor_guarantee_and_cap():
+    from gga_agent.action_space import _floor_grid, parse_controls
+    mouse_briefs = [t for t, w, h in _all_briefs().values()
+                    if parse_controls(t)['mouse']]
+    assert mouse_briefs                               # asteroid_capitalist + cavebots + tb mouse games
+    for text in mouse_briefs:
+        for cap in (255, 160, 120, 90):
+            for floor in (24, 30, 40):
+                opts = build_options(text, 1600, 900, max_slots=cap, click_floor=floor)
+                assert len(opts) <= cap
+                fc, fr = _floor_grid(max(floor, 24), 1600 / 900)
+                guaranteed = fc * fr
+                clicks = [n for n in opts if n.startswith('click ')]
+                assert len(clicks) >= guaranteed, (cap, floor, len(clicks), guaranteed)
+                # wait and base hold keys survive
+                assert 'wait' in opts
+                for k in ('Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'):
+                    if f'hold {k}' in build_options(text, 1600, 900):
+                        assert f'hold {k}' in opts
+                for name, spec in opts.items():
+                    a = to_action(spec, 1600, 900)
+                    validate(a.tool, a.params, 1600, 900)
+
+
+def test_click_floor_ignored_on_keyboard_briefs():
+    text = "Move with WASD or arrow keys. Press Space to jump."
+    assert build_options(text, 1600, 900, max_slots=120, click_floor=40) ==         build_options(text, 1600, 900, max_slots=120)
+
+
+def test_click_floor_cavebots_cap120_has_play_click():
+    """The motivating case: cap 120 must offer a click inside the PLAY area."""
+    opts = build_options(_cavebots_text(), 1600, 900, max_slots=120, click_floor=24)
+    clicks = [(s['fx'], s['fy'], n) for n, s in opts.items() if n.startswith('click ')]
+    assert len(clicks) >= 24
+    # PLAY bounds ~ x .40-.60, y .34-.46 (frames/cavebots_title.jpg)
+    assert any(.40 - .06 <= fx <= .60 + .06 and .34 - .06 <= fy <= .46 + .06
+               for fx, fy, _ in clicks)
+    # and without the floor there are no clicks at all at this cap
+    assert not any(n.startswith('click ') for n in
+                   build_options(_cavebots_text(), 1600, 900, max_slots=120))

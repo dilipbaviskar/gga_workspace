@@ -67,7 +67,8 @@ class Agent:
         self.options = build_options(text, info.get('width', 1600), info.get('height', 1000),
                                      max_slots=config.MAX_OPTIONS, mode=config.OPTIONS,
                                      macros=config.MACROS, burst_ms=config.BURST_MS,
-                                     prune=config.PRUNE, grid_style=config.GRID_STYLE)
+                                     prune=config.PRUNE, grid_style=config.GRID_STYLE,
+                                     click_floor=config.CLICK_FLOOR)
         if config.LABEL_STYLE == 'compact':
             self.display = {compact_label(k): k for k in self.options}
         else:
@@ -124,6 +125,10 @@ class Agent:
             h = obs.info.get('height', 1000)
             res = self.menu_rec.action(obs, w, h)
             self.stuck.reset()
+            for ev in self.menu_rec.events:      # e.g. recovery_start from _start()
+                self.tel.write(event='guard', game=self.tracker.game_index,
+                               **{'turn': self.tracker.turn, **ev})
+            self.menu_rec.events.clear()
             if res is not None:
                 return res
             return Action('wait', {'duration_ms': 1, 'release_inputs': True}), 'recover idle'
@@ -171,7 +176,9 @@ class Agent:
             if self.menu_rec is not None:
                 self.menu_rec.observe(delta, ph, is_stuck, turn)
                 for ev in self.menu_rec.events:
-                    self.tel.write(event='guard', game=self.tracker.game_index, turn=turn, **ev)
+                    self.tel.write(event='guard', game=self.tracker.game_index,
+                                   **{'turn': turn, **ev})
+                self.menu_rec.events.clear()
         conf, label = 0.0, ''
         opt_kind = ''
         if config.OPENER and turn <= len(OPENING):

@@ -1,0 +1,449 @@
+{"t": 0.2, "choice": "opener Space", "tool": "press_key"}
+{"t": 0.4, "choice": "opener Enter", "tool": "press_key"}
+{"t": 0.6, "choice": "opener click", "tool": "click"}
+{"t": 0.8, "choice": "recover Enter", "tool": "press_key"}
+{"t": 1.0, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 1.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 1.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 1.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 1.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 2.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 2.2, "choice": "hold d", "tool": "sequence"}
+{"t": 2.4, "choice": "recover idle", "tool": "wait"}
+{"t": 2.6, "choice": "hold d", "tool": "sequence"}
+{"t": 2.8, "choice": "hold d", "tool": "sequence"}
+{"t": 3.0, "choice": "hold d", "tool": "sequence"}
+{"t": 3.2, "choice": "hold d", "tool": "sequence"}
+{"t": 3.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 3.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 3.8, "choice": "recover idle", "tool": "wait"}
+{"t": 4.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 4.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 4.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 4.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 4.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 5.0, "choice": "hold d", "tool": "sequence"}
+{"t": 5.2, "choice": "recover idle", "tool": "wait"}
+{"t": 5.4, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 5.6, "choice": "recover Enter", "tool": "press_key"}
+{"t": 5.8, "choice": "recover click 50% 33%", "tool": "click"}
+{"t": 6.0, "choice": "recover click 50% 67%", "tool": "click"}
+{"t": 6.2, "choice": "recover click 46% 44%", "tool": "click"}
+{"t": 6.4, "choice": "recover click 54% 44%", "tool": "click"}
+{"t": 6.6, "choice": "recover click 46% 56%", "tool": "click"}
+{"t": 6.8, "choice": "recover click 54% 56%", "tool": "click"}
+{"t": 7.0, "choice": "recover click 62% 44%", "tool": "click"}
+{"t": 7.2, "choice": "recover click 62% 56%", "tool": "click"}
+{"t": 7.4, "choice": "recover click 38% 44%", "tool": "click"}
+{"t": 7.6, "choice": "recover click 38% 56%", "tool": "click"}
+{"t": 7.8, "choice": "recover click 30% 44%", "tool": "click"}
+{"t": 8.0, "choice": "recover click 70% 44%", "tool": "click"}
+{"t": 8.2, "choice": "recover click 30% 56%", "tool": "click"}
+{"t": 8.4, "choice": "recover click 70% 56%", "tool": "click"}
+{"t": 8.6, "choice": "recover click 23% 44%", "tool": "click"}
+{"t": 8.8, "choice": "recover click 77% 44%", "tool": "click"}
+{"t": 9.0, "choice": "recover click 23% 56%", "tool": "click"}
+{"t": 9.2, "choice": "recover click 77% 56%", "tool": "click"}
+{"t": 9.4, "choice": "recover click 15% 44%", "tool": "click"}
+{"t": 9.6, "choice": "recover click 85% 44%", "tool": "click"}
+{"t": 9.8, "choice": "recover click 15% 56%", "tool": "click"}
+{"t": 10.0, "choice": "recover click 85% 56%", "tool": "click"}
+{"t": 10.2, "choice": "recover click 93% 44%", "tool": "click"}
+{"t": 10.4, "choice": "recover click 93% 56%", "tool": "click"}
+{"t": 10.6, "choice": "recover click 7% 44%", "tool": "click"}
+{"t": 10.8, "choice": "recover click 7% 56%", "tool": "click"}
+{"t": 11.0, "choice": "recover click 46% 32%", "tool": "click"}
+{"t": 11.2, "choice": "recover click 54% 32%", "tool": "click"}
+{"t": 11.4, "choice": "recover click 46% 68%", "tool": "click"}
+{"t": 11.6, "choice": "recover click 54% 68%", "tool": "click"}
+{"t": 11.8, "choice": "recover click 62% 32%", "tool": "click"}
+{"t": 12.0, "choice": "recover click 62% 68%", "tool": "click"}
+{"t": 12.2, "choice": "recover click 38% 32%", "tool": "click"}
+{"t": 12.4, "choice": "recover click 38% 68%", "tool": "click"}
+{"t": 12.6, "choice": "recover click 30% 32%", "tool": "click"}
+{"t": 12.8, "choice": "recover click 70% 32%", "tool": "click"}
+{"t": 13.0, "choice": "recover click 30% 68%", "tool": "click"}
+{"t": 13.2, "choice": "recover click 70% 68%", "tool": "click"}
+{"t": 13.4, "choice": "recover click 23% 32%", "tool": "click"}
+{"t": 13.6, "choice": "recover click 77% 32%", "tool": "click"}
+{"t": 13.8, "choice": "recover click 23% 68%", "tool": "click"}
+{"t": 14.0, "choice": "recover click 77% 68%", "tool": "click"}
+{"t": 14.2, "choice": "recover click 15% 32%", "tool": "click"}
+{"t": 14.4, "choice": "recover click 85% 32%", "tool": "click"}
+{"t": 14.6, "choice": "recover click 15% 68%", "tool": "click"}
+{"t": 14.8, "choice": "recover click 85% 68%", "tool": "click"}
+{"t": 15.0, "choice": "recover click 93% 32%", "tool": "click"}
+{"t": 15.2, "choice": "recover click 93% 68%", "tool": "click"}
+{"t": 15.4, "choice": "recover click 7% 32%", "tool": "click"}
+{"t": 15.6, "choice": "recover click 7% 68%", "tool": "click"}
+{"t": 15.8, "choice": "recover click 46% 79%", "tool": "click"}
+{"t": 16.0, "choice": "recover click 54% 79%", "tool": "click"}
+{"t": 16.2, "choice": "recover click 62% 79%", "tool": "click"}
+{"t": 16.4, "choice": "recover click 38% 79%", "tool": "click"}
+{"t": 16.6, "choice": "recover click 30% 79%", "tool": "click"}
+{"t": 16.8, "choice": "recover click 70% 79%", "tool": "click"}
+{"t": 17.0, "choice": "recover click 23% 79%", "tool": "click"}
+{"t": 17.2, "choice": "recover click 77% 79%", "tool": "click"}
+{"t": 17.4, "choice": "recover click 15% 79%", "tool": "click"}
+{"t": 17.6, "choice": "recover click 85% 79%", "tool": "click"}
+{"t": 17.8, "choice": "recover click 93% 79%", "tool": "click"}
+{"t": 18.0, "choice": "recover click 7% 79%", "tool": "click"}
+{"t": 18.2, "choice": "recover click 46% 21%", "tool": "click"}
+{"t": 18.4, "choice": "recover click 54% 21%", "tool": "click"}
+{"t": 18.6, "choice": "recover click 62% 21%", "tool": "click"}
+{"t": 18.8, "choice": "recover click 38% 21%", "tool": "click"}
+{"t": 19.0, "choice": "recover click 30% 21%", "tool": "click"}
+{"t": 19.2, "choice": "recover click 70% 21%", "tool": "click"}
+{"t": 19.4, "choice": "recover click 23% 21%", "tool": "click"}
+{"t": 19.6, "choice": "recover click 77% 21%", "tool": "click"}
+{"t": 19.8, "choice": "recover click 15% 21%", "tool": "click"}
+{"t": 20.0, "choice": "recover click 85% 21%", "tool": "click"}
+{"t": 20.2, "choice": "recover click 93% 21%", "tool": "click"}
+{"t": 20.4, "choice": "recover click 7% 21%", "tool": "click"}
+{"t": 20.6, "choice": "recover click 46% 9%", "tool": "click"}
+{"t": 20.8, "choice": "recover click 54% 9%", "tool": "click"}
+{"t": 21.0, "choice": "recover click 46% 91%", "tool": "click"}
+{"t": 21.2, "choice": "recover click 54% 91%", "tool": "click"}
+{"t": 21.4, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 21.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 21.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 22.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 22.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 22.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 22.6, "choice": "hold d", "tool": "sequence"}
+{"t": 22.8, "choice": "recover idle", "tool": "wait"}
+{"t": 23.0, "choice": "hold d", "tool": "sequence"}
+{"t": 23.2, "choice": "hold d", "tool": "sequence"}
+{"t": 23.4, "choice": "hold d", "tool": "sequence"}
+{"t": 23.6, "choice": "hold d", "tool": "sequence"}
+{"t": 23.8, "choice": "hold d", "tool": "sequence"}
+{"t": 24.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 24.2, "choice": "recover idle", "tool": "wait"}
+{"t": 24.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 24.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 24.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 25.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 25.2, "choice": "hold d", "tool": "sequence"}
+{"t": 25.4, "choice": "hold d", "tool": "sequence"}
+{"t": 25.6, "choice": "recover idle", "tool": "wait"}
+{"t": 25.8, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 26.0, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 26.2, "choice": "recover Enter", "tool": "press_key"}
+{"t": 26.4, "choice": "hold d", "tool": "sequence"}
+{"t": 26.6, "choice": "hold d", "tool": "sequence"}
+{"t": 26.8, "choice": "hold d", "tool": "sequence"}
+{"t": 27.0, "choice": "hold d", "tool": "sequence"}
+{"t": 27.2, "choice": "hold d", "tool": "sequence"}
+{"t": 27.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 27.6, "choice": "recover idle", "tool": "wait"}
+{"t": 27.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 28.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 28.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 28.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 28.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 28.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 29.0, "choice": "recover idle", "tool": "wait"}
+{"t": 29.2, "choice": "hold Space", "tool": "sequence"}
+{"t": 29.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 29.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 29.8, "choice": "hold d", "tool": "sequence"}
+{"t": 30.0, "choice": "hold d", "tool": "sequence"}
+{"t": 30.2, "choice": "hold d", "tool": "sequence"}
+{"t": 30.4, "choice": "recover idle", "tool": "wait"}
+{"t": 30.6, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 30.8, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 31.0, "choice": "recover Enter", "tool": "press_key"}
+{"t": 31.2, "choice": "recover click 50% 33%", "tool": "click"}
+{"t": 31.4, "choice": "recover click 50% 67%", "tool": "click"}
+{"t": 31.6, "choice": "recover click 46% 44%", "tool": "click"}
+{"t": 31.8, "choice": "recover click 54% 44%", "tool": "click"}
+{"t": 32.0, "choice": "recover click 46% 56%", "tool": "click"}
+{"t": 32.2, "choice": "recover click 54% 56%", "tool": "click"}
+{"t": 32.4, "choice": "recover click 62% 44%", "tool": "click"}
+{"t": 32.6, "choice": "recover click 62% 56%", "tool": "click"}
+{"t": 32.8, "choice": "recover click 38% 44%", "tool": "click"}
+{"t": 33.0, "choice": "recover click 38% 56%", "tool": "click"}
+{"t": 33.2, "choice": "recover click 30% 44%", "tool": "click"}
+{"t": 33.4, "choice": "recover click 70% 44%", "tool": "click"}
+{"t": 33.6, "choice": "recover click 30% 56%", "tool": "click"}
+{"t": 33.8, "choice": "recover click 70% 56%", "tool": "click"}
+{"t": 34.0, "choice": "recover click 23% 44%", "tool": "click"}
+{"t": 34.2, "choice": "recover click 77% 44%", "tool": "click"}
+{"t": 34.4, "choice": "recover click 23% 56%", "tool": "click"}
+{"t": 34.6, "choice": "recover click 77% 56%", "tool": "click"}
+{"t": 34.8, "choice": "recover click 15% 44%", "tool": "click"}
+{"t": 35.0, "choice": "recover click 85% 44%", "tool": "click"}
+{"t": 35.2, "choice": "recover click 15% 56%", "tool": "click"}
+{"t": 35.4, "choice": "recover click 85% 56%", "tool": "click"}
+{"t": 35.6, "choice": "recover click 93% 44%", "tool": "click"}
+{"t": 35.8, "choice": "recover click 93% 56%", "tool": "click"}
+{"t": 36.0, "choice": "recover click 7% 44%", "tool": "click"}
+{"t": 36.2, "choice": "recover click 7% 56%", "tool": "click"}
+{"t": 36.4, "choice": "recover click 46% 32%", "tool": "click"}
+{"t": 36.6, "choice": "recover click 54% 32%", "tool": "click"}
+{"t": 36.8, "choice": "recover click 46% 68%", "tool": "click"}
+{"t": 37.0, "choice": "recover click 54% 68%", "tool": "click"}
+{"t": 37.2, "choice": "recover click 62% 32%", "tool": "click"}
+{"t": 37.4, "choice": "recover click 62% 68%", "tool": "click"}
+{"t": 37.6, "choice": "recover click 38% 32%", "tool": "click"}
+{"t": 37.8, "choice": "recover click 38% 68%", "tool": "click"}
+{"t": 38.0, "choice": "recover click 30% 32%", "tool": "click"}
+{"t": 38.2, "choice": "recover click 70% 32%", "tool": "click"}
+{"t": 38.4, "choice": "recover click 30% 68%", "tool": "click"}
+{"t": 38.6, "choice": "recover click 70% 68%", "tool": "click"}
+{"t": 38.8, "choice": "recover click 23% 32%", "tool": "click"}
+{"t": 39.0, "choice": "recover click 77% 32%", "tool": "click"}
+{"t": 39.2, "choice": "recover click 23% 68%", "tool": "click"}
+{"t": 39.4, "choice": "recover click 77% 68%", "tool": "click"}
+{"t": 39.6, "choice": "recover click 15% 32%", "tool": "click"}
+{"t": 39.8, "choice": "recover click 85% 32%", "tool": "click"}
+{"t": 40.0, "choice": "recover click 15% 68%", "tool": "click"}
+{"t": 40.2, "choice": "recover click 85% 68%", "tool": "click"}
+{"t": 40.4, "choice": "recover click 93% 32%", "tool": "click"}
+{"t": 40.6, "choice": "recover click 93% 68%", "tool": "click"}
+{"t": 40.8, "choice": "recover click 7% 32%", "tool": "click"}
+{"t": 41.0, "choice": "recover click 7% 68%", "tool": "click"}
+{"t": 41.2, "choice": "recover click 46% 79%", "tool": "click"}
+{"t": 41.4, "choice": "recover click 54% 79%", "tool": "click"}
+{"t": 41.6, "choice": "recover click 62% 79%", "tool": "click"}
+{"t": 41.8, "choice": "recover click 38% 79%", "tool": "click"}
+{"t": 42.0, "choice": "recover click 30% 79%", "tool": "click"}
+{"t": 42.2, "choice": "recover click 70% 79%", "tool": "click"}
+{"t": 42.4, "choice": "recover click 23% 79%", "tool": "click"}
+{"t": 42.6, "choice": "recover click 77% 79%", "tool": "click"}
+{"t": 42.8, "choice": "recover click 15% 79%", "tool": "click"}
+{"t": 43.0, "choice": "recover click 85% 79%", "tool": "click"}
+{"t": 43.2, "choice": "recover click 93% 79%", "tool": "click"}
+{"t": 43.4, "choice": "recover click 7% 79%", "tool": "click"}
+{"t": 43.6, "choice": "recover click 46% 21%", "tool": "click"}
+{"t": 43.8, "choice": "recover click 54% 21%", "tool": "click"}
+{"t": 44.0, "choice": "recover click 62% 21%", "tool": "click"}
+{"t": 44.2, "choice": "recover click 38% 21%", "tool": "click"}
+{"t": 44.4, "choice": "recover click 30% 21%", "tool": "click"}
+{"t": 44.6, "choice": "recover click 70% 21%", "tool": "click"}
+{"t": 44.8, "choice": "recover click 23% 21%", "tool": "click"}
+{"t": 45.0, "choice": "recover click 77% 21%", "tool": "click"}
+{"t": 45.2, "choice": "recover click 15% 21%", "tool": "click"}
+{"t": 45.4, "choice": "recover click 85% 21%", "tool": "click"}
+{"t": 45.6, "choice": "recover click 93% 21%", "tool": "click"}
+{"t": 45.8, "choice": "recover click 7% 21%", "tool": "click"}
+{"t": 46.0, "choice": "recover click 46% 9%", "tool": "click"}
+{"t": 46.2, "choice": "recover click 54% 9%", "tool": "click"}
+{"t": 46.4, "choice": "recover click 46% 91%", "tool": "click"}
+{"t": 46.6, "choice": "recover click 54% 91%", "tool": "click"}
+{"t": 46.8, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 47.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 47.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 47.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 47.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 47.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 48.0, "choice": "hold d", "tool": "sequence"}
+{"t": 48.2, "choice": "recover idle", "tool": "wait"}
+{"t": 48.4, "choice": "hold d", "tool": "sequence"}
+{"t": 48.6, "choice": "hold d", "tool": "sequence"}
+{"t": 48.8, "choice": "hold d", "tool": "sequence"}
+{"t": 49.0, "choice": "hold d", "tool": "sequence"}
+{"t": 49.2, "choice": "hold d", "tool": "sequence"}
+{"t": 49.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 49.6, "choice": "recover idle", "tool": "wait"}
+{"t": 49.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 50.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 50.2, "choice": "hold Space", "tool": "sequence"}
+{"t": 50.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 50.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 50.8, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 51.0, "choice": "recover idle", "tool": "wait"}
+{"t": 51.2, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 51.4, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 51.6, "choice": "recover Enter", "tool": "press_key"}
+{"t": 51.8, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 52.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 52.2, "choice": "hold Space", "tool": "sequence"}
+{"t": 52.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 52.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 52.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 53.0, "choice": "recover idle", "tool": "wait"}
+{"t": 53.2, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 53.4, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 53.6, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 53.8, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 54.0, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 54.2, "choice": "hold d", "tool": "sequence"}
+{"t": 54.4, "choice": "recover idle", "tool": "wait"}
+{"t": 54.6, "choice": "hold d", "tool": "sequence"}
+{"t": 54.8, "choice": "hold d", "tool": "sequence"}
+{"t": 55.0, "choice": "hold d", "tool": "sequence"}
+{"t": 55.2, "choice": "hold d", "tool": "sequence"}
+{"t": 55.4, "choice": "hold d", "tool": "sequence"}
+{"t": 55.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 55.8, "choice": "recover idle", "tool": "wait"}
+{"t": 56.0, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 56.2, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 56.4, "choice": "recover Enter", "tool": "press_key"}
+{"t": 56.6, "choice": "recover click 50% 33%", "tool": "click"}
+{"t": 56.8, "choice": "recover click 50% 67%", "tool": "click"}
+{"t": 57.0, "choice": "recover click 46% 44%", "tool": "click"}
+{"t": 57.2, "choice": "recover click 54% 44%", "tool": "click"}
+{"t": 57.4, "choice": "recover click 46% 56%", "tool": "click"}
+{"t": 57.6, "choice": "recover click 54% 56%", "tool": "click"}
+{"t": 57.8, "choice": "recover click 62% 44%", "tool": "click"}
+{"t": 58.0, "choice": "recover click 62% 56%", "tool": "click"}
+{"t": 58.2, "choice": "recover click 38% 44%", "tool": "click"}
+{"t": 58.4, "choice": "recover click 38% 56%", "tool": "click"}
+{"t": 58.6, "choice": "recover click 30% 44%", "tool": "click"}
+{"t": 58.8, "choice": "recover click 70% 44%", "tool": "click"}
+{"t": 59.0, "choice": "recover click 30% 56%", "tool": "click"}
+{"t": 59.2, "choice": "recover click 70% 56%", "tool": "click"}
+{"t": 59.4, "choice": "recover click 23% 44%", "tool": "click"}
+{"t": 59.6, "choice": "recover click 77% 44%", "tool": "click"}
+{"t": 59.8, "choice": "recover click 23% 56%", "tool": "click"}
+{"t": 60.0, "choice": "recover click 77% 56%", "tool": "click"}
+{"t": 60.2, "choice": "recover click 15% 44%", "tool": "click"}
+{"t": 60.4, "choice": "recover click 85% 44%", "tool": "click"}
+{"t": 60.6, "choice": "recover click 15% 56%", "tool": "click"}
+{"t": 60.8, "choice": "recover click 85% 56%", "tool": "click"}
+{"t": 61.0, "choice": "recover click 93% 44%", "tool": "click"}
+{"t": 61.2, "choice": "recover click 93% 56%", "tool": "click"}
+{"t": 61.4, "choice": "recover click 7% 44%", "tool": "click"}
+{"t": 61.6, "choice": "recover click 7% 56%", "tool": "click"}
+{"t": 61.8, "choice": "recover click 46% 32%", "tool": "click"}
+{"t": 62.0, "choice": "recover click 54% 32%", "tool": "click"}
+{"t": 62.2, "choice": "recover click 46% 68%", "tool": "click"}
+{"t": 62.4, "choice": "recover click 54% 68%", "tool": "click"}
+{"t": 62.6, "choice": "recover click 62% 32%", "tool": "click"}
+{"t": 62.8, "choice": "recover click 62% 68%", "tool": "click"}
+{"t": 63.0, "choice": "recover click 38% 32%", "tool": "click"}
+{"t": 63.2, "choice": "recover click 38% 68%", "tool": "click"}
+{"t": 63.4, "choice": "recover click 30% 32%", "tool": "click"}
+{"t": 63.6, "choice": "recover click 70% 32%", "tool": "click"}
+{"t": 63.8, "choice": "recover click 30% 68%", "tool": "click"}
+{"t": 64.0, "choice": "recover click 70% 68%", "tool": "click"}
+{"t": 64.2, "choice": "recover click 23% 32%", "tool": "click"}
+{"t": 64.4, "choice": "recover click 77% 32%", "tool": "click"}
+{"t": 64.6, "choice": "recover click 23% 68%", "tool": "click"}
+{"t": 64.8, "choice": "recover click 77% 68%", "tool": "click"}
+{"t": 65.0, "choice": "recover click 15% 32%", "tool": "click"}
+{"t": 65.2, "choice": "recover click 85% 32%", "tool": "click"}
+{"t": 65.4, "choice": "recover click 15% 68%", "tool": "click"}
+{"t": 65.6, "choice": "recover click 85% 68%", "tool": "click"}
+{"t": 65.8, "choice": "recover click 93% 32%", "tool": "click"}
+{"t": 66.0, "choice": "recover click 93% 68%", "tool": "click"}
+{"t": 66.2, "choice": "recover click 7% 32%", "tool": "click"}
+{"t": 66.4, "choice": "recover click 7% 68%", "tool": "click"}
+{"t": 66.6, "choice": "recover click 46% 79%", "tool": "click"}
+{"t": 66.8, "choice": "recover click 54% 79%", "tool": "click"}
+{"t": 67.0, "choice": "recover click 62% 79%", "tool": "click"}
+{"t": 67.2, "choice": "recover click 38% 79%", "tool": "click"}
+{"t": 67.4, "choice": "recover click 30% 79%", "tool": "click"}
+{"t": 67.6, "choice": "recover click 70% 79%", "tool": "click"}
+{"t": 67.8, "choice": "recover click 23% 79%", "tool": "click"}
+{"t": 68.0, "choice": "recover click 77% 79%", "tool": "click"}
+{"t": 68.2, "choice": "recover click 15% 79%", "tool": "click"}
+{"t": 68.4, "choice": "recover click 85% 79%", "tool": "click"}
+{"t": 68.6, "choice": "recover click 93% 79%", "tool": "click"}
+{"t": 68.8, "choice": "recover click 7% 79%", "tool": "click"}
+{"t": 69.0, "choice": "recover click 46% 21%", "tool": "click"}
+{"t": 69.2, "choice": "recover click 54% 21%", "tool": "click"}
+{"t": 69.4, "choice": "recover click 62% 21%", "tool": "click"}
+{"t": 69.6, "choice": "recover click 38% 21%", "tool": "click"}
+{"t": 69.8, "choice": "recover click 30% 21%", "tool": "click"}
+{"t": 70.0, "choice": "recover click 70% 21%", "tool": "click"}
+{"t": 70.2, "choice": "recover click 23% 21%", "tool": "click"}
+{"t": 70.4, "choice": "recover click 77% 21%", "tool": "click"}
+{"t": 70.6, "choice": "recover click 15% 21%", "tool": "click"}
+{"t": 70.8, "choice": "recover click 85% 21%", "tool": "click"}
+{"t": 71.0, "choice": "recover click 93% 21%", "tool": "click"}
+{"t": 71.2, "choice": "recover click 7% 21%", "tool": "click"}
+{"t": 71.4, "choice": "recover click 46% 9%", "tool": "click"}
+{"t": 71.6, "choice": "recover click 54% 9%", "tool": "click"}
+{"t": 71.8, "choice": "recover click 46% 91%", "tool": "click"}
+{"t": 72.0, "choice": "recover click 54% 91%", "tool": "click"}
+{"t": 72.2, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 72.4, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 72.6, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 72.8, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 73.0, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 73.2, "choice": "hold ArrowRight", "tool": "sequence"}
+{"t": 73.4, "choice": "hold d", "tool": "sequence"}
+{"t": 73.6, "choice": "recover idle", "tool": "wait"}
+{"t": 73.8, "choice": "hold d", "tool": "sequence"}
+{"t": 74.0, "choice": "hold d", "tool": "sequence"}
+{"t": 74.2, "choice": "hold d", "tool": "sequence"}
+{"t": 74.4, "choice": "hold d", "tool": "sequence"}
+{"t": 74.6, "choice": "hold d", "tool": "sequence"}
+{"t": 74.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 75.0, "choice": "recover idle", "tool": "wait"}
+{"t": 75.2, "choice": "hold Space", "tool": "sequence"}
+{"t": 75.4, "choice": "hold Space", "tool": "sequence"}
+{"t": 75.6, "choice": "hold Space", "tool": "sequence"}
+{"t": 75.8, "choice": "hold Space", "tool": "sequence"}
+{"t": 76.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 76.2, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 76.4, "choice": "recover idle", "tool": "wait"}
+{"t": 76.6, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 76.8, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 77.0, "choice": "recover Enter", "tool": "press_key"}
+{"t": 77.2, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 77.4, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 77.6, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 77.8, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 78.0, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 78.2, "choice": "wait", "tool": "wait"}
+{"t": 78.4, "choice": "recover idle", "tool": "wait"}
+{"t": 78.6, "choice": "wait", "tool": "wait"}
+{"t": 78.8, "choice": "wait", "tool": "wait"}
+{"t": 79.0, "choice": "wait", "tool": "wait"}
+{"t": 79.2, "choice": "wait", "tool": "wait"}
+{"t": 79.4, "choice": "wait", "tool": "wait"}
+{"t": 79.6, "choice": "wait", "tool": "wait"}
+{"t": 79.8, "choice": "recover idle", "tool": "wait"}
+{"t": 80.0, "choice": "wait", "tool": "wait"}
+{"t": 80.2, "choice": "wait", "tool": "wait"}
+{"t": 80.4, "choice": "wait", "tool": "wait"}
+{"t": 80.6, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 80.8, "choice": "hold ArrowUp", "tool": "sequence"}
+{"t": 81.0, "choice": "hold Space", "tool": "sequence"}
+{"t": 81.2, "choice": "recover idle", "tool": "wait"}
+{"t": 81.4, "choice": "recover click 50% 50%", "tool": "click"}
+{"t": 81.6, "choice": "recover click 62% 9%", "tool": "click"}
+{"t": 81.8, "choice": "recover Enter", "tool": "press_key"}
+{"t": 82.0, "choice": "recover click 50% 33%", "tool": "click"}
+{"t": 82.2, "choice": "recover click 50% 67%", "tool": "click"}
+{"t": 82.4, "choice": "recover click 46% 44%", "tool": "click"}
+{"t": 82.6, "choice": "recover click 54% 44%", "tool": "click"}
+{"t": 82.8, "choice": "recover click 46% 56%", "tool": "click"}
+{"t": 83.0, "choice": "recover click 54% 56%", "tool": "click"}
+{"t": 83.2, "choice": "recover click 62% 44%", "tool": "click"}
+{"t": 83.4, "choice": "recover click 62% 56%", "tool": "click"}
+{"t": 83.6, "choice": "recover click 38% 44%", "tool": "click"}
+{"t": 83.8, "choice": "recover click 38% 56%", "tool": "click"}
+{"t": 84.0, "choice": "recover click 30% 44%", "tool": "click"}
+{"t": 84.2, "choice": "recover click 70% 44%", "tool": "click"}
+{"t": 84.4, "choice": "recover click 30% 56%", "tool": "click"}
+{"t": 84.6, "choice": "recover click 70% 56%", "tool": "click"}
+{"t": 84.8, "choice": "recover click 23% 44%", "tool": "click"}
+{"t": 85.0, "choice": "recover click 77% 44%", "tool": "click"}
+{"t": 85.2, "choice": "recover click 23% 56%", "tool": "click"}
+{"t": 85.4, "choice": "recover click 77% 56%", "tool": "click"}
+{"t": 85.6, "choice": "recover click 15% 44%", "tool": "click"}
+{"t": 85.8, "choice": "recover click 85% 44%", "tool": "click"}
+{"t": 86.0, "choice": "recover click 15% 56%", "tool": "click"}
+{"t": 86.2, "choice": "recover click 85% 56%", "tool": "click"}
+{"t": 86.4, "choice": "recover click 93% 44%", "tool": "click"}
+{"t": 86.6, "choice": "recover click 93% 56%", "tool": "click"}
+{"t": 86.8, "choice": "recover click 7% 44%", "tool": "click"}
+{"t": 87.0, "choice": "recover click 7% 56%", "tool": "click"}
+{"t": 87.2, "choice": "recover click 46% 32%", "tool": "click"}
+{"t": 87.4, "choice": "recover click 54% 32%", "tool": "click"}
+{"t": 87.6, "choice": "recover click 46% 68%", "tool": "click"}
+{"t": 87.8, "choice": "recover click 54% 68%", "tool": "click"}
+{"t": 88.0, "choice": "recover click 62% 32%", "tool": "click"}
+{"t": 88.2, "choice": "recover click 62% 68%", "tool": "click"}
+{"t": 88.4, "choice": "recover click 38% 32%", "tool": "click"}
+{"t": 88.6, "choice": "recover click 38% 68%", "tool": "click"}
+{"t": 88.8, "choice": "recover click 30% 32%", "tool": "click"}
+{"t": 89.0, "choice": "recover click 70% 32%", "tool": "click"}
+{"t": 89.2, "choice": "recover click 30% 68%", "tool": "click"}
+{"t": 89.4, "choice": "recover click 70% 68%", "tool": "click"}
+{"t": 89.6, "choice": "recover click 23% 32%", "tool": "click"}
+{"t": 89.8, "choice": "recover click 77% 32%", "tool": "click"}
