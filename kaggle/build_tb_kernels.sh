@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
-cd /mnt/e/Workspace/python-ws/gga_workspace
+cd "$(dirname "$0")/.."
 GAMES=$(cat kaggle/tb_games.txt)
-PY=/mnt/d/tools/Python/3_13_9/python.exe
+PY=${PYTHON:-python}
 build() {
   local name=$1; shift
   "$PY" kaggle/build_notebook.py --no-serve --demo-video --demo-seconds 120 \

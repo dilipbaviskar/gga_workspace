@@ -1,5 +1,6 @@
 import subprocess, time, sys
-PY = r'D:\tools\Python\3_13_9\python.exe'
+import os
+PY = os.environ.get('PYTHON', sys.executable)
 slug = sys.argv[1]
 while True:
     out = subprocess.run([PY, '-m', 'kaggle', 'kernels', 'status', slug],
