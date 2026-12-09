@@ -6,6 +6,31 @@ Window: Dec 30 – Jan 19. Builds on `phase-3-task-plan.md` after checking it ag
 **Exit (unchanged):** reliably clears start menus, adapts to unseen games, beats System-1-only on the testbed and the
 public LB.
 
+
+I've written phase3-prompts.md with 18 prompts, one per task ID. I haven't run any of them, and the prompts reference facts from the v2 plan that I checked against your code but not against a run.
+
+How to use it
+
+Paste the shared preamble (section 0) first, then one task prompt.
+Section 1 gives the run order, what each task depends on, and which gate (G1–G3) it feeds.
+
+Order and task IDs
+
+Order	IDs	What they cover
+1–3	P3-P0, P3-P1, P3-P2	Read the pending scores and audit notebooks, restructure recovery, define the baseline kernels
+4–6	P3-A0a, A0b, A0c	Capture and label menu frames, then build the grounding-eval kernel and scorer (gate G1)
+7–10	P3-B1, A3, A1, A2	Planner module, packaging variant, VRAM and latency spike (gate G2), then the model-choice doc
+11–14	P3-B2, C, D, E1	Agent wiring, menu memory, stuck escalation, and a local end-to-end test with a fake backend
+15–18	P3-E2, E3, E4, E5	Testbed planner kernels (gate G3), metrics, submission build with a verifier, exit report
+
+Things worth knowing before you start
+
+B1 comes before A3 and A1. The spike imports GemmaBackend from the planner module, so the module has to exist first.
+P3-P1 comes before the baseline kernels. tb-drex-rec can't be built honestly until the recovery restructure lands.
+Every prompt stops before pushing or submitting. They print the exact Kaggle commands for you to run.
+The agent must say "unknown" instead of inventing numbers. This is in the shared rules and repeated where results matter (P3-P0, P3-A2, P3-E5).
+The first two tasks are the safest to start with. P3-P0 is read-only apart from docs. P3-P1 is the one that unblocks everything downstream.
+
 ---
 
 ## 1. Verdict on the original plan
