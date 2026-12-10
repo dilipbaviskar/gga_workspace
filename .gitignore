@@ -9,5 +9,6 @@ kaggle/out/
 .venv/
 .devin/
 kaggle/tb_dataset/gga-testbed/
+kaggle/menu_frames_dataset/
 experiments/menu_frames/sheets/
 experiments/menu_frames/checked/
