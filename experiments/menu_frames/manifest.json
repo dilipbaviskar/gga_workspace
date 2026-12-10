@@ -1,0 +1,591 @@
+[
+ {
+  "file": "tb_2048_t0.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "asteroid_capitalist_t0.jpg",
+  "game": "asteroid_capitalist",
+  "source": "public",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "asteroid_capitalist_t2.jpg",
+  "game": "asteroid_capitalist",
+  "source": "public",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "blarglike_t0.jpg",
+  "game": "blarglike",
+  "source": "public",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "blarglike_t2.jpg",
+  "game": "blarglike",
+  "source": "public",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_asteroids_t2.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "cavebots_t0.jpg",
+  "game": "cavebots",
+  "source": "public",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "file": "tb_boulderdash_t0.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_boulderdash_t2.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "off_line_t0.jpg",
+  "game": "off_line",
+  "source": "public",
+  "kind": "menu",
+  "width": 640,
+  "height": 640
+ },
+ {
+  "file": "tb_breakout_t2.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_chess_t0.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_delta_t0.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_delta_t2.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_gauntlet_t2.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_hextris_t0.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_outrun_t2.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_pacman_t0.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_pacman_t2.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_pong_t2.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_roguelike_t0.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_roulette_t0.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_snake_t2.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_tetris_t0.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_tetris_t2.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_tiny_platformer_t0.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_tiny_platformer_t2.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "tb_tower_platformer_t0.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_tower_platformer_t2.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "frame after idle; menu may appear post-load"
+ },
+ {
+  "file": "cavebots_floor_off_f_0000.2.jpg",
+  "game": "cavebots_floor",
+  "source": "existing",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "note": "pre-existing frame cavebots_floor\\off\\f_0000.2.jpg"
+ },
+ {
+  "file": "cavebots_floor_on_f_0000.2.jpg",
+  "game": "cavebots_floor",
+  "source": "existing",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "note": "pre-existing frame cavebots_floor\\on\\f_0000.2.jpg"
+ },
+ {
+  "file": "cavebots_floor_on2_f_0000.2.jpg",
+  "game": "cavebots_floor",
+  "source": "existing",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "note": "pre-existing frame cavebots_floor\\on2\\f_0000.2.jpg"
+ },
+ {
+  "file": "cavebots_floor_on3_f_0000.2.jpg",
+  "game": "cavebots_floor",
+  "source": "existing",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "note": "pre-existing frame cavebots_floor\\on3\\f_0000.2.jpg"
+ },
+ {
+  "file": "tb_snake_t0.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_snake_r0020.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_snake_r0040.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_snake_r0060.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_snake_rlast.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_breakout_t0.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_breakout_r0020.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_breakout_r0040.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_breakout_r0060.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_breakout_rlast.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_pong_t0.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_pong_r0020.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_pong_r0040.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_pong_r0060.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_pong_rlast.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_lanedef_t0.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "file": "tb_lanedef_r0020.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 900,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_lanedef_r0040.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 900,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_lanedef_r0060.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 900,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_lanedef_rlast.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 900,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_arena_t0.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_arena_r0030.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_arena_rlast.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_gauntlet_t0.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_gauntlet_r0030.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_gauntlet_r0060.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_gauntlet_rlast.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_outrun_t0.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_outrun_r0030.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_outrun_r0060.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_outrun_rlast.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_asteroids_t0.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000
+ },
+ {
+  "file": "tb_asteroids_r0030.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_asteroids_r0060.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "random-key rollout; may include defeat/game-over"
+ },
+ {
+  "file": "tb_asteroids_rlast.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "end of random rollout; defeat/game-over guess"
+ }
+]
