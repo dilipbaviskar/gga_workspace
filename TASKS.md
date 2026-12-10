@@ -19,7 +19,7 @@ Status as of the 2026-12-07 snapshot (details: `docs/phase2-findings.md`, `repla
 - [ ] Push the testbed dataset (`kaggle/tb_dataset/gga-testbed`, build it with `scripts/package_testbed.py`) and the 4 kernels
       `kaggle/tb-drex-{base,prune,new}_push`, `kaggle/tb-gemma_push` (`kaggle datasets create`, then `kaggle kernels push`).
       Compare with `scripts/compare_runs.py`. This gives the real-Drex baseline Phase 3 must beat.
-- [x] `kaggle/l-a3-120_push` (PRUNE+cap) submitted for scoring 2026-12-09 (sub-59588251, PENDING). Still open: the two `replay_*_push` kernels (already COMPLETE once; labels in `replay-failure-labels.md`).
+- [x] `kaggle/l-a3-120_push` (PRUNE+cap) scored **0.034** on 2026-12-10 (sub-59588251) — worst Drex-side result; do not reuse prune+cap. Still open: the two `replay_*_push` kernels (already COMPLETE once; labels in `replay-failure-labels.md`).
 - [ ] Step 1.4 residual: real genre list from the Kaggle Data page (only 4 of ~10 genres confirmed), games for unknown genres, a second Racing title.
 - [ ] Phase 2 exit: clear LB gain over the starter and zero refused actions on all four sample games.
 
