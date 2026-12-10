@@ -43,6 +43,14 @@ SEED = _f('GGA_SEED', 0)                                      # seeds the explor
 RECOVERY = os.environ.get('GGA_RECOVERY', '0') == '1'         # restart/menu recovery script with click sweep (replaces fixed RECOVERY cycle)
 STATIC_TURNS = _f('GGA_STATIC_TURNS', 8)                      # ~static frames before MenuRecovery's static trigger (was fixed 4)
 CLICK_FLOOR = _f('GGA_CLICK_FLOOR', 0)                        # guaranteed plain-click cells on mouse briefs (0 = off; effective floor is max(this, 24))
+PLANNER = os.environ.get('GGA_PLANNER', '0') == '1'            # optional asynchronous VLM planner; default off
+PLANNER_MODE = os.environ.get('GGA_PLANNER_MODE', 'events')    # events | periodic
+PLANNER_EVERY_S = _f('GGA_PLANNER_EVERY_S', 8.0)              # periodic mode only
+PLANNER_IMG = _f('GGA_PLANNER_IMG', 768.0)                    # maximum image side passed to Gemma
+PLANNER_MAXTOK = _f('GGA_PLANNER_MAXTOK', 48)
+PLANNER_TTL_S = _f('GGA_PLANNER_TTL_S', 6.0)                  # stale cards are never consumed
+PLANNER_MAX_CALLS = _f('GGA_PLANNER_MAX_CALLS', 40)           # per game
+PLANNER_CARD_TO_DREX = os.environ.get('GGA_PLANNER_CARD_TO_DREX', '0') == '1'
 STEP_PROF = os.environ.get('GGA_STEP_PROF', '0') == '1'        # print per-stage [stepprof] timings around policy.choose
 STEP_SOFT_LIMIT_S = _f('GGA_STEP_SOFT_LIMIT_S', 20.0)    # warn in log when a decision is this slow (hard limit is 90 s)
 LOG = os.environ.get('GGA_AGENT_LOG', '1') == '1'
