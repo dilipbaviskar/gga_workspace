@@ -16,9 +16,11 @@ About 25 tasks are pending out of roughly 38 in the plan. Phases 1 and 2 are mos
 Status as of the 2026-12-07 snapshot (details: `docs/phase2-findings.md`, `replay-failure-labels.md`).
 
 - [x] Exp 3 / Exp 4 / Exp 5 scores landed: exp3 (OPENER=0) 0.065, exp4 (STUCK=0) 0.060, exp5 (OPTIONS=basic) 0.043 — all at or below exp2's 0.069, so the champion config stands. Separately, the 2026-12-08 submissions scored: gga-fix-rec (RECOVERY=1) **0.093** — tied with the Gemma anchor and +0.024 over champion; gga-fix-ar COMPLETE but score not shown; one more 12-08 submission unattributed (fix-flags or fix-base). See `docs/phase3-p0-findings.md`.
-- [ ] Push the testbed dataset (`kaggle/tb_dataset/gga-testbed`, build it with `scripts/package_testbed.py`) and the 4 kernels
-      `kaggle/tb-drex-{base,prune,new}_push`, `kaggle/tb-gemma_push` (`kaggle datasets create`, then `kaggle kernels push`).
-      Compare with `scripts/compare_runs.py`. This gives the real-Drex baseline Phase 3 must beat.
+- [ ] Push the testbed dataset (`kaggle/tb_dataset/gga-testbed`, rebuilt 2026-12-10: 717 files / 59 MB / 19 games;
+      licences in `kaggle/tb_dataset/LICENSES.md`) and the 4 kernels
+      `kaggle/tb-drex-{base,new,rec}_push`, `kaggle/tb-gemma_push` (`kaggle datasets create`, then `kaggle kernels push`;
+      `tb-drex-prune` dropped from the default build). Compare with `scripts/compare_runs.py`.
+      These are the System-1-only Phase-3 baselines. Prepared 2026-12-10 (P3-P2), not yet pushed.
 - [x] `kaggle/l-a3-120_push` (PRUNE+cap) scored **0.034** on 2026-12-10 (sub-59588251) — worst Drex-side result; do not reuse prune+cap. Still open: the two `replay_*_push` kernels (already COMPLETE once; labels in `replay-failure-labels.md`).
 - [ ] Step 1.4 residual: real genre list from the Kaggle Data page (only 4 of ~10 genres confirmed), games for unknown genres, a second Racing title.
 - [ ] Phase 2 exit: clear LB gain over the starter and zero refused actions on all four sample games.

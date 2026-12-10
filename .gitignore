@@ -8,3 +8,4 @@ testbed/*
 kaggle/out/
 .venv/
 .devin/
+kaggle/tb_dataset/gga-testbed/
