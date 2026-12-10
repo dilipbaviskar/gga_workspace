@@ -22,10 +22,14 @@ class StuckDetector:
     def reset(self):
         self.prev, self.still = None, 0
 
-    def update(self, jpeg: bytes) -> bool:
-        """True when the screen has barely changed for `turns` observations in a row."""
+    def update(self, jpeg: bytes, count: bool = True) -> bool:
+        """True when the screen has barely changed for `turns` observations in a row.
+        count=False still refreshes `prev` (so the next delta stays per-step) but does
+        not feed the still-counter — used for frames a recovery script produced."""
         cur = thumb(jpeg)
-        self.still = self.still + 1 if (self.prev is not None and np.abs(cur - self.prev).mean() < self.threshold) else 0
+        small = self.prev is not None and np.abs(cur - self.prev).mean() < self.threshold
+        if count:
+            self.still = self.still + 1 if small else 0
         self.prev = cur
         return self.still >= self.turns
 

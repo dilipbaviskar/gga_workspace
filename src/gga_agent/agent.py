@@ -6,7 +6,7 @@ from __future__ import annotations
 import statistics
 import time
 import traceback
-from collections import deque
+from collections import Counter, deque
 
 from gga.protocol import Action
 
@@ -48,6 +48,10 @@ class Agent:
         self.ar = AntiRepeat(config.SEED) if config.ANTIREPEAT else None
         self.menu_rec = MenuRecovery() if config.RECOVERY else None
         self._prev_thumb = None
+        self._last_source = None                          # decision source of the previous step
+        self._src_counts = Counter()                      # per-game decision sources (recovery_summary)
+        self._src_window = deque(maxlen=40)
+        self._max_script_share = 0.0
         self._decision_ms: deque = deque(maxlen=8)   # GGA_BURST_AUTO rolling window, reset per game
         print(f'[gga_agent] policy={self.policy.name} reply_seconds={config.REPLY_SECONDS}', flush=True)
 
@@ -76,6 +80,10 @@ class Agent:
         self.bad, self.last_choice, self.recovery_i = set(), 'none', 0
         self.skip_run = 0
         self._decision_ms.clear()
+        self._last_source = None
+        self._src_counts.clear()
+        self._src_window.clear()
+        self._max_script_share = 0.0
         self.stuck.reset()
         self._prev_thumb = None
         if self.ar is not None:
@@ -92,6 +100,19 @@ class Agent:
             self.tel.write(event='options', game=self.tracker.game_index, counts=counts,
                            n_options=len(self.options))
         self.policy.new_game({d: self.options[i] for d, i in self.display.items()}, info)
+
+    def _write_source_summary(self, game):
+        """Per-game decision-source summary (event='recovery_summary'): who owned
+        each turn and the worst script share seen in any full 40-turn window."""
+        total = sum(self._src_counts.values())
+        if not total:
+            return
+        counts = {k: self._src_counts[k] for k in ('model', 'script', 'guard', 'explore', 'skip')
+                  if self._src_counts[k]}
+        self.tel.write(event='recovery_summary', game=game, decisions=total,
+                       sources=counts,
+                       shares={k: round(v / total, 4) for k, v in counts.items()},
+                       max_script_share_40=round(self._max_script_share, 4))
 
     def _burst_override_ms(self):
         """GGA_BURST_AUTO: burst hold = rolling median of the last 8 decision latencies,
@@ -119,26 +140,29 @@ class Agent:
         return Action('press_key', {'key': opener}), f'opener {opener}'
 
     def _recover(self, obs):
+        """Returns (Action, label, source). With GGA_RECOVERY=1 the MenuRecovery
+        script is the only recovery path; its turns are source='script' (the
+        idle wait fallback is 'guard'). With the flag off the fixed RECOVERY
+        cycle runs and is 'guard' too."""
         if self.menu_rec is not None:
-            # GGA_RECOVERY=1: the click-sweep script is the only recovery path.
             w = obs.info.get('width', 1600)
             h = obs.info.get('height', 1000)
             res = self.menu_rec.action(obs, w, h)
-            self.stuck.reset()
             for ev in self.menu_rec.events:      # e.g. recovery_start from _start()
                 self.tel.write(event='guard', game=self.tracker.game_index,
                                **{'turn': self.tracker.turn, **ev})
             self.menu_rec.events.clear()
             if res is not None:
-                return res
-            return Action('wait', {'duration_ms': 1, 'release_inputs': True}), 'recover idle'
+                return res[0], res[1], 'script'
+            return Action('wait', {'duration_ms': 1, 'release_inputs': True}), 'recover idle', 'guard'
         kind, arg = RECOVERY[self.recovery_i % len(RECOVERY)]
         self.recovery_i += 1
         self.stuck.reset()
         if kind == 'key':
-            return Action('press_key', {'key': arg}), f'recover {arg}'
+            return Action('press_key', {'key': arg}), f'recover {arg}', 'guard'
         w, h = obs.info.get('width', 1600), obs.info.get('height', 1000)
-        return Action('click', {'x': round(arg[0] * (w - 1)), 'y': round(arg[1] * (h - 1))}), f'recover click {arg}'
+        return Action('click', {'x': round(arg[0] * (w - 1)), 'y': round(arg[1] * (h - 1))}), \
+            f'recover click {arg}', 'guard'
 
     def _step(self, obs, tools):
         t0 = time.time()
@@ -151,6 +175,8 @@ class Agent:
         t1 = time.perf_counter()
         event = self.tracker.update(obs)
         mark('tracker', t1)
+        if event == 'new_game' and self._src_counts:
+            self._write_source_summary(self.tracker.game_index - 1)
         if event == 'new_game' or not self.options:
             t1 = time.perf_counter()
             self._new_game(obs)
@@ -159,7 +185,10 @@ class Agent:
         self._note_last_action(obs)
         mark('note_last', t1)
         t1 = time.perf_counter()
-        is_stuck = config.STUCK_ENABLED and self.stuck.update(obs.image)
+        # a frame produced by a recovery-script action must not feed the stuck
+        # counter or MenuRecovery's static counter
+        script_frame = self._last_source == 'script'
+        is_stuck = config.STUCK_ENABLED and self.stuck.update(obs.image, count=not script_frame)
         mark('stuck', t1)
         turn = self.tracker.turn
         w, h = obs.info.get('width', 1600), obs.info.get('height', 1000)
@@ -174,18 +203,24 @@ class Agent:
                 for ev in self.ar.observe(cur, is_stuck):
                     self.tel.write(event='guard', game=self.tracker.game_index, turn=turn, **ev)
             if self.menu_rec is not None:
-                self.menu_rec.observe(delta, ph, is_stuck, turn)
+                self.menu_rec.observe(delta, ph, is_stuck, turn, script_owned=script_frame)
                 for ev in self.menu_rec.events:
                     self.tel.write(event='guard', game=self.tracker.game_index,
                                    **{'turn': turn, **ev})
                 self.menu_rec.events.clear()
         conf, label = 0.0, ''
+        name = ''
+        source = 'model'
         opt_kind = ''
         if config.OPENER and turn <= len(OPENING):
             action, label = self._opener(obs, turn)
             opt_kind = 'opener'
-        elif is_stuck or (self.menu_rec is not None and self.menu_rec.wants_action(turn)):
-            action, label = self._recover(obs)
+            source = 'guard'                  # fixed opener, not a model decision
+        elif (is_stuck and self.menu_rec is None) or \
+                (self.menu_rec is not None and self.menu_rec.wants_action(turn)):
+            # with GGA_RECOVERY=1 only the MenuRecovery script may take a turn;
+            # is_stuck alone must not hijack control into 'recover idle' waits
+            action, label, source = self._recover(obs)
             opt_kind = 'recover'
             self.skip_run = 0
         elif (config.MACROS and self.skip_run < config.SKIP_MAX
@@ -194,6 +229,7 @@ class Agent:
             # a timed macro is still playing out: skip costs no model call and does not extend it
             action, label = Action('skip', {}), 'skip (program running)'
             opt_kind = 'skip'
+            source = 'skip'
             self.skip_run += 1
         if opt_kind in ('opener', 'recover', 'skip'):
             if self.ar is not None:
@@ -207,6 +243,7 @@ class Agent:
                 name, conf = explore, 1.0
                 label = f'explore {name}'
                 opt_kind = 'explore'
+                source = 'explore'
                 self.tel.write(event='guard', game=self.tracker.game_index, turn=turn,
                                kind='explore', option=name, reason='stuck_explore')
             else:
@@ -226,6 +263,18 @@ class Agent:
             if self.ar is not None:
                 self.ar.record(name, is_stuck)
             self.skip_run = 0
+        if self.menu_rec is not None:
+            self.menu_rec.note_source(source)
+            if source == 'model' and name:
+                self.menu_rec.note_model_choice(name)
+                if self.menu_rec.active:
+                    self.menu_rec.note_model_turn()
+        self._last_source = source
+        self._src_counts[source] += 1
+        self._src_window.append(source)
+        if len(self._src_window) == 40:
+            share = sum(s == 'script' for s in self._src_window) / 40
+            self._max_script_share = max(self._max_script_share, share)
         used = time.time() - t0
         if used < config.REPLY_SECONDS:
             time.sleep(config.REPLY_SECONDS - used)
@@ -234,7 +283,7 @@ class Agent:
             print(f'[gga_agent] slow decision {used:.1f}s at game {self.tracker.game_index} turn {turn}', flush=True)
         t1 = time.perf_counter()
         extra = {'prog_left_s': round(getattr(obs, 'program_left_s', 0.0) or 0.0, 3),
-                 'opt_type': opt_kind, 'n_options': len(self.options)}
+                 'opt_type': opt_kind, 'source': source, 'n_options': len(self.options)}
         if guard_on:
             extra['frame_delta'] = round(delta, 3) if delta is not None else None
         seq = getattr(self.policy, 'last_seq', None)

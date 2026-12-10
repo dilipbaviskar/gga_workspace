@@ -403,3 +403,40 @@ wrapping `model.prepare`/`model.forward`, not just total `predict`.
     (collapses aimed clicks to click 50% 50%/wait, alternation 0.98),
     compact labels (small latency gain, 5.15 s cold start), burst-auto as a
     latency fix.
+- 2026-12-10: **P3-P1 MenuRecovery restructure (GGA_RECOVERY=1, still default OFF).**
+  gga-fix-flags vs gga-fix-base showed the script hijacking control: 981/2596
+  blarglike turns were `recover`, median decision latency ~5 ms (scripted turns
+  bypassing the model), stuck counts 416/420/145 vs 78/36/3. Changes, all behind
+  the flag:
+  - Script-owned turns are tracked explicitly (`source` in {model, script, guard,
+    explore, skip} on every decision record). Frames a script action produced do
+    not feed `StuckDetector` (`update(count=False)`) or MenuRecovery's static
+    counter (`observe(script_owned=True)`), and `is_stuck` alone no longer routes
+    to `_recover` when RECOVERY=1 — only `menu_rec.wants_action()` does, so a
+    stuck screen can no longer pin the agent in `recover idle` waits.
+  - The 12x8 click sweep now runs only when `parse_controls(brief)['mouse']`;
+    keyboard-only briefs get remembered winner -> brief keys -> Enter/Space/Escape.
+  - Budget: a script turn is allowed only while it keeps script-owned turns
+    <= 25% of the trailing <=40 decisions (prospective check); when it would
+    exceed, an exponential cooldown 20 -> 40 -> 80 turns hands decisions to the
+    model (level resets on `recovery_success`, event `recovery_budget`).
+  - `STATIC_TURNS` constant replaced by `GGA_STATIC_TURNS` (default 8, was 4).
+    The static trigger is suppressed when the last 5 model picks were all
+    distinct hold/tap options, or — on keyboard-only briefs — when every recent
+    per-step delta is small but non-zero (simplest turn-based heuristic: the
+    screen is animating, not frozen; exact-0 deltas still count as static). A
+    pending static trigger is cancelled if suppression kicks in; the A,B,A,B
+    hash-bounce trigger is unchanged (>= 6).
+  - Interleave: every 3rd script-cycle turn is left to the model; if that pick
+    produces frame_delta >= CHANGE_EPS the script aborts (`recovery_abort`,
+    remembered winner kept, not a dry fire).
+  - Hand-back after 3 dry fires no longer disables recovery permanently: it
+    resets the sweep index, fires=0, and applies a 200-turn cooldown
+    (`RECOVERY_HANDBACK_COOLDOWN`), still emitting `recovery_handback`.
+  - Telemetry: every decision record carries `source`; each game ends with
+    `event='recovery_summary'` (source counts/shares + max script share over any
+    full 40-turn window).
+  - Verified locally on testbed briefs (public dataset absent on this machine):
+    300-turn static runs keep max script share <= 0.25, zero `recover idle`
+    turns, stuck counter untouched by script frames. `drive_local.py` on
+    cavebots still to be re-run where the dataset exists.

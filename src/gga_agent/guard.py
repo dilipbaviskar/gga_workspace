@@ -8,8 +8,12 @@ Also owns the brief-derived exploration pool used while stuckness persists.
 MenuRecovery: generic restart/menu handling with no game knowledge. Fires on a
 static screen or a two-screen perceptual-hash bounce, then walks a script one
 action per turn: remembered winner -> brief-derived keys/clicks -> a centre-out
-12x8 click sweep (outer 3% skipped) -> Enter/Space/Escape. Remembers what worked
-per game, cools down >= 20 turns, hands back after 3 dry fires.
+12x8 click sweep (outer 3% skipped, mouse briefs only) -> Enter/Space/Escape.
+Remembers what worked per game, cools down >= 20 turns, hands back after 3 dry
+fires. Script turns are budgeted (<= 25% of any trailing 40 decisions, then an
+exponential 20 -> 40 -> 80 cooldown), every 3rd script-cycle turn is left to the
+model (a big frame change aborts the script), and frames the script produced do
+not feed the static counter.
 """
 from __future__ import annotations
 import hashlib
@@ -28,9 +32,15 @@ from .stuck import thumb
 SWEEP_COLS, SWEEP_ROWS, SWEEP_MARGIN = 12, 8, 0.03
 RECOVERY_COOLDOWN = 20
 RECOVERY_MAX_FIRES = 3
-STATIC_TURNS = 4
+RECOVERY_HANDBACK_COOLDOWN = 200   # long cooldown after handing back to the model
 BOUNCE_TURNS = 6
 CHANGE_EPS = 4.0          # "substantial" frame change that ends a recovery script
+INTERLEAVE = 3            # every 3rd script-cycle turn is left to the model
+BUDGET_WINDOW = 40        # trailing decision window for the script budget
+BUDGET_SHARE = 0.25       # script-owned turns must stay <= this share of the window
+BUDGET_COOLDOWNS = (20, 40, 80)   # exponential backoff when the budget is exceeded
+STATIC_MODEL_HISTORY = 5  # model picks inspected by the static-trigger suppression
+STATIC_DELTA_WINDOW = 8   # recent per-step deltas inspected by the turn-based suppression
 CENTRE_CELLS = [(0.5, 0.5), (0.5, 1 / 3), (0.5, 2 / 3), (1 / 3, 0.5), (2 / 3, 0.5),
                 (1 / 3, 1 / 3), (1 / 3, 2 / 3), (2 / 3, 1 / 3), (2 / 3, 2 / 3)]
 FALLBACK_KEYS = ('Enter', 'Space', 'Escape')
@@ -289,32 +299,78 @@ class MenuRecovery:
         self.hashes = deque(maxlen=BOUNCE_TURNS)
         self.prev_delta = None
         self.brief = []
+        self.mouse = False             # parse_controls(brief)['mouse'] at set_brief
         self.memory = {}               # action label -> spec, per game
         self.active = False
         self.triggered = False
+        self.trigger_kind = None         # 'static' | 'bounce' | None
         self.script = []
         self.i = 0
         self.just_fired = False        # an action went out last step; judge its effect now
         self.last_label = None
         self.cooldown_until = -1
         self.fires = 0
-        self.disabled = False
+        self.script_turns = 0          # observes while a script runs (interleave counter)
+        self.model_pending = False     # the model decided during a script; judge its delta next
+        self.model_recent = deque(maxlen=STATIC_MODEL_HISTORY)
+        self.delta_hist = deque(maxlen=STATIC_DELTA_WINDOW)
+        self.sources = deque(maxlen=BUDGET_WINDOW)   # decision sources, for the script budget
+        self.max_script_share = 0.0
+        self.budget_level = 0
+        self.budget_until = -1
         self.events = []
 
     def set_brief(self, text: str):
         self.brief = brief_actions(text)
+        self.mouse = bool(parse_controls(text)['mouse'])
+
+    # ------------------------------------------------------------- agent feedback
+    def note_source(self, source: str):
+        """The agent reports who owned the last decision (model/script/guard/
+        explore/skip); feeds the script budget and the max script-share stat."""
+        self.sources.append(source)
+        if len(self.sources) == BUDGET_WINDOW:
+            share = sum(s == 'script' for s in self.sources) / BUDGET_WINDOW
+            if share > self.max_script_share:
+                self.max_script_share = share
+
+    def note_model_choice(self, name: str):
+        """A policy-chosen option name; feeds the static-trigger suppression."""
+        self.model_recent.append(name)
+
+    def note_model_turn(self):
+        """The model decided while a script was active: the next observed delta
+        is the model pick's effect — it can abort the script, and it must not be
+        claimed by the pending script action's success check."""
+        if self.active:
+            self.just_fired = False
+            self.model_pending = True
 
     # ------------------------------------------------------------- detection
-    def observe(self, delta, ph, is_stuck: bool, turn: int):
+    def observe(self, delta, ph, is_stuck: bool, turn: int, script_owned: bool = False):
         """Feed frame stats each step. Returns nothing; agent polls wants_action().
         self.events accumulates until the agent drains it (observe + action both
-        append; the agent clears after writing so no event is lost)."""
+        append; the agent clears after writing so no event is lost).
+        script_owned: the observed frame was produced by a script action — it
+        must not feed the static-screen counter (the stuck counter is handled
+        agent-side via StuckDetector.update(count=False))."""
         self.prev_delta = delta
+        if delta is not None:
+            self.delta_hist.append(delta)
+        was_model = self.model_pending
+        self.model_pending = False
+        if was_model and self.active and delta is not None and delta >= CHANGE_EPS:
+            # the model's interleave pick moved the screen: the game is alive,
+            # so the script is pointless — abort it (winner stays remembered)
+            self._abort(turn)
         if delta is not None and delta < config.STUCK_THRESHOLD:
-            self.still += 1
+            if not script_owned:
+                self.still += 1
         else:
             self.still = 0
         self.hashes.append(ph)
+        if self.active:
+            self.script_turns += 1
         # judge the action sent on the previous step exactly once
         if self.active and self.just_fired:
             self.just_fired = False
@@ -326,48 +382,127 @@ class MenuRecovery:
                                     'turn': turn})
                 self.active = False
                 self.fires = 0
+                self.budget_level = 0
                 self.cooldown_until = turn + RECOVERY_COOLDOWN
         if self.active and self.i >= len(self.script):
             self._end_script(turn, 'exhausted')
+        if not self.active and delta is not None and delta >= CHANGE_EPS:
+            self.triggered, self.trigger_kind = False, None   # the screen moved: moot
         # detection (only when idle)
-        if not self.active and not self.disabled and turn > self.cooldown_until:
-            if self.still >= STATIC_TURNS or self._bouncing():
-                self.triggered = True
+        if not self.active and turn > self.cooldown_until:
+            if self._bouncing():
+                self.triggered, self.trigger_kind = True, 'bounce'
+            elif self.still >= config.STATIC_TURNS and not self._static_suppressed():
+                self.triggered, self.trigger_kind = True, 'static'
+        # a pending static trigger is cancelled if the screen starts looking alive
+        if self.triggered and self.trigger_kind == 'static' and self._static_suppressed():
+            self.triggered, self.trigger_kind = False, None
+
+    def _static_suppressed(self) -> bool:
+        """True when a 'static' screen is probably just a live game, so the static
+        trigger should not fire. Two cheap checks (the simplest version of the
+        AntiRepeat._turn_based heuristic — mean recent delta below the stuck
+        threshold but above zero):
+        (a) the last STATIC_MODEL_HISTORY model picks were all distinct hold/tap
+            options — the model is varying movement keys and the screen legitimately
+            looks similar between them;
+        (b) the brief mentions no mouse and every recent per-step delta is small
+            but non-zero — a turn-based game animating a little after each key
+            press (deltas of exactly 0.0 still count as static)."""
+        recent = list(self.model_recent)
+        if len(recent) == STATIC_MODEL_HISTORY and len(set(recent)) == STATIC_MODEL_HISTORY \
+                and all(n.startswith(('hold ', 'tap ')) for n in recent):
+            return True
+        if not self.mouse:
+            ds = [d for d in self.delta_hist if d is not None]
+            if len(ds) >= 4 and all(0.0 < d < config.STUCK_THRESHOLD for d in ds):
+                return True
+        return False
 
     def _bouncing(self) -> bool:
         h = list(self.hashes)
         return len(h) >= BOUNCE_TURNS and h[-1] != h[-2] \
             and all(h[i] == h[i - 2] for i in range(len(h) - BOUNCE_TURNS, len(h)))
 
+    def _budget_blocked(self, turn: int) -> bool:
+        """Script-owned turns must stay <= BUDGET_SHARE of the trailing decisions
+        (window = up to the last BUDGET_WINDOW). The check is prospective: a script
+        turn is only allowed while it would keep the share <= BUDGET_SHARE. When it
+        would exceed, back off exponentially (20 -> 40 -> 80, capped) while the
+        model decides; the level resets on a recovery_success."""
+        if turn <= self.budget_until:
+            return True
+        win = list(self.sources)
+        if len(win) < 4:
+            return False                     # window too small to judge
+        n_script = sum(1 for s in win if s == 'script')
+        if (n_script + 1) <= BUDGET_SHARE * (len(win) + 1):
+            return False
+        cool = BUDGET_COOLDOWNS[min(self.budget_level, len(BUDGET_COOLDOWNS) - 1)]
+        self.budget_level += 1
+        self.budget_until = turn + cool
+        self.events.append({'kind': 'recovery_budget', 'turn': turn,
+                            'script_share': round(n_script / len(win), 3),
+                            'cooldown': cool})
+        return True
+
     def _end_script(self, turn: int, why: str):
         self.active = False
         self.just_fired = False
-        self.cooldown_until = turn + RECOVERY_COOLDOWN
+        self.i = 0
+        self.script = []
+        dry = self.fires >= RECOVERY_MAX_FIRES
         self.events.append({'kind': 'recovery_end', 'why': why, 'fires': self.fires,
                             'turn': turn})
-        if self.fires >= RECOVERY_MAX_FIRES:
-            self.disabled = True
+        if dry:
+            # hand back to the model for a long cooldown, then allow another cycle
+            self.fires = 0
+            self.cooldown_until = turn + RECOVERY_HANDBACK_COOLDOWN
             self.events.append({'kind': 'recovery_handback', 'turn': turn})
+        else:
+            self.cooldown_until = turn + RECOVERY_COOLDOWN
+
+    def _abort(self, turn: int):
+        """A model interleave turn changed the screen: the game is moving, so the
+        script is pointless. Keep the remembered winner; not a dry fire."""
+        self.active = False
+        self.just_fired = False
+        self.model_pending = False
+        self.fires = 0
+        self.cooldown_until = turn + RECOVERY_COOLDOWN
+        self.events.append({'kind': 'recovery_abort', 'turn': turn})
 
     # ------------------------------------------------------------- script
     def wants_action(self, turn: int) -> bool:
-        return self.active or self.triggered
+        """True when this turn belongs to the recovery script. Every INTERLEAVE-th
+        script-cycle turn and every budget-cooldown turn is left to the model."""
+        pending = self.triggered or \
+            (self.active and self.script_turns % INTERLEAVE != 0)
+        if not pending:
+            return False
+        return not self._budget_blocked(turn)
 
     def _start(self):
         self.fires += 1
+        self.script_turns = 0
         remembered = [(k, v) for k, v in self.memory.items()]
+        # keyboard-only briefs get remembered winner + brief keys + fallbacks:
+        # no click sweep (there is no mouse to sweep with)
+        brief = self.brief if self.mouse else [s for s in self.brief if s[0] == 'key']
         script = []
-        for label, spec in remembered + [(self._label(s), s) for s in self.brief]:
+        for label, spec in remembered + [(self._label(s), s) for s in brief]:
             if spec not in [s for _, s in script]:
                 script.append((label, spec))
-        for cell in sweep_cells():
-            script.append((f'click {cell[0]:.0%} {cell[1]:.0%}', ('click', *cell)))
+        if self.mouse:
+            for cell in sweep_cells():
+                script.append((f'click {cell[0]:.0%} {cell[1]:.0%}', ('click', *cell)))
         for k in FALLBACK_KEYS:
             script.append((f'key {k}', ('key', k)))
         self.script = script
         self.i = 0
         self.active = True
         self.triggered = False
+        self.trigger_kind = None
         self.events.append({'kind': 'recovery_start', 'fires': self.fires})
 
     @staticmethod

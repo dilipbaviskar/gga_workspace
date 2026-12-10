@@ -41,6 +41,7 @@ MIN_OPTIONS = _f('GGA_MIN_OPTIONS', 8)                        # a ban never leav
 EXPLORE_P = _f('GGA_EXPLORE_P', 0.25)                         # chance of a brief-derived pick while stuck persists
 SEED = _f('GGA_SEED', 0)                                      # seeds the exploration RNG (0 = deterministic default)
 RECOVERY = os.environ.get('GGA_RECOVERY', '0') == '1'         # restart/menu recovery script with click sweep (replaces fixed RECOVERY cycle)
+STATIC_TURNS = _f('GGA_STATIC_TURNS', 8)                      # ~static frames before MenuRecovery's static trigger (was fixed 4)
 CLICK_FLOOR = _f('GGA_CLICK_FLOOR', 0)                        # guaranteed plain-click cells on mouse briefs (0 = off; effective floor is max(this, 24))
 STEP_PROF = os.environ.get('GGA_STEP_PROF', '0') == '1'        # print per-stage [stepprof] timings around policy.choose
 STEP_SOFT_LIMIT_S = _f('GGA_STEP_SOFT_LIMIT_S', 20.0)    # warn in log when a decision is this slow (hard limit is 90 s)

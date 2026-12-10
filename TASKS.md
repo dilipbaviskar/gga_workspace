@@ -28,6 +28,8 @@ torch.compile (L3), 8-bit (L2, unresolved/leaning dead). Capped option grids can
 
 ## Phase 3 pending (5)
 
+- [x] P3-P1: restructure `MenuRecovery` (script budget <= 25%/40 turns + exponential cooldown, mouse-only sweep, 3rd-turn interleave with abort, `GGA_STATIC_TURNS`, hand-back cooldown, `source` telemetry + `recovery_summary`). Flag stays default OFF; verified on testbed briefs, cavebots `drive_local` re-run pending dataset.
+
 Offline vLLM and VLM packaging, the non-blocking planner thread, precise UI grounding for menus, the stuck-state recovery loop, and the exit validation. The README notes that vLLM is not in `kit/`, so check what the Kaggle image offers before committing to the plan's approach.
 
 ## Phase 4 pending (3)

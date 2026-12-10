@@ -523,6 +523,7 @@ def test_menu_recovery_brief_parser_and_sweep():
 def test_menu_recovery_static_trigger_and_success(monkeypatch):
     from gga_agent.guard import MenuRecovery
     monkeypatch.setattr(config, 'STUCK_THRESHOLD', 1.0)
+    monkeypatch.setattr(config, 'STATIC_TURNS', 4)
     mr = MenuRecovery()
     mr.reset()
     mr.set_brief('Click PLAY to start.')
@@ -545,22 +546,46 @@ def test_menu_recovery_static_trigger_and_success(monkeypatch):
 
 
 def test_menu_recovery_bounce_and_handback(monkeypatch):
-    from gga_agent.guard import MenuRecovery
+    from gga_agent.guard import MenuRecovery, RECOVERY_HANDBACK_COOLDOWN
     mr = MenuRecovery()
     mr.reset()
-    mr.set_brief('')
+    mr.set_brief('Click PLAY to start.')
     # A,B,A,B,A,B hashes -> bounce triggers
     for t, h in enumerate(['A', 'B'] * 4, start=1):
         mr.observe(2.0, h, False, t)
+        mr.note_source('model')
     assert mr.wants_action(9)
-    # exhaust the whole script with no effect -> fires accumulate; 3 dry fires -> handback
-    for fire in range(3):
-        while mr.wants_action(100 + fire * 100):
-            mr.action(None, 1600, 900)
-            mr.observe(0.5, 'zz', False, 100 + fire * 100)
-        for t in range(200 + fire * 100, 200 + fire * 100 + 30):
-            mr.observe(0.0, 'q', False, t)
-    assert mr.disabled
+    # exhaust the whole script with no effect; every 3rd turn is a model decision
+    # and the 25%/40-turn budget periodically hands turns back to the model too
+    turn = 100
+    t_handback = None
+    for _ in range(3):
+        while mr.active or mr.triggered:
+            if mr.wants_action(turn):
+                assert mr.action(None, 1600, 900) is not None
+                mr.note_source('script')
+            else:
+                mr.note_model_turn()
+                mr.note_source('model')
+            mr.observe(0.5, 'zz', False, turn)
+            turn += 1
+        # ride out the cooldown with static frames until the next trigger
+        t0 = turn
+        while not mr.triggered and turn < 4000:
+            mr.observe(0.0, 'q', False, turn)
+            turn += 1
+        assert mr.triggered, f'no retrigger after fire (turn={turn})'
+        t_handback = t0 if 'recovery_handback' in [e['kind'] for e in mr.events] else t_handback
+    kinds = [e['kind'] for e in mr.events]
+    assert 'recovery_handback' in kinds
+    # hand-back: fires reset, long cooldown (~200 turns vs the usual 20), and
+    # recovery is NOT permanently disabled — it fires again afterwards
+    assert mr.fires == 0
+    assert turn - t_handback >= RECOVERY_HANDBACK_COOLDOWN - config.STATIC_TURNS - 2
+    # the retriggered script actually starts again (fires count restarts)
+    assert mr.wants_action(turn)
+    assert mr.action(None, 1600, 900) is not None
+    assert mr.fires == 1
 
 
 def test_flags_off_reproduce_current_behaviour(monkeypatch):
@@ -638,7 +663,7 @@ def test_menu_recovery_remembers_winner_and_clears_on_new_game():
     assert act.tool == 'press_key' and act.params['key'] == 'Enter'
     # new game -> reset() (the agent's reset guard) forgets the winner
     mr.reset()
-    mr.set_brief('')
+    mr.set_brief('Click PLAY to start.')               # mouse brief -> sweep is allowed again
     assert mr.memory == {}
     mr.triggered = True
     act2, _ = mr.action(None, 1600, 900)
@@ -700,3 +725,250 @@ def test_click_floor_cavebots_cap120_has_play_click():
     # and without the floor there are no clicks at all at this cap
     assert not any(n.startswith('click ') for n in
                    build_options(_cavebots_text(), 1600, 900, max_slots=120))
+
+
+# ---------------------------------------------------------------- Phase 3 P1: MenuRecovery restructure
+
+def test_menu_recovery_wall_bump_keyboard_never_sweeps(monkeypatch):
+    """Keyboard brief + small-but-nonzero deltas (turn-based wall bump): the
+    static trigger is suppressed, so the click sweep never starts."""
+    from gga_agent.guard import MenuRecovery
+    monkeypatch.setattr(config, 'STATIC_TURNS', 4)
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('Move with WASD or arrow keys. Press Space to jump.')
+    assert not mr.mouse
+    for t in range(1, 21):
+        mr.observe(0.5, 'aaaa', False, t)          # 0 < delta < STUCK_THRESHOLD
+        mr.note_source('model')
+        mr.note_model_choice(f'hold {"wasd"[(t - 1) % 4]}')
+    assert mr.still >= 8                            # the counter did reach the threshold...
+    assert not mr.wants_action(21)                  # ...but the trigger stayed suppressed
+    # a truly frozen screen (delta exactly 0) is NOT suppressed -> it does trigger
+    mr2 = MenuRecovery()
+    mr2.reset()
+    mr2.set_brief('Move with WASD or arrow keys. Press Space to jump.')
+    for t in range(1, 8):
+        mr2.observe(0.0, 'aaaa', False, t)
+        mr2.note_source('model')
+    assert mr2.wants_action(8)
+
+
+def test_menu_recovery_varied_movement_keys_suppress(monkeypatch):
+    """Last 5 model picks all distinct hold/tap options -> static trigger suppressed
+    even on a mouse brief."""
+    from gga_agent.guard import MenuRecovery
+    monkeypatch.setattr(config, 'STATIC_TURNS', 4)
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('Click PLAY to start.')
+    names = ['hold w', 'hold a', 'hold s', 'hold d', 'tap Space']
+    for t in range(1, 10):
+        mr.observe(0.0, 'aaaa', False, t)
+        mr.note_source('model')
+        mr.note_model_choice(names[(t - 1) % 5])
+    assert not mr.wants_action(10)
+
+
+def test_menu_recovery_keyboard_brief_has_no_sweep():
+    """Keyboard-only brief: remembered winner -> brief keys -> Enter/Space/Escape,
+    and no click sweep cells."""
+    from gga_agent.guard import MenuRecovery
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief("Press 'R' to restart. Use WASD to move.")
+    assert not mr.mouse
+    mr.triggered = True
+    got = []
+    while True:
+        res = mr.action(None, 1600, 900)
+        if res is None:
+            break
+        got.append(res)
+    # remembered/brief keys first ('r' from the brief), then the 3 fallbacks —
+    # keys only, no sweep clicks anywhere in the script
+    assert [a.tool for a, _ in got] == ['press_key'] * len(got)
+    assert [a.params['key'] for a, _ in got] == ['r', 'Enter', 'Space', 'Escape']
+    # empty brief -> exactly the Enter/Space/Escape fallback tail
+    mr2 = MenuRecovery()
+    mr2.reset()
+    mr2.set_brief('')
+    mr2.triggered = True
+    tail = []
+    while True:
+        res = mr2.action(None, 1600, 900)
+        if res is None:
+            break
+        tail.append(res)
+    assert [(a.tool, a.params.get('key')) for a, _ in tail] == \
+        [('press_key', 'Enter'), ('press_key', 'Space'), ('press_key', 'Escape')]
+
+
+def test_menu_recovery_mouse_brief_sweep_and_budget(monkeypatch):
+    """Cavebots-style static title on a mouse brief: static trigger fires, the
+    script reaches the sweep, and the 25%/40-turn budget caps script share."""
+    from gga_agent.guard import MenuRecovery
+    monkeypatch.setattr(config, 'STATIC_TURNS', 4)
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('Click PLAY to start the game.')
+    assert mr.mouse
+    for t in range(1, 6):
+        mr.observe(0.0, 'aaaa', False, t)
+        mr.note_source('model')
+    assert mr.wants_action(6)
+    seen_click = seen_sweep = False
+    turn = 10
+    # run ~150 script-cycle turns; script share must stay <= 25% of last 40 and
+    # the budget cooldowns slow the sweep but never stop it reaching the cells
+    for _ in range(150):
+        if mr.wants_action(turn):
+            act, label = mr.action(None, 1600, 900)
+            mr.note_source('script')
+            if act.tool == 'click':
+                seen_click = True
+                # sweep cells are the 12x8 grid beyond the brief's 3 centre clicks
+                if label.startswith('recover click ') and label not in (
+                        'recover click 50% 50%', 'recover click 50% 33%',
+                        'recover click 50% 67%'):
+                    seen_sweep = True
+        else:
+            mr.note_model_turn()
+            mr.note_source('model')
+        mr.observe(0.0, 'aaaa', False, turn)
+        turn += 1
+    assert seen_click and seen_sweep
+    assert mr.max_script_share <= 0.25 + 1e-9
+    # a success remembers the winner and resets the budget level
+    mr.memory.clear()
+    mr.active = True
+    mr.triggered = False
+    mr.i = 0
+    mr.script = [('click 50% 50%', ('click', 0.5, 0.5))]
+    mr.model_pending = False
+    mr.action(None, 1600, 900)
+    mr.budget_level = 2
+    mr.observe(10.0, 'bbbb', False, turn)
+    assert 'recovery_success' in [e['kind'] for e in mr.events]
+    assert mr.budget_level == 0
+
+
+def test_stuck_detector_skips_script_frames():
+    from gga_agent.stuck import StuckDetector
+    sd = StuckDetector(1.0, 6)
+    j = jpeg(0)
+    for _ in range(4):
+        sd.update(j)
+    assert sd.still == 3                          # first frame only sets prev
+    sd.update(j, count=False)                     # script-produced frame: not counted
+    assert sd.still == 3
+    sd.update(j, count=False)
+    assert sd.still == 3
+    sd.update(j)                                  # model frame counts again
+    assert sd.still == 4
+
+
+def _public_brief_infos():
+    games = json.loads((_env.DATASET / 'games.json').read_text())['games']
+    assert set(games) == {'asteroid_capitalist', 'blarglike', 'cavebots', 'off_line'}
+    out = {}
+    for name, g in games.items():
+        w, h = g.get('viewport') or [1600, 900]
+        out[name] = {'description': g.get('description', ''), 'controls': g.get('controls', ''),
+                     'width': w, 'height': h, 'fps': 20, 'grid_frames': 4}
+    return out
+
+
+def test_recovery_budget_300_turns_public_briefs(monkeypatch, capsys):
+    """Synthetic 300-turn static-screen run per public brief with GGA_RECOVERY=1:
+    script share stays <= 25% of any 40-turn window, script frames never feed the
+    stuck counter, and no 'recover idle' hijack turns occur."""
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'RECOVERY', True)
+    monkeypatch.setattr(config, 'ANTIREPEAT', False)
+    monkeypatch.setattr(config, 'OPENER', False)
+    monkeypatch.setattr(config, 'STUCK_ENABLED', True)
+    monkeypatch.setattr(config, 'MACROS', False)
+    for gname, info in _public_brief_infos().items():
+        a = Agent()
+        assert a.menu_rec is not None
+        # deterministic non-repeating stub policy: wait + a couple of key options
+        pool = [n for n in ('wait', 'hold Space', 'tap Enter', 'hold ArrowUp') if n in a.display]             or ['wait']
+        state = {'i': 0}
+
+        def stub(obs, opts, ctx, _pool=pool, _st=state):
+            n = _pool[_st['i'] % len(_pool)]
+            _st['i'] += 1
+            return n, 1.0
+        a.policy.choose = stub
+        stills, sources, idle = [], [], 0
+        for i in range(1, 301):
+            o = Observation(image=jpeg(0), elapsed_s=0.2 * i, info=dict(info),
+                            last_action={'ok': True})
+            act = a.step(o, None)
+            choice = act.meta.get('choice', '')
+            if choice == 'recover idle':
+                idle += 1
+            stills.append(a.stuck.still)
+            sources.append(a._last_source)
+        # script frames must not have moved the stuck counter
+        for t in range(1, len(stills)):
+            if sources[t - 1] == 'script':
+                assert stills[t] == stills[t - 1], (gname, t)
+        assert idle == 0, gname
+        assert a.menu_rec.max_script_share <= 0.25 + 1e-9, (gname, a.menu_rec.max_script_share)
+        counts = {s: sources.count(s) for s in set(sources)}
+        print(f'[{gname}] sources={counts} max_script_share_40='
+              f'{a.menu_rec.max_script_share:.3f}')
+
+
+def test_menu_recovery_interleave_and_abort(monkeypatch):
+    """Every 3rd script-cycle turn is a model decision; a big frame change on a
+    model turn aborts the script (winner kept, not a dry fire)."""
+    from gga_agent.guard import MenuRecovery
+    monkeypatch.setattr(config, 'STATIC_TURNS', 4)
+    mr = MenuRecovery()
+    mr.reset()
+    mr.set_brief('Click PLAY to start.')
+    for t in range(1, 6):
+        mr.observe(0.0, 'aaaa', False, t)
+    assert mr.wants_action(6)
+    mr.action(None, 1600, 900)                      # script action 1
+    # script-cycle turns 1,2 -> script; every 3rd -> model; then it resumes
+    assert mr.active
+    for t, expect_model in ((7, False), (8, False), (9, True), (10, False),
+                            (11, False), (12, True)):
+        mr.observe(0.0, 'aaaa', False, t)
+        got = not mr.wants_action(t)
+        assert got == expect_model, (t, got)
+        if got:
+            mr.note_model_turn()                    # the agent would feed this back
+        else:
+            mr.action(None, 1600, 900)
+    # the model pick on turn 12 changed the screen -> abort (not a dry fire)
+    mr.observe(10.0, 'bbbb', False, 13)
+    assert not mr.active
+    assert 'recovery_abort' in [e['kind'] for e in mr.events]
+    assert mr.cooldown_until == 13 + 20
+    assert mr.fires == 0
+
+
+def test_flags_off_stuck_recovery_unchanged(monkeypatch):
+    """GGA_RECOVERY=0: is_stuck still routes to the fixed RECOVERY cycle exactly
+    as on main (Space/Enter/click...), never to MenuRecovery."""
+    monkeypatch.setattr(config, 'LOG', False)
+    monkeypatch.setattr(config, 'RECOVERY', False)
+    monkeypatch.setattr(config, 'ANTIREPEAT', False)
+    monkeypatch.setattr(config, 'OPENER', False)
+    monkeypatch.setattr(config, 'MACROS', False)
+    a = Agent()
+    assert a.menu_rec is None
+    a.policy.choose = lambda obs, opts, ctx: ('wait', 1.0)
+    pic = jpeg(0)                                   # identical frames -> stuck after STUCK_TURNS
+    seen = []
+    for i in range(1, 20):
+        act = a.step(Observation(image=pic, elapsed_s=0.2 * i, info=dict(INFO),
+                                 last_action={'ok': True}), None)
+        seen.append(act.meta.get('choice'))
+    rec = [c for c in seen if c and c.startswith('recover')]
+    assert rec and rec[0] == 'recover Space'         # RECOVERY[0] is ('key','Space')
