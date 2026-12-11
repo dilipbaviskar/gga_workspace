@@ -339,3 +339,216 @@ Do not invent availability or numbers. Stop and ask before doing anything else.
 
  Side note:  docs/phase3-small-vlm-candidates.md  line 12 already quotes the rules as allowing "free public external data and pretrained models" — worth re-checking that section since the earlier log said the rules page was unreachable;
  if you pasted it in, that gates Qwen/Molmo are cleared.
+
+
+--------------------------------------------------------------------------------------------
+December 10th 2026
+
+Submitted prompt for ## P3-P0 — Read pending scores, verify notebooks from @phase3-prompts.md
+
+TASK P3-P1: Fix MenuRecovery (src/gga_agent/guard.py, wired in src/gga_agent/agent.py) so GGA_RECOVERY=1 stops hijacking control. Flag stays default OFF.
+
+ ● Updated todo list (6 items)
+ │ ✓ 1. guard.py: restructure MenuRecovery (script-owned turns, mouse-only sweep, budget, interleave, STATIC_TURNS config, handback cooldown, suppression heuristics, note_* API)
+ │ ✓ 2. config.py + stuck.py: GGA_STATIC_TURNS, StuckDetector.update(count=...)
+ │ ✓ 3. agent.py: routing fix (is_stuck no longer hijacks when RECOVERY=1), source telemetry, per-game recovery_summary
+ │ ✓ 4. tests: update broken recovery tests + add new coverage
+ │ ✓ 5. Run tests / local verification — 50/50 pass; cavebots title PASSED at ~t=325s with RECOVERY=1
+ └ ✓ 6. Docs + commit (ec25079)
+
+ Done — committed as  ec25079  on  phase3-cleanup . Summary:
+
+ Verification results
+
+ Tests: 50/50 pass, including all new P3-P1 coverage (wall-bump keyboard suppression, mouse-brief sweep under budget, 300-turn × 4 public briefs budget test, interleave/abort, flags-off identity).
+
+ drive_local cavebots (cap 120, floor 24, scripted policy — note: local driver uses the scripted policy, not Drex, so this is indicative only):
+
+ ┌─────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ Run                     │ Result                                                                                                                                 │
+ ├─────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │  GGA_RECOVERY=0 , 3 min │ Stuck on title all 180s, 0 frame deltas ≥ 4. Old fixed recovery cycle ran (123 guard turns) — flags-off behavior preserved             │
+ ├─────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │  GGA_RECOVERY=1 , 6 min │ Title passed at ~t=325s via  recover Enter  ( recovery_success , frame delta 6.9→43.9 transition), then small non-zero gameplay deltas │
+ └─────────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ Sources over the 6-min run:  model=1605, script=190, guard=3  — script share ~11%, budget cooldowns 20→40→80 observed ( recovery_budget  ×20), 6  recovery_start , 2  recovery_abort , 3  recovery_success . No  recover idle  hijack turns.
+
+ Caveats worth knowing:
+
+   • Passing took ~5.4 min because the 25%/40-turn budget throttles the ~105-action sweep to ~10 script turns per ~90-turn cycle. It works, but slowly — with the real Drex model deciding during cooldowns it may differ.
+   • After the title was passed, the static trigger kept re-firing during live gameplay (Arrow-key scrolling produces sub-threshold deltas on this mouse brief, so neither suppression heuristic applied). Recovery clicks during gameplay
+     are mostly harmless dig clicks, but it's residual hijack — possible follow-up.
+   • One env quirk found: inline  VAR=x  prefixes don't reach the Windows  python.exe  in this Git Bash setup — had to use the exec tool's env parameter. Earlier 90s "on" logs in  /mnt/e/tmp  were actually run without the flags applied.
+
+ Docs updated:  docs/phase2-findings.md  decision-log entry and  TASKS.md  tick. Unrelated worktree changes ( phase3-prompts.md ,  phase-3-task-logs.md , deleted scratch files) were left uncommitted.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ TASK P3-P2: Define and prepare the System-1-only baseline kernels that every Phase 3 result is compared against. Prepare only; do not push.
+
+ Done — prepared and committed locally ( 3d373ff ), nothing pushed. Summary:
+
+ Kernel set (all: 19 games × 120 s,  --no-serve ,  --demo-video ,  --harness-input gga-testbed , RTX Pro 6000)
+
+ ┌──────────────┬─────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ kernel       │ id                          │ extra env (all share  GGA_IMAGE_MAX_SIDE=512 GGA_SEED=0 GGA_WARMUP=1 )                           │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-base │  dilipbdilipb/tb-drex-base  │  GGA_MAX_OPTIONS=255 GGA_ANTIREPEAT=0 GGA_RECOVERY=0 GGA_PRUNE=0                                 │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-new  │  dilipbdilipb/tb-drex-new   │ same +  GGA_ANTIREPEAT=1                                                                         │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-rec  │  dilipbdilipb/tb-drex-rec   │ same as new +  GGA_RECOVERY=1 GGA_CLICK_FLOOR=24                                                 │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-gemma     │  dilipbdilipb/tb-gemma      │ unchanged Gemma starter notebook ( gga-replay-gemma.ipynb ,  REPLY_SECONDS=1.25 ,  MINUTES=2.0 ) │
+ └──────────────┴─────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ Verified in the built notebooks: env lines are baked into the package cell as  os.environ[...]  assignments, game list = all 19 names from  kaggle/tb_games.txt ,  game.initialize({'minutes': 2.0})  (=120 s). No serve cell in any of the
+ four ( --no-serve  / no  GGAInferenceServer ) — they are test kernels, never submit them.  dataset_sources: ["dilipbdilipb/gga-testbed"]  on all; model sources unchanged (drex-max for the three, gemma-4-31b-qat for tb-gemma). P3-P1 is
+ merged ( ec25079 ), so  tb-drex-rec  is not blocked; the script still prints a "BLOCKED on P3-P1" warning if  GGA_CLICK_FLOOR  ever disappears from  config.py .  tb-drex-prune  is commented out of the default build.
+
+ Dataset
+
+  kaggle/tb_dataset/  did not exist — rebuilt via  scripts/package_testbed.py :  gga-testbed/  = 717 files, 59 MB, 19 games +  dataset-metadata.json  (private,  dilipbdilipb/gga-testbed ). Licences recorded in  kaggle/tb_dataset/LICENSE
+ S.md  (all MIT/BSD/WTFPL/GPLv3 or original). Did not run  kaggle datasets create . Added  kaggle/tb_dataset/gga-testbed/  to  .gitignore  (payload is generated; only  LICENSES.md  is committed).
+
+ Runtime estimate
+
+ 19 × 120 s = 38 min game-time per kernel + setup/model load (~5–10 min) + per-step inference overhead. Wall-clock realistically ~1–2 h — comfortably inside Kaggle's session limit; no split needed.
+
+ Commands for you to run, in order
+
+ 
+   kaggle datasets create -p kaggle/tb_dataset/gga-testbed --dir-mode zip
+ 
+   DIRS="kaggle/tb-drex-base_push kaggle/tb-drex-new_push kaggle/tb-gemma_push kaggle/tb-drex-rec_push" \
+     bash scripts/push_pending.sh
+ 
+
+  push_pending.sh  respects the two-GPU in-flight cap: it pushes all four, retries the ones that fail every 150 s (up to 80 rounds) until all succeed. Individual pushes if you prefer one at a time:  kaggle kernels push -p kaggle/tb-drex-
+ base_push  (etc.).
+
+  experiments/log.csv  got four "prepared, not pushed" rows and  TASKS.md  now lists the  {base,new,rec}  set with the rebuilt dataset noted.
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Summary of Task P3-A0a:
+
+Done.
+
+Scripts
+
+   •  scripts/capture_menu_frames.py  —  --root {dataset,testbed}  selects the harness root (the  gga  package resolves per-root, one root per process). Saves  <game>_t0.jpg , optional  --after-secs N  idle frames, and  --rollout-secs/--
+     rollout-every  random key+click rollouts that end with an  rlast  frame guessed as  defeat . Prints viewport + controls per game and upserts  manifest.json .
+   •  scripts/extract_video_frames.py  — ffmpeg frame extraction (PATH → Playwright cache fallback, verified:  ffmpeg-win64.exe  found) plus  --existing DIR  registration of pre-existing frames.
+   •  tests/test_capture_menu_frames.py  — subprocess capture of  tb_2048 , asserts non-empty JPEG at the  games.json  viewport; skips without Chromium. Passes (18 s).
+
+ Frame set ( experiments/menu_frames/ , 68 JPEGs, 7.3 MB, native size):  manifest.json  has 68 entries, no orphans/missing.
+
+   • source: testbed 58, public 6, existing 4
+   • kind (guesses for labeling): menu 27, unknown 33, defeat 8
+
+ Coverage notes
+
+   • All 19  tb_*  games + all 4 public games captured at t0;  --after-secs 2  kept only where the frame actually changed (9 pixel-identical t2s dropped).
+   • Defeat rollouts run on 8 games (snake, breakout, pong, lanedef, arena, gauntlet, outrun, asteroids). Skipped the rest — chess/tetris/2048/hextris/boulderdash/platformers/delta/roulette/roguelike/pacman don't reach a scripted game-
+     over within a feasible window.  rlast  frames are labeled  defeat  as guesses only — no score readers ship in  testbed/gga , so defeat couldn't be verified mechanically.
+   •  cavebots_floor : registered the first frame of each of the 4 run dirs (they turned out pixel-identical to each other and to  cavebots_t0 ; kept for provenance).
+   • Videos: no  .webm  files exist anywhere on disk ( dataset/runs ,  testbed/runs  absent), so video extraction was skipped — the script is ready when replays land.
+
+ Git: 7.3 MB < 15 MB → committed as  779a647  "Phase-3 A0a: menu frame capture scripts and manifest" (61→72 files after the trim/amend). Pre-existing unrelated dirty files ( err.txt ,  nul , phase docs) were left unstaged.
+ ---------------------------------------------------------------------------------------------------------------------------------------------
+  TASK P3-A0b: Make labeling 20-30 menu frames fast and checkable. Local only.
+
+  Done. All 64 tests pass and the work is committed as  bd49442 .
+
+ What was created
+
+   •  scripts/make_label_sheets.py  — for each of the 68 manifest frames, writes a grid-overlay copy to  experiments/menu_
+     frames/sheets/  (semi-transparent red lines every 10%, yellow  0.0 – 1.0  tick labels on all four edges) plus 12
+     contact sheets of 6 frames each under  sheets/contact/ .  --init-labels  writes  labels.json .
+   •  experiments/menu_frames/labels.json  — all 68 frames pre-filled  {"needs": "unknown"} ; no boxes guessed. Frames
+     from the 4 public games carry  "note": "public game; button position unknown" .
+   •  scripts/validate_labels.py  — checks manifest coverage,  needs ∈ {click, key, none, unknown} , box ordering/0-1
+     bounds, area ∈ [0.2%, 40%],  key  required when  needs=key ; renders every frame into  experiments/menu_frames/checke
+     d/  with the box drawn in red; prints per-needs counts and the unknown list; exits 1 on errors.
+   •  tests/test_validate_labels.py  — 13 tests covering valid/inverted/out-of-range/degenerate boxes, bad shapes, missing
+     box / key , missing and extra frames, render output, and that the shipped  labels.json  covers the manifest.
+   •  .gitignore  —  sheets/  and  checked/  are ignored as regenerable artifacts (the scripts rebuild them in seconds).
+
+ Usage
+
+ 
+   python scripts/make_label_sheets.py            # rebuild sheets
+   python scripts/validate_labels.py              # validate + render checked/
+ 
+
+ Still unknown — the 4 public games (9 frames):  asteroid_capitalist_t0/t2 ,  blarglike_t0/t2 ,  cavebots_t0 ,  off_line_t
+ 0 , plus the 4  cavebots_floor_*  frames. Everything else is also  unknown  pending your hand-labeling — the validator's
+ unknown list prints all 68.
+
+ ---------------------------------------------------------------------------------------------------------------------------------------------
+
+## P3-A0c — Grounding-eval kernel and scorer (gate G1) [ DONE 10th December 2026 2010 IST]
+
+Implemented and locally committed as 5bb8652 — Phase-3 A0c: grounding eval kernel, frame dataset packager, scorer. No Kaggle upload or push was run.
+
+Added the prerequisite-gated kernel builder, which reuses the starter’s Gemma setup cell and embeds B1 planner source unchanged: build_grounding_eval.py.
+Added the frame dataset packager: package_menu_frames.py. It prepared menu_frames_dataset locally; that generated folder is ignored by Git.
+Added the scorer with click tolerance, sweep ranks, key accuracy, per-genre/game summaries, G1 verdict, and display-only --model-name: score_grounding.py.
+Added focused tests: test_score_grounding.py, test_build_grounding_eval.py, and test_package_menu_frames.py.
+Verification: 20 targeted tests passed. The kernel folder could not yet be generated: src/gga_agent/planner.py is absent, and all 68 current labels are unknown. The builder stops explicitly until B1 and labeled A0b frames are available. Existing unrelated worktree changes were left untouched.
+
+Commands to run once those prerequisites are ready:
+
+Implemented and locally committed as 5bb8652 — Phase-3 A0c: grounding eval kernel, frame dataset packager, scorer. No Kaggle upload or push was run.
+
+Added the prerequisite-gated kernel builder, which reuses the starter’s Gemma setup cell and embeds B1 planner source unchanged: build_grounding_eval.py.
+Added the frame dataset packager: package_menu_frames.py. It prepared menu_frames_dataset locally; that generated folder is ignored by Git.
+Added the scorer with click tolerance, sweep ranks, key accuracy, per-genre/game summaries, G1 verdict, and display-only --model-name: score_grounding.py.
+Added focused tests: test_score_grounding.py, test_build_grounding_eval.py, and test_package_menu_frames.py.
+Verification: 20 targeted tests passed. The kernel folder could not yet be generated: src/gga_agent/planner.py is absent, and all 68 current labels are unknown. The builder stops explicitly until B1 and labeled A0b frames are available. Existing unrelated worktree changes were left untouched.
+
+Commands to run once those prerequisites are ready:
+``` bash
+  python scripts/package_menu_frames.py
+  kaggle datasets create -p kaggle/menu_frames_dataset --dir-mode zip
+  python kaggle/build_grounding_eval.py
+  kaggle kernels push -p kaggle/grounding_eval_push
+  kaggle kernels status dilipbdilipb/gga-grounding-eval
+  kaggle kernels output dilipbdilipb/gga-grounding-eval -p kout_grounding
+```
+
+For a later model comparison, label the scorer output with --model-name, e.g. python scripts/score_grounding.py grounding_results.json labels.json --model-name small-vlm.
+
+
++837
+-0
+
+For a later model comparison, label the scorer output with --model-name, e.g. python scripts/score_grounding.py grounding_results.json labels.json --model-name small-vlm.
+
+
++837
+-0
+
+---------------------------------------------------------------------------------------------------------------
+P3-B1 — Planner module, config, thread-safe telemetry[ In Progress 10th December 2122 IST]
+
+Post completion of this task 
+P3-B1 is implemented and committed locally as 015f9c3 (Phase-3 B1: planner module, config flags, thread-safe telemetry). Nothing was pushed.
+
+Added planner config flags in config.py, with planner activation off by default.
+Added planner.py: card parsing and coordinate normalization, lazy-import Gemma backend, fake backend, and a background planner thread with per-game call limits, duplicate-request coalescing, TTL/consumption checks, bad-coordinate filtering, stale-result dropping, and OOM disablement.
+Made writes thread-safe in telemetry.py.
+Added focused coverage in test_planner.py.
+Tests: The full suite passed: 85 passed. make is unavailable in this Windows environment, so I ran its equivalent directly: python -m pytest -q tests.
+
+The A0c builder can now find B1’s planner, but A0c still cannot run until the 68 unknown frames are labeled. Pre-existing unrelated worktree changes remain untouched.
+Commands to run once those prerequisites are ready:
+``` bash
+  python scripts/package_menu_frames.py
+  kaggle datasets create -p kaggle/menu_frames_dataset --dir-mode zip
+  python kaggle/build_grounding_eval.py
+  kaggle kernels push -p kaggle/grounding_eval_push
+  kaggle kernels status dilipbdilipb/gga-grounding-eval
+  kaggle kernels output dilipbdilipb/gga-grounding-eval -p kout_grounding
+```

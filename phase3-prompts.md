@@ -47,8 +47,7 @@ Gates: **G1** grounding hit rate ≥ 70 % and better than sweep rank; **G2** bot
 
 ---
 
-## P3-P0 — Read pending scores, verify notebooks
-
+## P3-P0 — Read pending scores, verify notebooks [Done 10th Dec 2026 10AM IST]
 ````
 TASK P3-P0: Establish the facts about the two submissions made 2026-12-08 and about every submission notebook. Report-and-record only: no code changes under src/.
 
@@ -67,7 +66,7 @@ STEPS
 CONSTRAINTS: read-only Kaggle commands only. Commit message: "Phase-3 P0: submission scores and notebook audit".
 ````
 
-## P3-P1 — Restructure MenuRecovery
+## P3-P1 — Restructure MenuRecovery [Done 10th Dec 2026 1500 IST]
 
 ````
 TASK P3-P1: Fix MenuRecovery (src/gga_agent/guard.py, wired in src/gga_agent/agent.py) so GGA_RECOVERY=1 stops hijacking control. Flag stays default OFF.
@@ -99,7 +98,7 @@ DOCS: docs/phase2-findings.md decision-log entry (what changed, thresholds); TAS
 Commit message: "Phase-3 P1: restructure MenuRecovery (budget, mouse-only sweep, interleave, source telemetry)".
 ````
 
-## P3-P2 — Baseline testbed kernels
+## P3-P2 — Baseline testbed kernels[DONE 10th December 2026  15:15 IST ]
 
 ````
 TASK P3-P2: Define and prepare the System-1-only baseline kernels that every Phase 3 result is compared against. Prepare only; do not push.
@@ -126,7 +125,49 @@ STEPS
 Commit message: "Phase-3 P2: baseline testbed kernels (base/new/rec/gemma)".
 ````
 
-## P3-A0a — Capture menu frames
+Kernel set (all: 19 games × 120 s,  --no-serve ,  --demo-video ,  --harness-input gga-testbed , RTX Pro 6000)
+
+ ┌──────────────┬─────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ kernel       │ id                          │ extra env (all share  GGA_IMAGE_MAX_SIDE=512 GGA_SEED=0 GGA_WARMUP=1 )                           │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-base │  dilipbdilipb/tb-drex-base  │  GGA_MAX_OPTIONS=255 GGA_ANTIREPEAT=0 GGA_RECOVERY=0 GGA_PRUNE=0                                 │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-new  │  dilipbdilipb/tb-drex-new   │ same +  GGA_ANTIREPEAT=1                                                                         │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-drex-rec  │  dilipbdilipb/tb-drex-rec   │ same as new +  GGA_RECOVERY=1 GGA_CLICK_FLOOR=24                                                 │
+ ├──────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ tb-gemma     │  dilipbdilipb/tb-gemma      │ unchanged Gemma starter notebook ( gga-replay-gemma.ipynb ,  REPLY_SECONDS=1.25 ,  MINUTES=2.0 ) │
+ └──────────────┴─────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ Verified in the built notebooks: env lines are baked into the package cell as  os.environ[...]  assignments, game list = all 19 names from  kaggle/tb_games.txt ,  game.initialize({'minutes': 2.0})  (=120 s). No serve cell in any of the
+ four ( --no-serve  / no  GGAInferenceServer ) — they are test kernels, never submit them.  dataset_sources: ["dilipbdilipb/gga-testbed"]  on all; model sources unchanged (drex-max for the three, gemma-4-31b-qat for tb-gemma). P3-P1 is
+ merged ( ec25079 ), so  tb-drex-rec  is not blocked; the script still prints a "BLOCKED on P3-P1" warning if  GGA_CLICK_FLOOR  ever disappears from  config.py .  tb-drex-prune  is commented out of the default build.
+
+ Dataset
+
+  kaggle/tb_dataset/  did not exist — rebuilt via  scripts/package_testbed.py :  gga-testbed/  = 717 files, 59 MB, 19 games +  dataset-metadata.json  (private,  dilipbdilipb/gga-testbed ). Licences recorded in  kaggle/tb_dataset/LICENSE
+ S.md  (all MIT/BSD/WTFPL/GPLv3 or original). Did not run  kaggle datasets create . Added  kaggle/tb_dataset/gga-testbed/  to  .gitignore  (payload is generated; only  LICENSES.md  is committed).
+
+ Runtime estimate
+
+ 19 × 120 s = 38 min game-time per kernel + setup/model load (~5–10 min) + per-step inference overhead. Wall-clock realistically ~1–2 h — comfortably inside Kaggle's session limit; no split needed.
+
+ Commands for you to run, in order
+
+ 
+   kaggle datasets create -p kaggle/tb_dataset/gga-testbed --dir-mode zip
+ 
+   DIRS="kaggle/tb-drex-base_push kaggle/tb-drex-new_push kaggle/tb-gemma_push kaggle/tb-drex-rec_push" \
+     bash scripts/push_pending.sh
+ 
+
+  push_pending.sh  respects the two-GPU in-flight cap: it pushes all four, retries the ones that fail every 150 s (up to 80 rounds) until all succeed. Individual pushes if you prefer one at a time:  kaggle kernels push -p kaggle/tb-drex-
+ base_push  (etc.).
+
+  experiments/log.csv  got four "prepared, not pushed" rows and  TASKS.md  now lists the  {base,new,rec}  set with the rebuilt dataset noted.
+  
+
+## P3-A0a — Capture menu frames[Done 10th December 2026 1900 IST]
 
 ````
 TASK P3-A0a: Build the frame set for the menu-grounding eval (gate G1). Local only, no GPU.
@@ -146,7 +187,7 @@ TESTS: a small pytest that runs the capture on one testbed game and asserts a no
 Commit message: "Phase-3 A0a: menu frame capture scripts and manifest".
 ````
 
-## P3-A0b — Labeling helpers
+## P3-A0b — Labeling helpers [ Done 10th December 2026 2000 IST]
 
 ````
 TASK P3-A0b: Make labeling 20-30 menu frames fast and checkable. Local only.
@@ -163,7 +204,7 @@ TESTS: pytest for validate_labels on a small synthetic labels.json (valid, inver
 Commit message: "Phase-3 A0b: labeling sheets and validator".
 ````
 
-## P3-A0c — Grounding-eval kernel and scorer (gate G1)
+## P3-A0c — Grounding-eval kernel and scorer (gate G1) [ DONE 10th December 2026 2010 IST]
 
 ````
 TASK P3-A0c: Build the Kaggle kernel that measures how often a VLM points inside the correct button, plus the local scorer. Prepare only; do not push. Depends on A0b labels and on B1 (planner parse_card and RULES prompt).
@@ -184,7 +225,7 @@ Also support a second backend later: scripts must take --model-name only for lab
 Commit message: "Phase-3 A0c: grounding eval kernel, frame dataset packager, scorer".
 ````
 
-## P3-B1 — Planner module, config, thread-safe telemetry
+## P3-B1 — Planner module, config, thread-safe telemetry[ In Progress 10th December 2122 IST]
 
 ````
 TASK P3-B1: Add the async planner building blocks. No agent wiring yet (that is P3-B2). No GPU needed.
