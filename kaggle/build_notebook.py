@@ -23,8 +23,18 @@ ap.add_argument('--reply-seconds', type=float, default=0.0)
 ap.add_argument('--game', default='off_line', help='comma-separated game names for the demo cell')
 ap.add_argument('--env', action='append', default=[], metavar='KEY=VALUE',
                 help='force an env var before package import (repeatable); beats setdefault defaults')
-ap.add_argument('--setup-variant', choices=['base', 'drex8bit', 'drexcompile'], default='base',
-                help='patch the setup cell model construction (Phase 2 W4 levers L2/L3)')
+ap.add_argument('--setup-variant', choices=['base', 'drex8bit', 'drexcompile', 'planner'], default='base',
+                help='patch setup model construction (Phase 2 levers or the Phase 3 planner loader)')
+ap.add_argument('--planner-dequant', type=int, choices=[0, 1], default=0,
+                help='dequantize the planner weights to bf16 (planner setup variant only)')
+ap.add_argument('--planner-remove-dispatch', type=int, choices=[0, 1], default=1,
+                help='remove compressed-tensors dispatch after load (planner setup variant only)')
+ap.add_argument('--planner-backend', choices=['gemma', 'os-atlas'], default='gemma',
+                help='planner loader to use with the planner setup variant')
+ap.add_argument('--extra-cell', action='append', default=[], metavar='FILE',
+                help='append a Python cell after the package cell (repeatable)')
+ap.add_argument('--output', type=Path, default=HERE / 'out' / 'gga_submission.ipynb',
+                help='notebook output path (default: kaggle/out/gga_submission.ipynb)')
 ap.add_argument('--harness-input', default=None, metavar='DATASET_SLUG',
                 help='point the harness root at /kaggle/input/<slug> instead of rglob discovery '
                      '(testbed kernels: the gga-testbed dataset ships its own gga/ + assets/ + games.json)')
@@ -71,9 +81,162 @@ _VARIANTS = {
     'drexcompile': _MODEL_LINE + '        import torch\n'
                                 '        model.backbone = torch.compile(model.backbone, dynamic=True)\n',
 }
-if a.setup_variant != 'base':
+if a.setup_variant in {'drex8bit', 'drexcompile'}:
     assert setup.count(_MODEL_LINE) == 1, 'setup cell model-load line not found verbatim'
     setup = setup.replace(_MODEL_LINE, _VARIANTS[a.setup_variant])
+
+_PLANNER_ANCHOR = '    bar.n = 97\n'
+
+
+def planner_block(dequant, remove_dispatch, backend='gemma'):
+    if backend == 'os-atlas':
+        return '''    planner_model = planner_processor = None
+    planner_status = {
+        'schema_version': 1,
+        'ok': False,
+        'stage': 'planner_load',
+        'failure_stage': None,
+        'error_type': None,
+        'error': None,
+        'free_vram_gb': None,
+        'used_vram_gb': None,
+        'total_vram_gb': None,
+        'setup_wall_s': None,
+    }
+    _p3_planner_stage = 'find_weights'
+    try:
+        import json as _p3_json
+        import torch as _p3_torch
+
+        _p3_candidates = []
+        for _p3_index in Path('/kaggle/input').rglob('model.safetensors.index.json'):
+            _p3_config_path = _p3_index.parent / 'config.json'
+            if not _p3_config_path.is_file():
+                continue
+            _p3_config = _p3_json.loads(_p3_config_path.read_text(encoding='utf-8'))
+            if (_p3_config.get('model_type') == 'qwen2_vl'
+                    and 'Qwen2VLForConditionalGeneration' in _p3_config.get('architectures', [])):
+                _p3_candidates.append(_p3_index.parent)
+        if len(_p3_candidates) != 1:
+            raise FileNotFoundError(
+                f"Expected exactly one attached OS-Atlas Qwen2-VL checkpoint; found: {_p3_candidates}")
+        gw = _p3_candidates[0]
+
+        _p3_planner_stage = 'load_processor'
+        from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
+        planner_processor = AutoProcessor.from_pretrained(gw, local_files_only=True)
+
+        _p3_planner_stage = 'load_model'
+        with contextlib.redirect_stderr(io.StringIO()):
+            planner_model = Qwen2VLForConditionalGeneration.from_pretrained(
+                gw, dtype=_p3_torch.bfloat16, device_map='cuda', local_files_only=True)
+        planner_status['ok'] = True
+        planner_status['stage'] = 'complete'
+    except Exception as _p3_exc:
+        planner_model = planner_processor = None
+        planner_status['failure_stage'] = _p3_planner_stage
+        planner_status['error_type'] = type(_p3_exc).__name__
+        planner_status['error'] = str(_p3_exc)
+        print(f"Planner load failed at {_p3_planner_stage}: {type(_p3_exc).__name__}: {_p3_exc}",
+              flush=True)
+    finally:
+        planner_status['setup_wall_s'] = round(_p3_time.perf_counter() - _t_setup0, 3)
+        try:
+            _p3_free, _p3_total = _p3_torch.cuda.mem_get_info()
+            planner_status['free_vram_gb'] = round(_p3_free / 2**30, 3)
+            planner_status['total_vram_gb'] = round(_p3_total / 2**30, 3)
+            planner_status['used_vram_gb'] = round((_p3_total - _p3_free) / 2**30, 3)
+        except Exception as _p3_mem_exc:
+            planner_status['memory_error'] = (
+                f"{type(_p3_mem_exc).__name__}: {_p3_mem_exc}")
+        _p3_status_path = Path('/kaggle/working/planner_status.json')
+        _p3_status_path.write_text(_p3_json.dumps(planner_status, indent=2), encoding='utf-8')
+        print('planner_status:', _p3_json.dumps(planner_status, sort_keys=True), flush=True)
+'''
+    return f'''    planner_model = planner_processor = None
+    planner_status = {{
+        'schema_version': 1,
+        'ok': False,
+        'stage': 'planner_load',
+        'failure_stage': None,
+        'error_type': None,
+        'error': None,
+        'free_vram_gb': None,
+        'used_vram_gb': None,
+        'total_vram_gb': None,
+        'setup_wall_s': None,
+    }}
+    _p3_planner_stage = 'install_dependencies'
+    try:
+        import json as _p3_json
+        import torch as _p3_torch
+        subprocess.run(
+            [sys.executable, '-m', 'pip', 'install', '-q', '--no-index',
+             '--find-links', f'{{kit}}/wheels', 'compressed-tensors'],
+            check=True,
+        )
+
+        _p3_planner_stage = 'find_weights'
+        gw = next(root.rglob('gemma-4-31b-it-qat-w4a16-ct/*/model.safetensors')).parent
+        _p3_fd = os.open(gw / 'model.safetensors', os.O_RDONLY)
+        try:
+            _p3_offsets = range(0, os.fstat(_p3_fd).st_size, PIECE)
+
+            def _p3_read_piece(offset):
+                os.pread(_p3_fd, PIECE, offset)
+
+            _p3_planner_stage = 'pre_read_weights'
+            with ThreadPoolExecutor(16) as _p3_pool:
+                _p3_reads = _p3_pool.map(_p3_read_piece, _p3_offsets)
+                from compressed_tensors.offload import remove_dispatch
+                from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
+                planner_processor = AutoProcessor.from_pretrained(gw)
+                list(_p3_reads)
+        finally:
+            os.close(_p3_fd)
+
+        _p3_planner_stage = 'load_model'
+        _p3_config = AutoConfig.from_pretrained(gw)
+        _p3_config.quantization_config['dequantize'] = bool({dequant})
+        with contextlib.redirect_stderr(io.StringIO()):
+            planner_model = AutoModelForImageTextToText.from_pretrained(
+                gw, config=_p3_config, dtype=_p3_torch.bfloat16, device_map='cuda')
+        if {remove_dispatch}:
+            _p3_planner_stage = 'remove_dispatch'
+            remove_dispatch(planner_model)
+        planner_status['ok'] = True
+        planner_status['stage'] = 'complete'
+    except Exception as _p3_exc:
+        planner_model = planner_processor = None
+        planner_status['failure_stage'] = _p3_planner_stage
+        planner_status['error_type'] = type(_p3_exc).__name__
+        planner_status['error'] = str(_p3_exc)
+        print(f"Planner load failed at {{_p3_planner_stage}}: {{type(_p3_exc).__name__}}: {{_p3_exc}}",
+              flush=True)
+    finally:
+        planner_status['setup_wall_s'] = round(_p3_time.perf_counter() - _t_setup0, 3)
+        try:
+            _p3_free, _p3_total = _p3_torch.cuda.mem_get_info()
+            planner_status['free_vram_gb'] = round(_p3_free / 2**30, 3)
+            planner_status['total_vram_gb'] = round(_p3_total / 2**30, 3)
+            planner_status['used_vram_gb'] = round((_p3_total - _p3_free) / 2**30, 3)
+        except Exception as _p3_mem_exc:
+            planner_status['memory_error'] = (
+                f"{{type(_p3_mem_exc).__name__}}: {{_p3_mem_exc}}")
+        _p3_status_path = Path('/kaggle/working/planner_status.json')
+        _p3_status_path.write_text(_p3_json.dumps(planner_status, indent=2), encoding='utf-8')
+        print('planner_status:', _p3_json.dumps(planner_status, sort_keys=True), flush=True)
+'''
+
+if a.setup_variant == 'planner':
+    if setup.count(_PLANNER_ANCHOR) != 1:
+        raise ValueError('planner setup anchor must occur exactly once')
+    setup = (
+        'import time as _p3_time\n'
+        '_t_setup0 = _p3_time.perf_counter()\n'
+        + setup.replace(_PLANNER_ANCHOR, planner_block(
+            a.planner_dequant, a.planner_remove_dispatch, a.planner_backend) + _PLANNER_ANCHOR)
+    )
 
 _HARNESS_LINE = "harness = next(root.rglob('gga/protocol.py')).parents[1]"
 if a.harness_input:
@@ -147,12 +310,17 @@ def cell(kind, text):
 
 cells = [cell('markdown', '# GGA submission: Drex Max + gga_agent package\nBuilt by kaggle/build_notebook.py. Edit the package, not this notebook.'),
          cell('code', setup), cell('code', package_cell)]
+for extra_path in a.extra_cell:
+    path = Path(extra_path)
+    if not path.is_file():
+        ap.error(f'--extra-cell file does not exist: {extra_path}')
+    cells.append(cell('code', path.read_text(encoding='utf-8')))
 if a.demo_seconds > 0:
     cells.append(cell('code', demo_cell))
 if not a.no_serve:
     cells.append(cell('code', serve_cell))
-out = HERE / 'out'
-out.mkdir(exist_ok=True)
+out = a.output
+out.parent.mkdir(parents=True, exist_ok=True)
 nb = {'cells': cells, 'metadata': nb_in.get('metadata', {}), 'nbformat': 4, 'nbformat_minor': nb_in.get('nbformat_minor', 5)}
-(out / 'gga_submission.ipynb').write_text(json.dumps(nb, indent=1))
-print('wrote', out / 'gga_submission.ipynb', f'({len(files)} package files, demo={a.demo_seconds}s)')
+out.write_text(json.dumps(nb, indent=1))
+print('wrote', out, f'({len(files)} package files, demo={a.demo_seconds}s)')
