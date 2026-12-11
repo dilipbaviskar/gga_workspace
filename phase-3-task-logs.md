@@ -486,6 +486,15 @@ Scripts
  0 , plus the 4  cavebots_floor_*  frames. Everything else is also  unknown  pending your hand-labeling — the validator's
  unknown list prints all 68.
 
+
+ Implemented and committed as bf687dd — Phase-3 A0b2: automatic menu frame labelling. No push or submission was made.
+
+The run labeled 68 frames: 4 high, 12 medium, 52 review. 35 remain unknown where the allowed signals provided no usable label; review reasons and contact sheets are in auto_label_report.md and checked/.
+Lane Defense and Arena accuracy checks passed (IoU 0.632 and 0.803); tb_roguelike is needs=key. Cavebots’ requested point check was false. Public results and per-game timings are in the report; the longest run was 212.82 seconds.
+Validation passed with no schema or coverage errors. Focused tests: 24 passed, 1 skipped (Tesseract was unavailable).
+The pipeline is in auto_label_frames.py; updated labels are in labels.json.
+Pre-existing unrelated staged changes were left untouched.
+
  ---------------------------------------------------------------------------------------------------------------------------------------------
 
 ## P3-A0c — Grounding-eval kernel and scorer (gate G1) [ DONE 10th December 2026 2010 IST]
