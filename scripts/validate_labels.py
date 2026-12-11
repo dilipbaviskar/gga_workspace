@@ -2,10 +2,11 @@
 
 Checks every entry against the manifest:
   * every manifest frame has a labels.json entry (and vice versa)
-  * needs is one of click / key / none / unknown
+  * needs is one of click / click_anywhere / key / none / unknown
   * needs=click requires a box; needs=key requires a key
   * box is [x0, y0, x1, y1] in 0-1 fractions, ordered, with area between
     0.2 % and 40 % of the frame
+  * optional effective_box, sources, and confidence fields are valid
 
 Every frame is rendered into <out>/checked/ with its labelled box drawn on
 top (frames without a box are copied unchanged) so labels can be eyeballed.
@@ -27,7 +28,8 @@ DEFAULT_DIR = _ROOT / 'experiments' / 'menu_frames'
 MANIFEST = 'manifest.json'
 LABELS = 'labels.json'
 
-NEEDS = {'click', 'key', 'none', 'unknown'}
+NEEDS = {'click', 'click_anywhere', 'key', 'none', 'unknown'}
+CONFIDENCE = {'high', 'medium', 'review'}
 MIN_AREA = 0.002    # 0.2 % of the frame
 MAX_AREA = 0.40     # 40 % of the frame
 BOX_RGBA = (255, 40, 40)
@@ -43,32 +45,44 @@ def check_entry(name: str, entry: dict) -> list[str]:
     if not isinstance(entry, dict):
         return [f'{name}: entry is not an object']
     needs = entry.get('needs')
-    if needs not in NEEDS:
+    if not isinstance(needs, str) or needs not in NEEDS:
         errors.append(f'{name}: needs must be one of {sorted(NEEDS)}, got {needs!r}')
+    confidence = entry.get('confidence')
     box = entry.get('box')
     if box is not None:
-        errors += check_box(name, box)
-    if needs == 'click' and box is None:
+        min_area = 0.0 if isinstance(entry.get('sources'), dict) else MIN_AREA
+        errors += check_box(name, box, min_area=min_area)
+    effective_box = entry.get('effective_box')
+    if effective_box is not None:
+        errors += check_box(name, effective_box, max_area=1.0,
+                            min_area=0.0, field='effective_box')
+    if needs == 'click' and box is None and effective_box is None and confidence != 'review':
         errors.append(f'{name}: needs=click requires a box')
     if needs == 'key' and not entry.get('key'):
         errors.append(f'{name}: needs=key requires a "key"')
+    if confidence is not None and (
+            not isinstance(confidence, str) or confidence not in CONFIDENCE):
+        errors.append(f'{name}: confidence must be one of {sorted(CONFIDENCE)}, got {confidence!r}')
+    if 'sources' in entry and not isinstance(entry['sources'], dict):
+        errors.append(f'{name}: sources must be an object')
     return errors
 
 
-def check_box(name: str, box) -> list[str]:
+def check_box(name: str, box, max_area: float = MAX_AREA,
+              min_area: float = MIN_AREA, field: str = 'box') -> list[str]:
     """Validate a [x0, y0, x1, y1] normalised box; return error strings."""
     errors = []
     if not (isinstance(box, (list, tuple)) and len(box) == 4
             and all(_is_num(v) for v in box)):
-        return [f'{name}: box must be [x0, y0, x1, y1] of 4 numbers, got {box!r}']
+        return [f'{name}: {field} must be [x0, y0, x1, y1] of 4 numbers, got {box!r}']
     x0, y0, x1, y1 = (float(v) for v in box)
     if not (0.0 <= x0 < x1 <= 1.0):
-        errors.append(f'{name}: box x-range {x0:.3f}..{x1:.3f} not ordered/inside 0-1')
+        errors.append(f'{name}: {field} x-range {x0:.3f}..{x1:.3f} not ordered/inside 0-1')
     if not (0.0 <= y0 < y1 <= 1.0):
-        errors.append(f'{name}: box y-range {y0:.3f}..{y1:.3f} not ordered/inside 0-1')
+        errors.append(f'{name}: {field} y-range {y0:.3f}..{y1:.3f} not ordered/inside 0-1')
     area = max(0.0, x1 - x0) * max(0.0, y1 - y0)
-    if not (MIN_AREA <= area <= MAX_AREA):
-        errors.append(f'{name}: box area {area:.4f} outside [{MIN_AREA}, {MAX_AREA}]')
+    if not (min_area <= area <= max_area):
+        errors.append(f'{name}: {field} area {area:.4f} outside [{min_area}, {max_area}]')
     return errors
 
 

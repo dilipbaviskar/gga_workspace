@@ -107,9 +107,10 @@ def score(results, labels: dict) -> dict:
 
     labeled = {
         filename: label for filename, label in labels.items()
-        if isinstance(label, dict) and label.get('needs') in {'click', 'key', 'none'}
+        if isinstance(label, dict) and label.get('needs') in {'click', 'click_anywhere', 'key', 'none'}
     }
-    click_files = [name for name, label in labeled.items() if label['needs'] == 'click']
+    click_files = [name for name, label in labeled.items()
+                   if label['needs'] in {'click', 'click_anywhere'}]
     key_files = [name for name, label in labeled.items() if label['needs'] == 'key']
 
     click_hits = 0
@@ -140,10 +141,11 @@ def score(results, labels: dict) -> dict:
         game_metrics = per_game[(genre, game)]
         genre_metrics = per_genre[genre]
 
-        if label['needs'] == 'click':
-            hit = parse_ok and _inside(card, label.get('box'))
+        if label['needs'] in {'click', 'click_anywhere'}:
+            target_box = label.get('effective_box') or label.get('box')
+            hit = parse_ok and _inside(card, target_box)
             click_hits += hit
-            rank = _sweep_rank(label.get('box'))
+            rank = _sweep_rank(target_box)
             if rank is not None:
                 click_ranks.append(rank)
                 sweep_24 += rank <= 24

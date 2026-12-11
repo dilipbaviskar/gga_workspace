@@ -14,6 +14,7 @@ OPENER = os.environ.get('GGA_OPENER', '1') == '1'        # Space, Enter, centre 
 STUCK_ENABLED = os.environ.get('GGA_STUCK', '1') == '1'
 STUCK_TURNS = _f('GGA_STUCK_TURNS', 6)                   # unchanged screens before recovery (1 turn = 200 ms min)
 STUCK_THRESHOLD = _f('GGA_STUCK_THRESHOLD', 1.0)         # mean abs pixel diff on 64x36 thumbnail
+CHANGE_EPS = _f('GGA_CHANGE_EPS', 3.0)                   # minimum frame-change threshold for effect probes
 MACROS = os.environ.get('GGA_MACROS', '1') == '1'        # timed sequence options (tap/burst) + skip while a program still runs
 MAX_OPTIONS = _f('GGA_MAX_OPTIONS', 255)                # cap on options sent to the policy; trims only the plain click grid first
 LABEL_STYLE = os.environ.get('GGA_LABEL_STYLE', 'full')  # full | compact (shorter option names for the model; internal names unchanged)

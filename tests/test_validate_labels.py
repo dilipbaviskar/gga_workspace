@@ -26,6 +26,9 @@ def test_valid_key_and_none_entries():
     assert errs_for({'needs': 'key', 'key': 'Space'}) == []
     assert errs_for({'needs': 'none'}) == []
     assert errs_for({'needs': 'unknown'}) == []
+    assert errs_for({'needs': 'click_anywhere'}) == []
+    assert errs_for({'needs': 'click', 'effective_box': [0.1, 0.1, 0.9, 0.9],
+                     'confidence': 'medium', 'sources': {}}) == []
 
 
 def test_inverted_box():
@@ -53,6 +56,17 @@ def test_box_area_bounds():
     assert errs_for({'box': [0.5, 0.5, 0.5, 0.6], 'needs': 'click'})
 
 
+def test_small_dom_box_is_allowed_only_with_new_source_metadata():
+    small_box = [0.1, 0.1, 0.11, 0.11]
+    assert errs_for({
+        'needs': 'click', 'box': small_box, 'confidence': 'medium',
+        'sources': {'dom': {'needs': 'click', 'box': small_box}},
+    }) == []
+    assert any('area' in error for error in errs_for({
+        'needs': 'click', 'box': small_box,
+    }))
+
+
 def test_bad_box_shape():
     for bad in ([0.1, 0.1, 0.5], 'nope', [0.1, 0.1, 0.5, 'x']):
         assert errs_for({'box': bad, 'needs': 'click'})
@@ -60,6 +74,7 @@ def test_bad_box_shape():
 
 def test_click_requires_box():
     assert any('requires a box' in m for m in errs_for({'needs': 'click'}))
+    assert errs_for({'needs': 'click', 'confidence': 'review'}) == []
 
 
 def test_key_requires_key():

@@ -82,3 +82,15 @@ def test_click_hit_uses_two_percent_box_tolerance():
         'parse_ok': True, 'latency_s': 0.1,
     }]}
     assert sg.score(results, labels)['click_hits'] == 1
+
+
+def test_effective_box_takes_precedence_over_visual_box():
+    labels = {'frame.jpg': {
+        'needs': 'click', 'box': [0.8, 0.8, 0.9, 0.9],
+        'effective_box': [0.2, 0.2, 0.4, 0.4],
+    }}
+    results = {'results': [{
+        'file': 'frame.jpg', 'parsed_card': {'x': 0.3, 'y': 0.3},
+        'parse_ok': True,
+    }]}
+    assert sg.score(results, labels)['click_hits'] == 1
