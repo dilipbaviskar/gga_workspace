@@ -55,7 +55,12 @@
   "needs": "click",
   "label": "Play",
   "key": null,
-  "box": null,
+  "box": [
+   0.421,
+   0.582,
+   0.579,
+   0.67
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -91,15 +96,19 @@
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high"
  },
  "asteroid_capitalist_t2.jpg": {
   "note": "Intro screen remains visible; centered PLAY button is still present.",
   "needs": "click",
   "label": "Play",
   "key": null,
-  "box": null,
+  "box": [
+   0.421,
+   0.582,
+   0.579,
+   0.67
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -135,8 +144,7 @@
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high"
  },
  "blarglike_t0.jpg": {
   "note": "Pixel-art title screen with the prompt Press Any Key to Begin.",
@@ -249,7 +257,12 @@
   "needs": "click",
   "label": "PLAY",
   "key": null,
-  "box": null,
+  "box": [
+   0.292,
+   0.318,
+   0.708,
+   0.429
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -286,8 +299,7 @@
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high"
  },
  "tb_boulderdash_t0.jpg": {
   "note": "Active Boulder Dash board with HUD and arrow-key control instructions.",
@@ -1222,7 +1234,12 @@
   "needs": "click",
   "label": "PLAY",
   "key": null,
-  "box": null,
+  "box": [
+   0.292,
+   0.318,
+   0.708,
+   0.429
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -1259,8 +1276,7 @@
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high"
  },
  "cavebots_floor_on_f_0000.2.jpg": {
   "note": "CaveBots menu with PLAY, SETTINGS, and CREDITS; PLAY is the top button.",
@@ -1357,7 +1373,12 @@
   "needs": "click",
   "label": "PLAY",
   "key": null,
-  "box": null,
+  "box": [
+   0.292,
+   0.318,
+   0.708,
+   0.429
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -1394,8 +1415,7 @@
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high"
  },
  "tb_snake_t0.jpg": {
   "note": "Snake menu shows New Game, Normal, High Scores, and Credits; arrow/Enter controls are noted.",

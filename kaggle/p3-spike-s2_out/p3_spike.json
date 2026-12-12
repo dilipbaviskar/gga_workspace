@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "variant": "p3-spike-s2",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "total_vram_gb": 94.971,
+  "free_vram_after_setup_gb": 22.654,
+  "used_vram_after_setup_gb": 72.317,
+  "drex_loaded": true,
+  "planner_loaded": true,
+  "planner_error_stage": "warmup",
+  "planner_error_type": "OutOfMemoryError",
+  "planner_error": "CUDA out of memory. Tried to allocate 442.00 MiB. GPU 0 has a total capacity of 94.97 GiB of which 65.62 MiB is free. Including non-PyTorch memory, this process has 94.90 GiB memory in use. Of the allocated memory 88.31 GiB is allocated by PyTorch, and 5.95 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "planner_warmup_ok": false,
+  "planner_call_s": null,
+  "planner_generated_tokens": null,
+  "planner_tokens_per_s": null,
+  "planner_output_prefix": null,
+  "drex_alone_median_s": 0.5652,
+  "drex_under_planner_median_s": null,
+  "drex_contention_ratio": null,
+  "vram_peak_allocated_gb": 88.683,
+  "setup_wall_s": 290.963,
+  "errors": [
+    {
+      "stage": "planner_warmup",
+      "error_type": "OutOfMemoryError",
+      "error": "CUDA out of memory. Tried to allocate 442.00 MiB. GPU 0 has a total capacity of 94.97 GiB of which 65.62 MiB is free. Including non-PyTorch memory, this process has 94.90 GiB memory in use. Of the allocated memory 88.31 GiB is allocated by PyTorch, and 5.95 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+    }
+  ],
+  "first_error_stage": "planner_warmup"
+}

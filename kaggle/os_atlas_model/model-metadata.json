@@ -1,0 +1,11 @@
+{
+  "ownerSlug": "dilipbdilipb",
+  "title": "OS-Atlas-Pro-7B",
+  "slug": "os-atlas-pro",
+  "licenseName": "Apache 2.0",
+  "subtitle": "OS-Atlas-Pro-7B GUI action model, mirrored from its public Hugging Face release.",
+  "isPrivate": false,
+  "description": "# OS-Atlas-Pro-7B\n\nPublic Kaggle mirror of [OS-Copilot/OS-Atlas-Pro-7B](https://huggingface.co/OS-Copilot/OS-Atlas-Pro-7B), pinned to revision `6c0135de0627db98533ac4b47ae71fa17cf21c48` for offline Kaggle kernel evaluation. The upstream model card identifies the weights as BF16 and the license as Apache 2.0.\n\nThe weights and tokenizer/processor files are included unchanged. See the upstream model card and OS-Atlas project for model details and usage.",
+  "publishTime": "",
+  "provenanceSources": "https://huggingface.co/OS-Copilot/OS-Atlas-Pro-7B/tree/6c0135de0627db98533ac4b47ae71fa17cf21c48"
+}

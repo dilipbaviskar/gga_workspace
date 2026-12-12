@@ -1,0 +1,14 @@
+{
+  "ownerSlug": "dilipbdilipb",
+  "modelSlug": "os-atlas-pro",
+  "instanceSlug": "os-atlas-pro-7b",
+  "framework": "Transformers",
+  "overview": "Upstream OS-Atlas-Pro-7B BF16 checkpoint for offline GUI action and Drex coexistence evaluation.",
+  "usage": "Load with `Qwen2VLForConditionalGeneration.from_pretrained(path, dtype=torch.bfloat16, device_map=\"cuda\", local_files_only=True)` and `AutoProcessor.from_pretrained(path, local_files_only=True)`. Upstream model: https://huggingface.co/OS-Copilot/OS-Atlas-Pro-7B . Source revision: `6c0135de0627db98533ac4b47ae71fa17cf21c48`.",
+  "licenseName": "Apache 2.0",
+  "fineTunable": false,
+  "trainingData": [],
+  "modelInstanceType": "ExternalVariant",
+  "baseModelInstanceId": 0,
+  "externalBaseModelUrl": "https://huggingface.co/OS-Copilot/OS-Atlas-Pro-7B"
+}

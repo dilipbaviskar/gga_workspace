@@ -488,6 +488,13 @@ Scripts
 
 
  Implemented and committed as bf687dd — Phase-3 A0b2: automatic menu frame labelling. No push or submission was made.
+ Implemented and committed as bf687dd — Phase-3 A0b2: automatic menu frame labelling. No push or submission was made.
+
+The run labeled 68 frames: 4 high, 12 medium, 52 review. 35 remain unknown where the allowed signals provided no usable label; review reasons and contact sheets are in auto_label_report.md and checked/.
+Lane Defense and Arena accuracy checks passed (IoU 0.632 and 0.803); tb_roguelike is needs=key. Cavebots’ requested point check was false. Public results and per-game timings are in the report; the longest run was 212.82 seconds.
+Validation passed with no schema or coverage errors. Focused tests: 24 passed, 1 skipped (Tesseract was unavailable).
+The pipeline is in auto_label_frames.py; updated labels are in labels.json.
+Pre-existing unrelated staged changes were left untouched.
 
 The run labeled 68 frames: 4 high, 12 medium, 52 review. 35 remain unknown where the allowed signals provided no usable label; review reasons and contact sheets are in auto_label_report.md and checked/.
 Lane Defense and Arena accuracy checks passed (IoU 0.632 and 0.803); tb_roguelike is needs=key. Cavebots’ requested point check was false. Public results and per-game timings are in the report; the longest run was 212.82 seconds.
@@ -561,6 +568,27 @@ Commands to run once those prerequisites are ready:
   kaggle kernels status dilipbdilipb/gga-grounding-eval
   kaggle kernels output dilipbdilipb/gga-grounding-eval -p kout_grounding
 ```
+------------------------------------------------------------------------------------------------------------
+
+11th December 2026 1200 IST Status
+Completed
+P3-P0 — score and notebook audit: completed and documented.
+P3-P1 — MenuRecovery restructure: implemented, tested, and committed. The logs note a residual recovery trigger during gameplay.
+P3-P2 — baseline kernels: prepared and committed; the logs say they were not pushed to Kaggle.
+P3-A0a — frame capture: 68 frames captured and registered.
+P3-A0b / A0b2 — labeling: validator and automatic labeling pipeline completed. The current labels contain 68 entries, but 35 are still unknown and 52 are marked for review; ground truth is therefore not fully finalized.
+P3-A0c — eval tooling: kernel builder, packager, and scorer are implemented. The Gemma grounding run completed with G1 FAIL; see the 2026-12-11 result below.
+P3-B1 — planner module: implemented and tested. Although phase3-prompts.md still marks it “In Progress,” the later task log says it was implemented and committed.
+The logs also record completed small-VLM candidate research in phase3-small-vlm-candidates.md; that is research, not the formal P3-A2 model decision.
+
+11th December 2026 — G1 dataset refresh and kernel run
+The previously published gga-menu-frames dataset was stale: its 68 labels were all needs=unknown. Rebuilt and published a new private dataset version from experiments/menu_frames/labels.json, then downloaded it to verify the SHA256 matches the current source (86bd806b1bf1f2fc5440a55d11904d0afd86cc858022f67c83f708139f69d1f5). Current labels: 24 click, 9 key, 35 unknown.
+Pushed gga-grounding-eval kernel v1 before discovering the stale dataset. The dataset was refreshed and verified against current labels, but kernel v2 then failed because `/kaggle/input/gga-menu-frames/labels.json` was absent. Updated `build_grounding_eval.py` to discover the mounted dataset from its labels/manifest files; focused tests passed (8). Kernel v3 completed. Scoring its output against the current labels gave 2/24 click hits (8.3%), 33/33 parse-ok, median/p95 latency 1.194/1.779 s, and 3/9 key hints correct (33.3%); G1 is FAIL (70% hit-rate threshold). Valid output is in the external staging directory `E:\kaggle-model-cache\gga-grounding-eval-out`. Do not treat v1/v2 as valid G1 measurements or infer OS-Atlas grounding quality from this Gemma result.
+
+11th December 2026 — OS-Atlas + Drex A1 preparation and run
+The official competition rules section 6 permits external models unless the host specifically prohibits them, subject to a reasonableness standard. OS-Atlas-Pro-7B is Apache-2.0 and publicly available. Kaggle searches found no existing model or dataset mirror, so a public `dilipbdilipb/os-atlas-pro` model listing was created. Its upstream snapshot is pinned to revision `6c0135de0627db98533ac4b47ae71fa17cf21c48`; all four shard SHA256 hashes matched the upstream files.
+The model variation upload completed as version 1 and reached `READY` (16,594,383,745 bytes). The candidate-specific, fail-soft Qwen2-VL loader/backend and combined A1 kernel folder were prepared locally; exact generated-token counting is recorded for the OS-Atlas backend.
+After the operator's explicit verify-then-run authorization, kernel `dilipbdilipb/p3-spike-os-atlas-drex` v1 was pushed with GPU enabled, internet disabled, the competition input, Drex, and OS-Atlas version 1. It completed on an NVIDIA RTX PRO 6000 Blackwell Server Edition. Both models loaded; post-setup free VRAM was 30.341 GiB of 94.971 GiB, setup took 326.646 s, planner warm-up passed, and the timed planner call was 0.181 s for 4 generated tokens (22.083 tokens/s). Drex-alone median was 0.5623 s; under planner load it was 1.0893 s (contention ratio 1.9372). `scripts/read_spike.py` classified G2 as FAIL only for `drex_contention` (>1.2); both-model load, VRAM, setup time, and planner latency passed. Output is in `kaggle/p3-spike-os-atlas-drex_out`; the run is a feasibility probe only, not a competition submission or a G1 grounding result. The first output-download attempt timed out on one non-result package file; retry retrieved both required JSON result files successfully.
 
 ## P3-A0c2 — OS-Atlas grounding evaluator [Prepared 12th December 2026]
 

@@ -1,19 +1,14 @@
 # Phase 3 — small VLM candidates for the planner (P3-A0c input)
 
-Date: 2026-12-09. Research only — nothing built, pushed or submitted.
+Last updated: 2026-12-11. OS-Atlas A1 feasibility run completed; it passed loading, headroom, setup-time, and planner-latency checks, but failed the Drex-contention criterion. G1 grounding remains unmeasured.
 
-## 0. Rules on external models — NOT fully verified
+## 0. Rules on external models — official page checked
 
-**The Kaggle rules page (`kaggle.com/competitions/generalist-gaming-agent/rules`) could not be fetched** — kaggle.com
-returns an empty/blocked page to non-browser fetches, and the kaggle CLI has no rules endpoint. Please paste the rules
-page text so the exact wording can be quoted. Until then:
-
-- Secondary summary (aicontest.info, checked 2026-11-25, not the official page): notebooks only, internet off,
-  RTX Pro 6000 96 GB, **"you may use free public external data and pretrained models"** and "external data and models
-  ... must meet reasonableness standards and cannot exclude others because of cost."
-- Working assumption for this doc: pretrained weights are allowed **provided they are attached to the notebook**
-  (Kaggle Models / Datasets), since internet is disabled. Whether *self-uploaded* weights to your own Kaggle
-  Models/Datasets count as "public" is **unverified — confirm against the rules text**.
+The official [competition rules, section 6](https://www.kaggle.com/competitions/generalist-gaming-agent/rules)
+state that external data and models are acceptable unless specifically prohibited by the host, subject to a
+reasonableness standard. The same section requires external data to be publicly accessible at no cost to participants
+or meet that standard. OS-Atlas-Pro-7B is published under Apache 2.0 at no cost; no model-specific prohibition was
+shown on the rules page. The offline kernel must attach the model files rather than depend on internet access.
 
 ## 1. Environment facts (from `gga-p3-env-probe`, COMPLETE — `kout_p3/probe_out/probe.json`)
 
@@ -44,7 +39,7 @@ found or page not checkable). "Transformers v5" = expected to load with plain `t
 | 2 | **Molmo-7B-D-0924** | `allenai/Molmo-7B-D-0924` | ~15.5 GB | Apache 2.0 | **verified family**: `allenai/molmo` (PyTorch v1); whether `7b-d-0924` is an attachable variation slug is **unverified** | Native pointing: `<point x=".." y=".."/>` tags — purpose-built for point grounding | `AutoModelForCausalLM` + **`trust_remote_code=True`** (modeling_molmo.py ships in repo, works offline); needs einops (present) |
 | 3 | **Qwen2.5-VL-7B-Instruct** | `Qwen/Qwen2.5-VL-7B-Instruct` | ~16.6 GB | Apache 2.0 | **verified**: `qwen-lm/qwen2.5-vl` (56 notebooks; per-size variants exist, exact 7B slug unverified) | Points/boxes, absolute or JSON formats on 0–1000 grid | Native (`Qwen2_5_VLForConditionalGeneration`) since transformers 4.49 — longest-proven of the list |
 | 4 | **Florence-2-large-ft** | `microsoft/Florence-2-large-ft` | ~1.6 GB | MIT | **unverified** (not found on kaggle.com/models; can be uploaded as own Model/Dataset if rules allow) | Task-token detection `<OD>` → boxes quantized 0–999; no chat, prompt = task string | Native `AutoModelForCausalLM` (transformers ≥4.45); v5 support **unverified** |
-| 5 | **OS-Atlas-Pro-7B** (GUI-grounding specialist) | `OS-Copilot/OS-Atlas-Pro-7B` | ~15 GB | Apache 2.0 (verify) | **unverified** — HF only as far as search showed; upload path if rules allow | JSON `{"action":"click","coordinate":[x,y]}` on 0–1000 grid — explicitly GUI-tuned | Architecturally Qwen2-VL: card says `Qwen2VLForConditionalGeneration` + `AutoProcessor`; may load natively **unverified** |
+| 5 | **OS-Atlas-Pro-7B** (GUI action model) | `OS-Copilot/OS-Atlas-Pro-7B` | 16.58 GB (15.44 GiB) BF16 | Apache 2.0 | Public `dilipbdilipb/os-atlas-pro` mirror verified; variation v1 READY (16,594,383,745 bytes) | `CLICK <point>[[x,y]]</point>`; OS-Atlas README documents points/boxes normalized to 0–1000 | Native Qwen2-VL `Qwen2VLForConditionalGeneration`; offline load and generation verified in the A1 feasibility kernel |
 
 Also considered and deprioritized:
 
@@ -66,6 +61,9 @@ Also considered and deprioritized:
   bf16 planner does NOT fit. Either fix `machine_shape` handling, run A0c with the model CPU-offloaded / bf16 on
   T4 (too slow?), or wait for an RTX Pro 6000 assignment. This is now the top logistics risk — higher than model choice.
 - bitsandbytes wheel exists if 8-bit planner loading is wanted later (bnb 0.50.2 on torch 2.11 — compat unverified).
+- OS-Atlas-Pro's upstream inference example imports `qwen_vl_utils`, which the probe did not find. The A1 candidate
+  cell uses the Transformers processor with a local PIL image directly; this single-image path worked in the
+  feasibility kernel, so no additional dependency or internet access was needed.
 
 ## 4. Ranked shortlist (max 5) and P3-A0c recommendation
 
@@ -77,7 +75,8 @@ Ranking weighs grounding quality for *screen/UI* targets, offline-load risk, and
 3. **Qwen2.5-VL-7B-Instruct** — safest transformers path, verified Kaggle family, Apache 2.0, ~16.6 GB.
 4. **Florence-2-large-ft** — near-free (~1.6 GB), MIT, unique task-token grounding; semantic understanding is the
    weakest of the five.
-5. **OS-Atlas-Pro-7B** — purpose-built GUI grounding but unverified on every axis (Kaggle, transformers v5, license).
+5. **OS-Atlas-Pro-7B** — purpose-built GUI action model with native Qwen2-VL loading and known coordinate scale;
+   requires a self-hosted Kaggle mirror and in-kernel validation.
 
 **Run through P3-A0c (grounding eval): #1 Qwen3-VL-8B-Instruct and #2 Molmo-7B-D-0924.**
 Rationale: they differ in architecture, output format (0–1000 grid vs `<point>` tags) and processor API, so the eval
@@ -108,17 +107,19 @@ Per candidate:
 | Qwen3-VL-8B / Qwen2.5-VL-7B | `AutoProcessor.from_pretrained(dir)` + `AutoModelForImageTextToText.from_pretrained(dir, dtype=torch.bfloat16, device_map='cuda')` (or the family-specific `*ForConditionalGeneration`); pass PIL image directly to `processor(text=..., images=[img])` — verify whether `qwen_vl_utils` is needed for single images (probably not; vendor it if it is) | Same chat-template flow as `GemmaBackend`, but **ask for 0–1000 normalized coordinates**; parse the trailing numbers/JSON. Qwen2.5-VL grounding prompts conventionally use phrases like "point to the X" — tune on A0 frames |
 | Molmo-7B-D | `AutoProcessor`/`AutoModelForCausalLM.from_pretrained(dir, trust_remote_code=True, dtype='auto', device_map='auto')`; uses `processor.process(images=[pil], text=...)` — **different API, not chat template** | Output `<point x=".." y=".."/>`; parse the tag attributes; coordinates are relative to image size — confirm the exact normalization (0–100 vs pixels) on first output before wiring `take_click` |
 | Florence-2-large-ft | `AutoProcessor` + `AutoModelForCausalLM.from_pretrained(dir, dtype=torch.bfloat16)`; prompt is a task string (`'<OD>'` for detection) | Returns text like `label<loc_x><loc_y>...` with coords quantized 0–999 — needs a dedicated parser producing the box center; no chat/reasoning, weakest semantics |
-| OS-Atlas-Pro-7B | Same classes as Qwen2-VL (`Qwen2VLForConditionalGeneration` + `AutoProcessor`) **if** it loads natively — unverified; may need its repo's processor code | Expects grounding question phrasing ("what is the position of the element ...?") and returns 0–1000 coords or JSON; parse like Qwen |
+| OS-Atlas-Pro-7B | `Qwen2VLForConditionalGeneration` + `AutoProcessor`, `dtype=torch.bfloat16`, `device_map='cuda'`, and local-only files; native class exists in Transformers 5.16.1 | GUI action prompt; emits `CLICK <point>[[x,y]]</point>`; coordinates use the OS-Atlas 0–1000 normalized grid |
 
 Suggested A0c kernel shape: one kernel per candidate (or one kernel looping over whichever model_sources were
 attached), loading each planner **without** Drex (it fits alone even on a T4? — no: ~16 GB bf16 does NOT fit 14.6 GB;
 see §3 GPU caveat). Scoring identical to plan: point-in-box hit rate ±2 % tol plus `sweep_rank` comparison on the
 same labeled frames.
 
-## 6. Open questions for you
+## 6. Open questions
 
-1. Paste the competition rules page (external-data/model wording verbatim) — could not fetch it.
-2. Confirm whether the probe's T4 assignment was expected; if kernels can land on T4, A0c needs a CPU-offload or
+1. Confirm whether the probe's T4 assignment was expected; if kernels can land on T4, A0c needs a CPU-offload or
    smaller-candidate variant (Florence-2-large-ft at ~1.6 GB is the only one that fits a T4 comfortably).
-3. Confirm you can create your own Kaggle Model/Dataset uploads for Florence-2 / OS-Atlas if their HF repos aren't
-   mirrored on Kaggle Models.
+2. The OS-Atlas public Kaggle variation v1 is READY and attached to the completed A1 kernel. The run measured
+   30.341 GiB free after setup (326.646 s setup), 0.181 s planner latency, and Drex contention ratio 1.9372,
+   exceeding the 1.2 limit. G2 is therefore FAIL on contention only.
+3. OS-Atlas has not been evaluated on our labeled frames; this A1 coexistence probe does not establish G1 grounding
+   quality or an A2 model decision.

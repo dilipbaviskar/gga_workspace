@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "stage": "complete",
+  "failure_stage": null,
+  "error_type": null,
+  "error": null,
+  "free_vram_gb": 30.341,
+  "used_vram_gb": 64.629,
+  "total_vram_gb": 94.971,
+  "setup_wall_s": 326.646
+}

@@ -1,0 +1,15 @@
+{
+ "torch": "2.11.0+cu128",
+ "cuda_available": true,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "gpu_total_gb": 94.97,
+ "gpu_free_gb": 94.43,
+ "gpu_count": 1,
+ "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+ "cpu_count": 48,
+ "mem_total_gb": 176.9,
+ "input_dirs": [
+  "competitions"
+ ],
+ "competition_data_present": false
+}

@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "variant": "p3-spike-os-atlas-drex-a1b",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "total_vram_gb": 94.971,
+  "free_vram_after_setup_gb": 30.341,
+  "used_vram_after_setup_gb": 64.629,
+  "drex_loaded": true,
+  "planner_loaded": true,
+  "planner_error_stage": null,
+  "planner_error_type": null,
+  "planner_error": null,
+  "planner_warmup_ok": true,
+  "planner_call_s": 0.182,
+  "planner_call_context": "synthetic gray frame; baseline only",
+  "planner_generated_tokens": 4,
+  "planner_tokens_per_s": 21.987,
+  "planner_output_prefix": "actions:\nWAIT<|im_end|>",
+  "drex_alone_median_s": 0.5665,
+  "drex_under_planner_median_s": 1.0905,
+  "drex_contention_ratio": 1.925,
+  "worst_case_continuous_median_s": 1.0905,
+  "worst_case_continuous_ratio": 1.925,
+  "worst_case_continuous_label": "worst case: continuous planner generation",
+  "menu_frame_sources": [
+    "asteroid_capitalist_t0.jpg",
+    "cavebots_t0.jpg",
+    "off_line_t0.jpg",
+    "tb_2048_t0.jpg"
+  ],
+  "menu_grounding_probes": [
+    {
+      "target": "PLAY",
+      "frame": "asteroid_capitalist_t0.jpg",
+      "raw_output": "actions:\nCLICK <point>[[513,631]]</point><|im_end|>",
+      "generated_tokens": 19,
+      "latency_s": 0.39232664000007844,
+      "error": null
+    },
+    {
+      "target": "START",
+      "frame": "cavebots_t0.jpg",
+      "raw_output": "actions:\nCLICK <point>[[500,369]]</point><|im_end|>",
+      "generated_tokens": 19,
+      "latency_s": 0.3915859300000193,
+      "error": null
+    },
+    {
+      "target": "OK",
+      "frame": "off_line_t0.jpg",
+      "raw_output": "actions:\nCLICK <point>[[337,925]]</point><|im_end|>",
+      "generated_tokens": 19,
+      "latency_s": 0.32824366700003793,
+      "error": null
+    },
+    {
+      "target": "RESTART",
+      "frame": "tb_2048_t0.jpg",
+      "raw_output": "actions:\nWAIT<|im_end|>",
+      "generated_tokens": 4,
+      "latency_s": 0.18318780900006004,
+      "error": null
+    }
+  ],
+  "events_mode_drex_decisions": [
+    {
+      "index": 0,
+      "latency_s": 0.8842064159999836
+    },
+    {
+      "index": 1,
+      "latency_s": 0.633241921999911
+    },
+    {
+      "index": 2,
+      "latency_s": 0.5643266989999347
+    },
+    {
+      "index": 3,
+      "latency_s": 0.5642624690000275
+    },
+    {
+      "index": 4,
+      "latency_s": 0.5642673290000175
+    },
+    {
+      "index": 5,
+      "latency_s": 0.5640833190000194
+    },
+    {
+      "index": 6,
+      "latency_s": 0.7826888609999969
+    },
+    {
+      "index": 7,
+      "latency_s": 0.7292836069999566
+    },
+    {
+      "index": 8,
+      "latency_s": 0.5644411790000277
+    },
+    {
+      "index": 9,
+      "latency_s": 0.5643284689999746
+    },
+    {
+      "index": 10,
+      "latency_s": 0.5643837690000737
+    },
+    {
+      "index": 11,
+      "latency_s": 0.564281348999998
+    },
+    {
+      "index": 12,
+      "latency_s": 0.6263173520000009
+    },
+    {
+      "index": 13,
+      "latency_s": 0.7837630009998975
+    },
+    {
+      "index": 14,
+      "latency_s": 0.5898439599999392
+    },
+    {
+      "index": 15,
+      "latency_s": 0.5643150490000153
+    },
+    {
+      "index": 16,
+      "latency_s": 0.5643401589999257
+    },
+    {
+      "index": 17,
+      "latency_s": 0.5644063790000473
+    },
+    {
+      "index": 18,
+      "latency_s": 0.5642228689999911
+    },
+    {
+      "index": 19,
+      "latency_s": 0.740711067999996
+    },
+    {
+      "index": 20,
+      "latency_s": 0.5645411190000686
+    },
+    {
+      "index": 21,
+      "latency_s": 0.5643262589999267
+    },
+    {
+      "index": 22,
+      "latency_s": 0.5642510090000314
+    },
+    {
+      "index": 23,
+      "latency_s": 0.5642044989999704
+    },
+    {
+      "index": 24,
+      "latency_s": 0.5642655290000675
+    },
+    {
+      "index": 25,
+      "latency_s": 0.5642214890000332
+    },
+    {
+      "index": 26,
+      "latency_s": 0.8388240729999552
+    },
+    {
+      "index": 27,
+      "latency_s": 0.6747062649999407
+    },
+    {
+      "index": 28,
+      "latency_s": 0.5643242790000613
+    },
+    {
+      "index": 29,
+      "latency_s": 0.5643450389999316
+    },
+    {
+      "index": 30,
+      "latency_s": 0.5643452089999528
+    },
+    {
+      "index": 31,
+      "latency_s": 0.5644105290000425
+    },
+    {
+      "index": 32,
+      "latency_s": 0.7552873489999001
+    },
+    {
+      "index": 33,
+      "latency_s": 0.757005448999962
+    },
+    {
+      "index": 34,
+      "latency_s": 0.5648434590000306
+    },
+    {
+      "index": 35,
+      "latency_s": 0.5644456490000493
+    },
+    {
+      "index": 36,
+      "latency_s": 0.5646740089999867
+    },
+    {
+      "index": 37,
+      "latency_s": 0.5647288489999482
+    },
+    {
+      "index": 38,
+      "latency_s": 0.5686168189999989
+    },
+    {
+      "index": 39,
+      "latency_s": 0.813541052000005
+    },
+    {
+      "index": 40,
+      "latency_s": 0.6187394620000077
+    },
+    {
+      "index": 41,
+      "latency_s": 0.5645341790000202
+    },
+    {
+      "index": 42,
+      "latency_s": 0.5645878889999949
+    },
+    {
+      "index": 43,
+      "latency_s": 0.5646786890000612
+    },
+    {
+      "index": 44,
+      "latency_s": 0.56462962899991
+    },
+    {
+      "index": 45,
+      "latency_s": 0.7413654279999946
+    },
+    {
+      "index": 46,
+      "latency_s": 0.5648614990000169
+    },
+    {
+      "index": 47,
+      "latency_s": 0.5646084590000555
+    },
+    {
+      "index": 48,
+      "latency_s": 0.5646943790000023
+    },
+    {
+      "index": 49,
+      "latency_s": 0.5647387189999336
+    },
+    {
+      "index": 50,
+      "latency_s": 0.5647115890000123
+    },
+    {
+      "index": 51,
+      "latency_s": 0.564763216000074
+    },
+    {
+      "index": 52,
+      "latency_s": 0.811485750000088
+    },
+    {
+      "index": 53,
+      "latency_s": 0.7028725750000149
+    },
+    {
+      "index": 54,
+      "latency_s": 0.5649441159999924
+    },
+    {
+      "index": 55,
+      "latency_s": 0.5646905270000389
+    },
+    {
+      "index": 56,
+      "latency_s": 0.5648730770000157
+    },
+    {
+      "index": 57,
+      "latency_s": 0.5648206359999222
+    },
+    {
+      "index": 58,
+      "latency_s": 0.7358729100000119
+    },
+    {
+      "index": 59,
+      "latency_s": 0.7788065149999284
+    },
+    {
+      "index": 60,
+      "latency_s": 0.5650544169999421
+    },
+    {
+      "index": 61,
+      "latency_s": 0.5650173660000064
+    },
+    {
+      "index": 62,
+      "latency_s": 0.5649970969999458
+    },
+    {
+      "index": 63,
+      "latency_s": 0.5651228669999
+    }
+  ],
+  "events_mode_drex_median_s": 0.5647202189999803,
+  "events_mode_drex_p95_s": 0.811485750000088,
+  "events_mode_drex_max_s": 0.8842064159999836,
+  "events_mode_median_inflation": -0.0031417140335741056,
+  "events_mode_delayed_share": 0.21875,
+  "events_mode_planner_calls": [
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 1.1080491669999901,
+      "generated_tokens": 19,
+      "busy_s": 1.1080491669999901,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 1.1209165779999921,
+      "generated_tokens": 19,
+      "busy_s": 1.1209165779999921,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.9851907409999967,
+      "generated_tokens": 19,
+      "busy_s": 0.9851907409999967,
+      "error": null
+    },
+    {
+      "frame": "tb_2048_t0.jpg",
+      "target": "RESTART",
+      "latency_s": 0.3970717600000171,
+      "generated_tokens": 4,
+      "busy_s": 0.3970717600000171,
+      "error": null
+    },
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 1.122161027000061,
+      "generated_tokens": 19,
+      "busy_s": 1.122161027000061,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 1.1211340479999308,
+      "generated_tokens": 19,
+      "busy_s": 1.1211340479999308,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.9911157909999702,
+      "generated_tokens": 19,
+      "busy_s": 0.9911157909999702,
+      "error": null
+    },
+    {
+      "frame": "tb_2048_t0.jpg",
+      "target": "RESTART",
+      "latency_s": 0.3951117009999052,
+      "generated_tokens": 4,
+      "busy_s": 0.3951117009999052,
+      "error": null
+    },
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 1.132943212999976,
+      "generated_tokens": 19,
+      "busy_s": 1.132943212999976,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 1.1212548920000245,
+      "generated_tokens": 19,
+      "busy_s": 1.1212548920000245,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.3136431939999511,
+      "generated_tokens": 19,
+      "busy_s": 0.3136431939999511,
+      "error": null
+    },
+    {
+      "frame": "tb_2048_t0.jpg",
+      "target": "RESTART",
+      "latency_s": 0.18199462600000516,
+      "generated_tokens": 4,
+      "busy_s": 0.18199462600000516,
+      "error": null
+    },
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 0.3905731139999489,
+      "generated_tokens": 19,
+      "busy_s": 0.3905731139999489,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 0.3896137820000831,
+      "generated_tokens": 19,
+      "busy_s": 0.3896137820000831,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.3137647940000079,
+      "generated_tokens": 19,
+      "busy_s": 0.3137647940000079,
+      "error": null
+    },
+    {
+      "frame": "tb_2048_t0.jpg",
+      "target": "RESTART",
+      "latency_s": 0.18196873499994126,
+      "generated_tokens": 4,
+      "busy_s": 0.18196873499994126,
+      "error": null
+    },
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 0.3907989329999282,
+      "generated_tokens": 19,
+      "busy_s": 0.3907989329999282,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 0.38969404299996313,
+      "generated_tokens": 19,
+      "busy_s": 0.38969404299996313,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.31347804099993937,
+      "generated_tokens": 19,
+      "busy_s": 0.31347804099993937,
+      "error": null
+    },
+    {
+      "frame": "tb_2048_t0.jpg",
+      "target": "RESTART",
+      "latency_s": 0.18263303499998074,
+      "generated_tokens": 4,
+      "busy_s": 0.18263303499998074,
+      "error": null
+    },
+    {
+      "frame": "asteroid_capitalist_t0.jpg",
+      "target": "PLAY",
+      "latency_s": 0.39121879600008924,
+      "generated_tokens": 19,
+      "busy_s": 0.39121879600008924,
+      "error": null
+    },
+    {
+      "frame": "cavebots_t0.jpg",
+      "target": "START",
+      "latency_s": 0.3919323139999733,
+      "generated_tokens": 19,
+      "busy_s": 0.3919323139999733,
+      "error": null
+    },
+    {
+      "frame": "off_line_t0.jpg",
+      "target": "OK",
+      "latency_s": 0.31595896599992557,
+      "generated_tokens": 19,
+      "busy_s": 0.31595896599992557,
+      "error": null
+    }
+  ],
+  "events_mode_planner_busy_fraction": 0.15158023656666222,
+  "events_mode_window_s": 90.0,
+  "events_mode_completed": true,
+  "vram_peak_allocated_gb": 64.893,
+  "setup_wall_s": 335.054,
+  "errors": [],
+  "first_error_stage": null
+}
