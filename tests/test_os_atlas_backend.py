@@ -1,12 +1,12 @@
 import contextlib
-import runpy
 import sys
 import types
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKEND = ROOT / 'kaggle' / 'p3_os_atlas_backend.py'
+sys.path.insert(0, str(ROOT / 'src'))
+from gga_agent.planner import OSAtlasBackend
 
 
 def test_backend_records_actual_generated_token_count(monkeypatch):
@@ -45,7 +45,11 @@ def test_backend_records_actual_generated_token_count(monkeypatch):
             return self
 
     class FakeProcessor:
+        def __init__(self):
+            self.messages = None
+
         def apply_chat_template(self, *_args, **_kwargs):
+            self.messages = _args[0]
             return 'prompt'
 
         def __call__(self, **_kwargs):
@@ -60,11 +64,10 @@ def test_backend_records_actual_generated_token_count(monkeypatch):
         def generate(self, **_kwargs):
             return FakeSequence(8)
 
-    namespace = runpy.run_path(
-        str(BACKEND),
-        init_globals={'planner_model': None, 'planner_processor': None},
-    )
-    backend = namespace['OSAtlasBackend'](FakeModel(), FakeProcessor())
+    processor = FakeProcessor()
+    backend = OSAtlasBackend(FakeModel(), processor)
 
-    assert backend.generate(b'jpeg', 'brief', 'reason', []) == 'action'
+    assert backend.generate(b'jpeg', 'brief', 'reason', [], target='PLAY') == 'action'
     assert backend.last_generated_tokens == 5
+    assert 'Click on PLAY.' in processor.messages[0]['content'][1]['text']
+    assert backend.parse('actions:\nWAIT<|im_end|>') == {'mode': 'play'}

@@ -57,13 +57,84 @@ def test_score_grounding_synthetic_cases(tmp_path, capsys):
     assert metrics['latency_median_s'] == 2.5
     assert metrics['latency_p95_s'] == 3.85
     assert metrics['sweep_within_24_share'] == 1 / 3
-    assert metrics['g1_verdict'] == 'FAIL'
+    assert metrics['g1_verdict'] == 'NO VERDICT'
+    assert metrics['trusted_click_total'] == 0
     assert sg.main([str(result_path), str(labels_path), '--model-name', 'small-vlm']) == 0
     output = capsys.readouterr().out
     assert 'Model: small-vlm' in output
     assert 'Per-genre summary' in output
     assert 'Per-game summary' in output
-    assert 'G1: FAIL' in output
+    assert 'G1: NO VERDICT' in output
+
+
+def test_score_osatlas_multitarget_false_click_wait_and_g1_threshold():
+    point = sg.sweep_cells()[0]
+    box = _box_around(point, radius=0.01)
+    labels = {
+        **{
+            f'click-{index}.jpg': {
+                'needs': 'click', 'box': box, 'confidence': 'high',
+            }
+            for index in range(8)
+        },
+        'key.jpg': {'needs': 'key', 'key': 'Space'},
+        'none.jpg': {'needs': 'none'},
+    }
+    click_text = (
+        f'actions:\nCLICK <point>[[{point[0] * 1000},{point[1] * 1000}]]'
+        '</point><|im_end|>'
+    )
+    results = {'backend': 'osatlas', 'results': [
+        {
+            'file': 'click-0.jpg', 'target': 'start', 'backend': 'osatlas',
+            'raw_output': 'actions:\nWAIT<|im_end|>', 'latency_s': 0.2,
+        },
+        {
+            'file': 'click-0.jpg', 'target': 'play', 'backend': 'osatlas',
+            'raw_output': click_text, 'latency_s': 0.3,
+        },
+        *[
+            {
+                'file': f'click-{index}.jpg', 'backend': 'osatlas',
+                'raw_output': click_text, 'latency_s': 0.25,
+            }
+            for index in range(1, 8)
+        ],
+        {
+            'file': 'key.jpg', 'backend': 'osatlas',
+            'raw_output': click_text, 'latency_s': 0.2,
+        },
+        {
+            'file': 'none.jpg', 'backend': 'osatlas',
+            'raw_output': 'actions:\nWAIT<|im_end|>', 'latency_s': 0.2,
+        },
+    ]}
+
+    metrics = sg.score(results, labels)
+    assert metrics['click_hits'] == 8
+    assert metrics['click_scored_total'] == 8
+    assert metrics['trusted_click_total'] == 8
+    assert metrics['g1_verdict'] == 'PASS'
+    assert metrics['false_click_frames'] == 1
+    assert metrics['negative_frame_total'] == 2
+    assert metrics['false_click_rate'] == 0.5
+    assert metrics['wait_count'] == 2
+    assert metrics['wait_rate'] == 2 / 11
+    assert metrics['latency_median_s'] == 0.25
+
+
+def test_score_returns_no_verdict_below_eight_trusted_boxes():
+    labels = {
+        f'click-{index}.jpg': {
+            'needs': 'click',
+            'box': [0.1, 0.1, 0.2, 0.2],
+            'confidence': 'high',
+        }
+        for index in range(7)
+    }
+    metrics = sg.score({'results': []}, labels)
+    assert metrics['g1_eligible_click_total'] == 7
+    assert metrics['g1_verdict'] == 'NO VERDICT'
 
 
 def test_missing_click_result_counts_as_miss_and_parse_failure():

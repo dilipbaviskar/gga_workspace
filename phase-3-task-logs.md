@@ -561,3 +561,18 @@ Commands to run once those prerequisites are ready:
   kaggle kernels status dilipbdilipb/gga-grounding-eval
   kaggle kernels output dilipbdilipb/gga-grounding-eval -p kout_grounding
 ```
+
+## P3-A0c2 — OS-Atlas grounding evaluator [Prepared 12th December 2026]
+
+Added backend selection to `kaggle/build_grounding_eval.py` and prepared a distinct `kaggle/grounding_eval_osatlas_push/` folder. The OS-Atlas setup cell and exact model sources are reused from `kaggle/p3-spike-os-atlas-drex_push`; competition and existing dataset sources are retained. Click frames generate up to three target-specific calls; key/none frames generate one generic call. Each result records raw output, parsed card, latency, and target.
+
+The shared planner now provides the OS-Atlas action parser/backend and brief target extraction. The scorer supports Gemma and OS-Atlas output, aggregates multiple calls per frame, and reports false-click, WAIT, latency, and sweep metrics. G1 is `NO VERDICT` below eight human/high-confidence click boxes; the current labels have 2 such boxes. No OS-Atlas grounding measurements are available. Generated notebook code cells compile, and 31 focused tests pass. No dataset packaging, Kaggle push/status/output request, or submission was performed.
+
+Commands for a later operator run:
+```text
+python scripts/package_menu_frames.py
+python kaggle/build_grounding_eval.py --backend osatlas
+kaggle kernels push -p kaggle/grounding_eval_osatlas_push
+kaggle kernels status dilipbdilipb/gga-grounding-eval-osatlas
+kaggle kernels output dilipbdilipb/gga-grounding-eval-osatlas -p kout_grounding_osatlas
+```

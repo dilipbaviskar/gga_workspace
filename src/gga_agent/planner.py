@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -48,6 +49,79 @@ def parse_card(text: str) -> dict | None:
     return card
 
 
+def parse_point_action(text: str) -> dict | None:
+    """Parse OS-Atlas's normalized CLICK point or WAIT action."""
+    if not isinstance(text, str):
+        return None
+    click = re.search(
+        r'\bCLICK\s*<point>\s*\[\[\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))'
+        r'\s*,\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*\]\]\s*</point>',
+        text,
+        flags=re.IGNORECASE,
+    )
+    if click:
+        try:
+            x, y = float(click.group(1)), float(click.group(2))
+        except ValueError:
+            return None
+        if not math.isfinite(x) or not math.isfinite(y):
+            return None
+        return {
+            'mode': 'menu',
+            'x': min(max(x, 0.0), 1000.0) / 1000.0,
+            'y': min(max(y, 0.0), 1000.0) / 1000.0,
+            'label': '',
+        }
+    if re.search(r'(?:^|\n)\s*WAIT\s*(?:<\|im_end\|>)?\s*$', text, re.IGNORECASE):
+        return {'mode': 'play'}
+    return None
+
+
+_CLICK_TARGET = re.compile(
+    r'(?i:\bclick\s+(?:on\s+)?(?:the\s+)?)(?:["\']([^"\']+)["\']|'
+    r'([A-Za-z][\w-]*(?:\s+[A-Za-z][\w-]*){0,2}))'
+)
+_PRESS_BUTTON_TARGET = re.compile(
+    r'(?i:\bpress\s+the\s+)([A-Za-z][\w-]*(?:\s+[A-Za-z][\w-]*)?)\s+(?i:button\b)'
+)
+_TARGET_VOCABULARY = ('play', 'start', 'ok', 'restart', 'retry', 'continue', 'new game')
+_GENERIC_TARGETS = {'button', 'control', 'it', 'anywhere'}
+
+
+def planner_targets(brief: str) -> list[str]:
+    """Extract likely menu targets, but do not turn key-only instructions into clicks."""
+    if not isinstance(brief, str) or not brief.strip():
+        return []
+    from .action_space import parse_controls
+
+    controls = parse_controls(brief)
+    if controls['keys'] and not controls['mouse'] and not _PRESS_BUTTON_TARGET.search(brief):
+        return []
+
+    targets = []
+
+    def add(value):
+        target = ' '.join(value.casefold().split()).strip()
+        if target and target not in _GENERIC_TARGETS and target not in targets:
+            targets.append(target)
+
+    for match in _CLICK_TARGET.finditer(brief):
+        value = match.group(1) or match.group(2) or ''
+        value = re.split(
+            r'\b(?:to|then|and|or|button|control)\b',
+            value,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
+        add(value)
+    for match in _PRESS_BUTTON_TARGET.finditer(brief):
+        add(match.group(1))
+    for target in _TARGET_VOCABULARY:
+        if re.search(rf'\b{re.escape(target)}\b', brief, flags=re.IGNORECASE):
+            add(target)
+    return targets
+
+
 RULES = (
     'You see one screenshot of a browser game. Say whether it is a menu, gameplay, a stuck screen or '
     'a game-over screen. If a button or prompt must be used to continue, give its label and the centre of '
@@ -58,6 +132,7 @@ RULES = (
 
 class GemmaBackend:
     START = '{"mode":"'
+    parse = staticmethod(parse_card)
 
     def __init__(self, model, processor, max_new_tokens=48, side=768):
         self.model = model
@@ -100,6 +175,52 @@ class GemmaBackend:
         return self.START + self.processor.decode(
             generated, skip_special_tokens=True
         )
+
+
+class OSAtlasBackend:
+    parse = staticmethod(parse_point_action)
+
+    def __init__(self, model, processor, max_new_tokens=48):
+        self.model = model
+        self.processor = processor
+        self.max_new_tokens = max_new_tokens
+        self.last_generated_tokens = None
+
+    def generate(self, jpeg, brief, reason, recent, target=None):
+        import torch
+        from PIL import Image
+
+        image = Image.open(io.BytesIO(jpeg)).convert('RGB')
+        task = (
+            f'{brief}\nReason: {reason}\nRecent actions: {recent or ["none"]}\n'
+            'Choose the next GUI action. If clicking a visible control, return '
+            'CLICK <point>[[x,y]]</point> with x and y normalized from 0 to 1000. '
+            'Otherwise return WAIT. Output one action only, without explanation.'
+        )
+        if target:
+            task = f'Click on {target}.\n{task}'
+        messages = [{
+            'role': 'user',
+            'content': [
+                {'type': 'image', 'image': image},
+                {'type': 'text', 'text': task},
+            ],
+        }]
+        text = self.processor.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        inputs = self.processor(
+            text=[text], images=[image], padding=True, return_tensors='pt'
+        ).to(self.model.device)
+        with torch.inference_mode():
+            generated = self.model.generate(
+                **inputs, max_new_tokens=self.max_new_tokens, do_sample=False
+            )
+        generated = generated[:, inputs.input_ids.shape[1]:]
+        self.last_generated_tokens = int(generated.shape[1])
+        return self.processor.batch_decode(
+            generated, skip_special_tokens=False, clean_up_tokenization_spaces=False
+        )[0]
 
 
 @dataclass(frozen=True)
@@ -222,7 +343,8 @@ class PlannerThread:
             raw = self.backend.generate(
                 request.jpeg, request.brief, request.reason, request.recent
             )
-            card = parse_card(raw)
+            parser = getattr(self.backend, 'parse', parse_card)
+            card = parser(raw)
             ok = card is not None
         except Exception as exc:
             card, ok, error = None, False, str(exc)

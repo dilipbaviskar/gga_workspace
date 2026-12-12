@@ -63,6 +63,44 @@ def test_parse_card_without_coordinates_is_valid_but_not_clickable():
     assert planner_module.parse_card('{"mode":"menu","x":true,"y":10}') is None
 
 
+def test_parse_point_action_click_wait_garbage_and_clamping():
+    assert planner_module.parse_point_action(
+        'actions:\nCLICK <point>[[513,631]]</point><|im_end|>'
+    ) == {'mode': 'menu', 'x': 0.513, 'y': 0.631, 'label': ''}
+    assert planner_module.parse_point_action(
+        'actions:\nWAIT<|im_end|>'
+    ) == {'mode': 'play'}
+    assert planner_module.parse_point_action(
+        'CLICK <point>[[-4,1201]]</point>'
+    ) == {'mode': 'menu', 'x': 0.0, 'y': 1.0, 'label': ''}
+    assert planner_module.parse_point_action('not an action') is None
+
+
+def test_planner_targets_extracts_click_phrases_and_ignores_key_only_briefs():
+    assert planner_module.planner_targets('Click PLAY to start') == ['play', 'start']
+    assert planner_module.planner_targets('Press the OK button to continue') == [
+        'ok', 'continue'
+    ]
+    assert planner_module.planner_targets('Click the betting button') == ['betting']
+    assert planner_module.planner_targets('Press the restart button') == ['restart']
+    assert planner_module.planner_targets('Press Space and use arrow keys') == []
+
+
+def test_planner_thread_dispatches_backend_specific_parser():
+    class OSAtlasFakeBackend:
+        parse = staticmethod(planner_module.parse_point_action)
+
+        def generate(self, jpeg, brief, reason, recent):
+            return 'CLICK <point>[[250,750]]</point>'
+
+    planner = planner_module.PlannerThread(OSAtlasFakeBackend(), sync=True)
+    planner.new_game(1)
+    assert planner.request(b'frame', 'brief', 'start', [])
+    assert planner.card == {
+        'mode': 'menu', 'x': 0.25, 'y': 0.75, 'label': ''
+    }
+
+
 def test_planner_import_does_not_load_torch_or_pillow():
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
