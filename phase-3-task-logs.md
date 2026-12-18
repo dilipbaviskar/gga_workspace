@@ -604,3 +604,53 @@ kaggle kernels push -p kaggle/grounding_eval_osatlas_push
 kaggle kernels status dilipbdilipb/gga-grounding-eval-osatlas
 kaggle kernels output dilipbdilipb/gga-grounding-eval-osatlas -p kout_grounding_osatlas
 ```
+
+
+
+ Here's what I found. Everything under  kaggle/  is git-tracked, so deletions are recoverable — but several folders have uncommitted
+ modifications, so deleting them discards that work. I've cross-checked scripts:  build_grounding_eval.py  hard-requires  kaggle/rep
+ lay_gemma_push/kernel-metadata.json  and  kaggle/p3-spike-os-atlas-drex_push/  (OS-Atlas setup cell source), so those must stay for
+ now.
+
+ Proposed deletions — kernel push folders that are not future candidates:
+
+ ┌──────────────────────────────────────────┬─────────────────────────────────────────────────────────┐
+ │ Path                                     │ Why                                                     │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-gpu-check_push                │ env probe, done                                         │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-probe_push                    │ probe, done                                             │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-vram-check_push               │ VRAM check, done                                        │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-spike-s1_push                 │ Gemma packed spike — G1 already failed for Gemma        │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-spike-s2_push                 │ same                                                    │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/p3-spike-os-atlas-drex-a1b_push  │ spike variant, results logged (has uncommitted changes) │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/l-a3-120_push                    │ scored 0.034, marked do-not-reuse                       │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/tb-drex-prune_push               │ prune+cap worst result, dropped from build              │
+ ├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┤
+ │  kaggle/grounding_eval_push              │ Gemma eval already run, G1 FAIL recorded; rebuildable   │
+ └──────────────────────────────────────────┴─────────────────────────────────────────────────────────┘
+
+ Optional (say yes/no):
+
+   •  kaggle/replay_drex_push  — replay kernel, complete; only referenced by  push_pending.sh  default
+   •  kaggle/replay_gemma_push  — ⚠️  its kernel-metadata.json  is a build dependency; I'd keep it
+   •  kaggle/p3-spike-os-atlas-drex_push  — ⚠️  required to rebuild the OS-Atlas eval; keep until eval finishes
+   • Matching  *_out  download dirs for the deleted kernels ( p3-spike-s1_out ,  p3-spike-s2_out ,  gga-p3-gpu-check_out ,  p3-spike
+     -os-atlas-drex-a1b_out ,  grounding_eval_out ,  grounding_eval_osatlas_out )
+
+ Temp/scratch:
+
+   •  temp_meta/  (stale copy of the os-atlas eval notebook + metadata)
+   •  kaggle/out/  (2 stray notebooks)
+   •  kaggle/__pycache__/ 
+
+ Keeping:  grounding_eval_osatlas_push  (running),  tb-drex-base/new/rec_push ,  tb-gemma_push  (G3 baselines), all starters/model/
+ dataset dirs, build scripts.
+
+ Confirm and I'll delete — or tell me which rows to drop from the list.

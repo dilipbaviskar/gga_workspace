@@ -587,5 +587,1031 @@
   "width": 1600,
   "height": 1000,
   "note": "end of random rollout; defeat/game-over guess"
+ },
+ {
+  "file": "tb_2048_01_landing.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_2048_02_start.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_2048_03_play_1.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_2048_03_play_2.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_2048_03_play_3.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_2048_04_final_state.jpg",
+  "game": "tb_2048",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_arena_01_landing.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_arena_02_start.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_arena_03_play_1.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_arena_03_play_2.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_arena_03_play_3.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_arena_04_scoring.jpg",
+  "game": "tb_arena",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_01_landing.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_02_start.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_03_play_1.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_03_play_2.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_03_play_3.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_asteroids_04_scoring.jpg",
+  "game": "tb_asteroids",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_01_landing.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_02_start.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_03_play_1.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_03_play_2.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_03_play_3.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_boulderdash_04_scoring.jpg",
+  "game": "tb_boulderdash",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_breakout_01_landing.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_breakout_02_start.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_breakout_03_play_1.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_breakout_03_play_2.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_breakout_03_play_3.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_breakout_04_scoring.jpg",
+  "game": "tb_breakout",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_chess_01_landing.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_chess_02_start.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_chess_03_play_1.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_chess_03_play_2.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_chess_03_play_3.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_chess_04_scoring.jpg",
+  "game": "tb_chess",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_delta_01_landing.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_delta_02_start.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_delta_03_play_1.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_delta_03_play_2.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_delta_03_play_3.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_delta_04_final_state.jpg",
+  "game": "tb_delta",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_01_landing.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_02_start.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_03_play_1.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_03_play_2.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_03_play_3.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_gauntlet_04_scoring.jpg",
+  "game": "tb_gauntlet",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_hextris_01_landing.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_hextris_02_start.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_hextris_03_play_1.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_hextris_03_play_2.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_hextris_03_play_3.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_hextris_04_final_state.jpg",
+  "game": "tb_hextris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_01_landing.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_02_start.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_03_play_1.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_03_play_2.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_03_play_3.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_lanedef_04_scoring.jpg",
+  "game": "tb_lanedef",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 900,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_outrun_01_landing.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_outrun_02_start.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_outrun_03_play_1.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_outrun_03_play_2.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_outrun_03_play_3.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_outrun_04_final_state.jpg",
+  "game": "tb_outrun",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_pacman_01_landing.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_pacman_02_start.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_pacman_03_play_1.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pacman_03_play_2.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pacman_03_play_3.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pacman_04_scoring.jpg",
+  "game": "tb_pacman",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_pong_01_landing.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_pong_02_start.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_pong_03_play_1.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pong_03_play_2.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pong_03_play_3.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_pong_04_scoring.jpg",
+  "game": "tb_pong",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_01_landing.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_02_start.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_03_play_1.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_03_play_2.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_03_play_3.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roguelike_04_scoring.jpg",
+  "game": "tb_roguelike",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_roulette_01_landing.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_roulette_02_start.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_roulette_03_play_1.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roulette_03_play_2.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roulette_03_play_3.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_roulette_04_final_state.jpg",
+  "game": "tb_roulette",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_snake_01_landing.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_snake_02_start.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_snake_03_play_1.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_snake_03_play_2.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_snake_03_play_3.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_snake_04_scoring.jpg",
+  "game": "tb_snake",
+  "source": "testbed",
+  "kind": "defeat",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_tetris_01_landing.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "menu",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_tetris_02_start.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_tetris_03_play_1.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tetris_03_play_2.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tetris_03_play_3.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tetris_04_final_state.jpg",
+  "game": "tb_tetris",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_01_landing.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_02_start.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_03_play_1.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_03_play_2.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_03_play_3.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tiny_platformer_04_scoring.jpg",
+  "game": "tb_tiny_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_01_landing.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (landing); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_02_start.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "unknown",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (start); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_03_play_1.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_03_play_2.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_03_play_3.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (play); see labels.json"
+ },
+ {
+  "file": "tb_tower_platformer_04_final_state.jpg",
+  "game": "tb_tower_platformer",
+  "source": "testbed",
+  "kind": "play",
+  "width": 1600,
+  "height": 1000,
+  "note": "stage capture (end); see labels.json"
  }
 ]

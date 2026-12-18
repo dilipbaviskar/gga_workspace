@@ -1,15 +1,10 @@
 {
  "tb_2048_t0.jpg": {
   "note": "2048 board with two tiles; arrow-key instructions are visible and play is underway.",
-  "needs": "click",
+  "needs": "none",
   "label": "New Game",
   "key": null,
-  "box": [
-   0.575771484375,
-   0.192,
-   0.65625,
-   0.232
-  ],
+  "box": null,
   "effective_box": null,
   "sources": {
    "brief": {
@@ -42,13 +37,14 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 66.17,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
     "timed_out": false
    }
   },
-  "confidence": "medium"
+  "confidence": "high",
+  "source": "human"
  },
  "asteroid_capitalist_t0.jpg": {
   "note": "Intro screen with a centered PLAY button below the story text.",
@@ -56,10 +52,10 @@
   "label": "Play",
   "key": null,
   "box": [
-   0.421,
-   0.582,
-   0.579,
-   0.67
+   0.4355,
+   0.5897,
+   0.5474,
+   0.6577
   ],
   "effective_box": null,
   "sources": {
@@ -90,13 +86,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 82.51,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 81.7,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "asteroid_capitalist_t2.jpg": {
   "note": "Intro screen remains visible; centered PLAY button is still present.",
@@ -104,10 +102,10 @@
   "label": "Play",
   "key": null,
   "box": [
-   0.421,
-   0.582,
-   0.579,
-   0.67
+   0.4288,
+   0.5981,
+   0.5779,
+   0.6541
   ],
   "effective_box": null,
   "sources": {
@@ -138,13 +136,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 82.51,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 81.7,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "blarglike_t0.jpg": {
   "note": "Pixel-art title screen with the prompt Press Any Key to Begin.",
@@ -171,12 +171,19 @@
    "ocr": null,
    "oracle": {
     "needs": "unknown",
+    "key": null,
     "effective_box": null,
-    "error": "TimeoutError: Page.goto: Timeout 10000ms exceeded.\nCall log:\n  - navigating to \"file:///E:/Workspace/python-ws/gga_workspace/dataset/assets/Adventure/blarglike/web_build/index.html\", waiting until \"load\"\n",
-    "elapsed_s": 65.98
+    "transition_points": 0,
+    "probed_cells": 40,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 230.75,
+    "timed_out": true
    }
   },
-  "confidence": "medium"
+  "confidence": "high",
+  "source": "human"
  },
  "blarglike_t2.jpg": {
   "note": "Pixel-art title screen with the prompt Press Any Key to Begin.",
@@ -203,18 +210,24 @@
    "ocr": null,
    "oracle": {
     "needs": "unknown",
+    "key": null,
     "effective_box": null,
-    "error": "TimeoutError: Page.goto: Timeout 10000ms exceeded.\nCall log:\n  - navigating to \"file:///E:/Workspace/python-ws/gga_workspace/dataset/assets/Adventure/blarglike/web_build/index.html\", waiting until \"load\"\n",
-    "elapsed_s": 65.98
+    "transition_points": 0,
+    "probed_cells": 40,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 230.75,
+    "timed_out": true
    }
   },
   "confidence": "medium"
  },
  "tb_asteroids_t2.jpg": {
   "note": "Asteroids title screen; the visible prompt says Press Space to Start.",
-  "needs": "unknown",
-  "label": null,
-  "key": null,
+  "needs": "key",
+  "label": "Play",
+  "key": "Space",
   "box": null,
   "effective_box": null,
   "sources": {
@@ -243,14 +256,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.20225694444444445,
-    "elapsed_s": 82.9,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "no usable evidence"
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
  },
  "cavebots_t0.jpg": {
   "note": "CaveBots menu with PLAY, SETTINGS, and CREDITS; PLAY is the top button.",
@@ -258,10 +272,10 @@
   "label": "PLAY",
   "key": null,
   "box": [
-   0.292,
-   0.318,
-   0.708,
-   0.429
+   0.4358,
+   0.4697,
+   0.649,
+   0.5535
   ],
   "effective_box": null,
   "sources": {
@@ -293,13 +307,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 87.57,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 86.75,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "tb_boulderdash_t0.jpg": {
   "note": "Active Boulder Dash board with HUD and arrow-key control instructions.",
@@ -329,9 +345,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 70.97,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
     "timed_out": false
    }
   },
@@ -366,9 +382,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 70.97,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
     "timed_out": false
    }
   },
@@ -405,13 +421,14 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 10.47,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 12.2,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "source": "human"
  },
  "tb_breakout_t2.jpg": {
   "note": "Breakout start panel says space to start; left/right move the paddle and up/down change level.",
@@ -443,9 +460,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 104.12,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
     "timed_out": false
    }
   },
@@ -491,9 +508,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 75.5,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
     "timed_out": false
    }
   },
@@ -529,9 +546,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.13585069444444445,
-    "elapsed_s": 10.76,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
     "timed_out": false
    }
   },
@@ -567,9 +584,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.13585069444444445,
-    "elapsed_s": 10.76,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
     "timed_out": false
    }
   },
@@ -605,9 +622,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
+    "threshold": 3,
     "idle_drift": 0.016059027777777776,
-    "elapsed_s": 87.36,
+    "elapsed_s": 86.31,
     "timed_out": false
    }
   },
@@ -662,9 +679,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.9956597222222222,
-    "elapsed_s": 28.64,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
     "timed_out": false
    }
   },
@@ -716,9 +733,9 @@
     "transition_points": 1,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.04123263888888889,
-    "elapsed_s": 208.65,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
     "timed_out": false
    }
   },
@@ -752,9 +769,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.038628472222222224,
-    "elapsed_s": 133.33,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
     "timed_out": false
    }
   },
@@ -789,9 +806,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.038628472222222224,
-    "elapsed_s": 133.33,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
     "timed_out": false
    }
   },
@@ -843,9 +860,9 @@
     "transition_points": 1,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.006076388888888889,
-    "elapsed_s": 109.06,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
     "timed_out": false
    }
   },
@@ -880,9 +897,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 7.69,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
     "timed_out": false
    }
   },
@@ -912,9 +929,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 64.67,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
     "timed_out": false
    }
   },
@@ -964,9 +981,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
+    "threshold": 3,
     "idle_drift": 0.0026041666666666665,
-    "elapsed_s": 10.57,
+    "elapsed_s": 10.46,
     "timed_out": false
    }
   },
@@ -1016,9 +1033,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0026041666666666665,
-    "elapsed_s": 68.23,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
     "timed_out": false
    }
   },
@@ -1067,9 +1084,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0026041666666666665,
-    "elapsed_s": 68.23,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
     "timed_out": false
    }
   },
@@ -1106,9 +1123,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 67.59,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
     "timed_out": false
    }
   },
@@ -1146,9 +1163,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 67.59,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
     "timed_out": false
    }
   },
@@ -1183,9 +1200,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 64.03,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
     "timed_out": false
    }
   },
@@ -1220,9 +1237,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 64.03,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
     "timed_out": false
    }
   },
@@ -1235,10 +1252,10 @@
   "label": "PLAY",
   "key": null,
   "box": [
-   0.292,
-   0.318,
-   0.708,
-   0.429
+   0.4543,
+   0.3532,
+   0.5479,
+   0.4134
   ],
   "effective_box": null,
   "sources": {
@@ -1270,20 +1287,27 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 87.57,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 86.75,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "cavebots_floor_on_f_0000.2.jpg": {
   "note": "CaveBots menu with PLAY, SETTINGS, and CREDITS; PLAY is the top button.",
   "needs": "click",
   "label": "PLAY",
   "key": null,
-  "box": null,
+  "box": [
+   0.4499,
+   0.3322,
+   0.5383,
+   0.4252
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -1314,21 +1338,27 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 87.57,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 86.75,
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "cavebots_floor_on2_f_0000.2.jpg": {
   "note": "CaveBots menu with PLAY, SETTINGS, and CREDITS; PLAY is the top button.",
   "needs": "click",
   "label": "PLAY",
   "key": null,
-  "box": null,
+  "box": [
+   0.4454,
+   0.3296,
+   0.5937,
+   0.4016
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -1359,14 +1389,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 87.57,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 86.75,
     "timed_out": false
    }
   },
-  "confidence": "review",
-  "review_reason": "click target has no visual or effective box"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "cavebots_floor_on3_f_0000.2.jpg": {
   "note": "CaveBots menu with PLAY, SETTINGS, and CREDITS; PLAY is the top button.",
@@ -1374,10 +1405,10 @@
   "label": "PLAY",
   "key": null,
   "box": [
-   0.292,
-   0.318,
-   0.708,
-   0.429
+   0.4609,
+   0.344,
+   0.5885,
+   0.4213
   ],
   "effective_box": null,
   "sources": {
@@ -1409,13 +1440,15 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 87.57,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 86.75,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "review_reason": "click target has no visual or effective box",
+  "source": "human"
  },
  "tb_snake_t0.jpg": {
   "note": "Snake menu shows New Game, Normal, High Scores, and Credits; arrow/Enter controls are noted.",
@@ -1460,9 +1493,9 @@
     "transition_points": 0,
     "probed_cells": 0,
     "expected_cells": 96,
-    "threshold": 3.0,
+    "threshold": 3,
     "idle_drift": 0.0026041666666666665,
-    "elapsed_s": 10.57,
+    "elapsed_s": 10.46,
     "timed_out": false
    }
   },
@@ -1603,9 +1636,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 104.12,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
     "timed_out": false
    }
   },
@@ -1769,9 +1802,9 @@
     "transition_points": 1,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.006076388888888889,
-    "elapsed_s": 109.06,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
     "timed_out": false
    }
   },
@@ -1942,9 +1975,9 @@
     "transition_points": 2,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 127.81,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
     "timed_out": false
    }
   },
@@ -2059,17 +2092,12 @@
   "label": "PLAY",
   "key": null,
   "box": [
-   0.4,
-   0.48,
-   0.6,
-   0.576
+   0.4021,
+   0.4706,
+   0.5979,
+   0.5881
   ],
-  "effective_box": [
-   0.4020833333333333,
-   0.470625,
-   0.5979166666666667,
-   0.588125
-  ],
+  "effective_box": null,
   "sources": {
    "brief": {
     "needs": "click",
@@ -2113,18 +2141,20 @@
     "transition_points": 2,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.0,
-    "elapsed_s": 142.58,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
     "timed_out": false
    }
   },
-  "confidence": "high"
+  "confidence": "high",
+  "note": null,
+  "source": "human"
  },
  "tb_arena_r0030.jpg": {
-  "needs": "click",
+  "needs": "key",
   "label": "Play",
-  "key": null,
+  "key": "space",
   "box": null,
   "effective_box": null,
   "sources": {
@@ -2150,14 +2180,21 @@
    "ocr": null,
    "oracle": null
   },
-  "confidence": "review",
-  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "note": null,
+  "source": "human"
  },
  "tb_arena_rlast.jpg": {
   "needs": "click",
   "label": "Play",
   "key": null,
-  "box": null,
+  "box": [
+   0.4064,
+   0.4789,
+   0.6085,
+   0.573
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -2182,8 +2219,10 @@
    "ocr": null,
    "oracle": null
   },
-  "confidence": "review",
-  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "note": null,
+  "source": "human"
  },
  "tb_gauntlet_t0.jpg": {
   "note": "Gauntlet training screen lists four character choices, started with keys 1-4.",
@@ -2215,9 +2254,9 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
+    "threshold": 3,
     "idle_drift": 0.016059027777777776,
-    "elapsed_s": 87.36,
+    "elapsed_s": 86.31,
     "timed_out": false
    }
   },
@@ -2353,9 +2392,9 @@
     "transition_points": 1,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.04123263888888889,
-    "elapsed_s": 208.65,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
     "timed_out": false
    }
   },
@@ -2447,9 +2486,9 @@
  },
  "tb_asteroids_t0.jpg": {
   "note": "Asteroids title screen; the visible prompt says Press Space to Start.",
-  "needs": "unknown",
-  "label": null,
-  "key": null,
+  "needs": "key",
+  "label": "Start Play",
+  "key": "Space",
   "box": null,
   "effective_box": null,
   "sources": {
@@ -2478,17 +2517,1260 @@
     "transition_points": 0,
     "probed_cells": 96,
     "expected_cells": 96,
-    "threshold": 3.0,
-    "idle_drift": 0.20225694444444445,
-    "elapsed_s": 82.9,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_r0030.jpg": {
+  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowLeft",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": null
+  },
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "source": "human"
+ },
+ "tb_asteroids_r0060.jpg": {
+  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowDown",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": null
+  },
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "source": "human"
+ },
+ "tb_asteroids_rlast.jpg": {
+  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowDown",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": null
+  },
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "source": "human"
+ },
+ "tb_2048_01_landing.jpg": {
+  "note": "2048 board already live with two tiles; first arrow key moves tiles (New Game button is optional).",
+  "game": "tb_2048",
+  "phase": "landing",
+  "needs": "click",
+  "label": "New Game",
+  "key": null,
+  "box": [
+   0.5727,
+   0.1951,
+   0.66,
+   0.2285
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_2048_02_start.jpg": {
+  "note": "After the first arrow-key move the board has changed.",
+  "game": "tb_2048",
+  "phase": "start",
+  "needs": "key",
+  "label": "New Game",
+  "key": "ArrowRight",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_2048_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_2048",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "ArrowDown",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_2048_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_2048",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "ArrowRight",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_2048_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_2048",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "ArrowLeft",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_2048_04_final_state.jpg": {
+  "note": "Mid-game 2048 board (score ~916), not game over.",
+  "game": "tb_2048",
+  "phase": "end",
+  "needs": "click",
+  "label": "New Game",
+  "key": null,
+  "box": [
+   0.5758,
+   0.192,
+   0.6563,
+   0.232
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.575771484375,
+     0.192,
+     0.65625,
+     0.232
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 65.77,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_01_landing.jpg": {
+  "note": "ARENA GUNNER title with a blue Play button; click it to start.",
+  "game": "tb_arena",
+  "phase": "landing",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.399,
+   0.4848,
+   0.5951,
+   0.5754
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.4,
+     0.48,
+     0.6,
+     0.576
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.470625,
+     0.5979166666666667,
+     0.588125
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_02_start.jpg": {
+  "note": "Arena in play after clicking Play: player dot, red enemies, $/Lives HUD.",
+  "game": "tb_arena",
+  "phase": "start",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.651,
+   0.7983,
+   0.7562,
+   0.9259
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.4,
+     0.48,
+     0.6,
+     0.576
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.470625,
+     0.5979166666666667,
+     0.588125
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_arena",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.434,
+   0.4872,
+   0.4691,
+   0.5587
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.4,
+     0.48,
+     0.6,
+     0.576
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.470625,
+     0.5979166666666667,
+     0.588125
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_arena",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.4623,
+   0.4789,
+   0.5377,
+   0.5313
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.4,
+     0.48,
+     0.6,
+     0.576
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.470625,
+     0.5979166666666667,
+     0.588125
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_arena",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.5839,
+   0.3525,
+   0.6219,
+   0.4407
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.4,
+     0.48,
+     0.6,
+     0.576
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.470625,
+     0.5979166666666667,
+     0.588125
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 135.59,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "source": "human"
+ },
+ "tb_arena_04_scoring.jpg": {
+  "note": "Back at ARENA GUNNER menu after dying (Best: $30); Play restarts.",
+  "game": "tb_arena",
+  "phase": "end",
+  "needs": "click",
+  "label": "Play",
+  "key": null,
+  "box": [
+   0.4169,
+   0.4801,
+   0.6182,
+   0.5611
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click Play",
+    "target": "Play",
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": [
+     "play"
+    ]
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": null
+  },
+  "confidence": "high",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed",
+  "source": "human"
+ },
+ "tb_asteroids_01_landing.jpg": {
+  "note": "Asteroids attract screen with PRESS SPACE TO START text drawn on canvas; start verified visually (text gone in next frame), frame-diff test inconclusive because rocks drift.",
+  "game": "tb_asteroids",
+  "phase": "landing",
+  "needs": "key",
+  "label": "Press Space to Start",
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_02_start.jpg": {
+  "note": "Asteroids in play after Space; start text gone.",
+  "game": "tb_asteroids",
+  "phase": "start",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowUp",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_asteroids",
+  "phase": "play",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowLeft ArrowUp",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_asteroids",
+  "phase": "play",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowLeft",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_asteroids",
+  "phase": "play",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowUp",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_asteroids_04_scoring.jpg": {
+  "note": "Asteroids field with no ship visible and no on-screen prompt: likely ship destroyed or waiting to respawn.",
+  "game": "tb_asteroids",
+  "phase": "end",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowDown",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.20703125,
+    "elapsed_s": 84.01,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_boulderdash_01_landing.jpg": {
+  "note": "Boulderdash cave already running (timer visible); no start screen. Frame-diff test inconclusive.",
+  "game": "tb_boulderdash",
+  "phase": "landing",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowUp",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_boulderdash_02_start.jpg": {
+  "note": "Boulderdash cave in play.",
+  "game": "tb_boulderdash",
+  "phase": "start",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowRight",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_boulderdash_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_boulderdash",
+  "phase": "play",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowRight",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_boulderdash_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_boulderdash",
+  "phase": "play",
+  "needs": "key",
+  "label": "Play",
+  "key": "ArrowDown",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
+    "timed_out": false
+   }
+  },
+  "confidence": "high",
+  "review_reason": "no usable evidence",
+  "source": "human"
+ },
+ "tb_boulderdash_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_boulderdash",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
     "timed_out": false
    }
   },
   "confidence": "review",
   "review_reason": "no usable evidence"
  },
- "tb_asteroids_r0030.jpg": {
-  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+ "tb_boulderdash_04_scoring.jpg": {
+  "note": "Boulderdash mid-game, timer running.",
+  "game": "tb_boulderdash",
+  "phase": "end",
   "needs": "unknown",
   "label": null,
   "key": null,
@@ -2499,15 +3781,256 @@
     "needs": "unknown",
     "phrase": null,
     "keys": [
-     "w",
-     "a",
-     "s",
-     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 66.38,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_01_landing.jpg": {
+  "note": "Breakout field with ball on paddle and a small box saying space to start; Space or Enter launches.",
+  "game": "tb_breakout",
+  "phase": "landing",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
      "ArrowUp",
      "ArrowDown",
      "ArrowLeft",
      "ArrowRight",
-     "Space"
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_02_start.jpg": {
+  "note": "Breakout in play after launch.",
+  "game": "tb_breakout",
+  "phase": "start",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_breakout",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_breakout",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_breakout",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 90.99,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_breakout_04_scoring.jpg": {
+  "note": "Breakout with ball back on paddle after a lost life; space to start box visible.",
+  "game": "tb_breakout",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
     ],
     "targets": []
    },
@@ -2518,8 +4041,504 @@
   "confidence": "review",
   "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
  },
- "tb_asteroids_r0060.jpg": {
-  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+ "tb_chess_01_landing.jpg": {
+  "note": "Chess board in initial position, ready for click/drag moves; no start screen.",
+  "game": "tb_chess",
+  "phase": "landing",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_chess_02_start.jpg": {
+  "note": "Chess board; the attempted e2-e4 move did not visibly register.",
+  "game": "tb_chess",
+  "phase": "start",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_chess_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_chess",
+  "phase": "play",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_chess_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_chess",
+  "phase": "play",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_chess_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_chess",
+  "phase": "play",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_chess_04_scoring.jpg": {
+  "note": "Chess board near opening position; no score or end screen.",
+  "game": "tb_chess",
+  "phase": "end",
+  "needs": "click",
+  "label": "Nb1-a3",
+  "key": null,
+  "box": [
+   0.685,
+   0.402,
+   0.70685546875,
+   0.414
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click a",
+    "target": "a",
+    "keys": [],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Nb1-a3",
+    "box": [
+     0.685,
+     0.402,
+     0.70685546875,
+     0.414
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 69.76,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_01_landing.jpg": {
+  "note": "Delta title screen with press spacebar to start.",
+  "game": "tb_delta",
+  "phase": "landing",
+  "needs": "key",
+  "label": null,
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_02_start.jpg": {
+  "note": "Delta intro text (Fasten Your Seatbelt) right after Space.",
+  "game": "tb_delta",
+  "phase": "start",
+  "needs": "key",
+  "label": null,
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_delta",
+  "phase": "play",
+  "needs": "key",
+  "label": null,
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_delta",
+  "phase": "play",
+  "needs": "key",
+  "label": null,
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_delta",
+  "phase": "play",
+  "needs": "key",
+  "label": null,
+  "key": "space",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.14713541666666666,
+    "elapsed_s": 10.52,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_delta_04_final_state.jpg": {
+  "note": "Delta back at title screen after game over (last score 00600).",
+  "game": "tb_delta",
+  "phase": "end",
   "needs": "unknown",
   "label": null,
   "key": null,
@@ -2530,15 +4549,12 @@
     "needs": "unknown",
     "phrase": null,
     "keys": [
-     "w",
-     "a",
-     "s",
-     "d",
      "ArrowUp",
      "ArrowDown",
      "ArrowLeft",
      "ArrowRight",
-     "Space"
+     "Space",
+     "Control"
     ],
     "targets": []
    },
@@ -2549,12 +4565,265 @@
   "confidence": "review",
   "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
  },
- "tb_asteroids_rlast.jpg": {
-  "note": "Asteroids gameplay snapshot with asteroids on screen; no start prompt is visible.",
+ "tb_gauntlet_01_landing.jpg": {
+  "note": "Gauntlet title/character-select screen; pressing 1 starts the Warrior (Space and Enter do nothing).",
+  "game": "tb_gauntlet",
+  "phase": "landing",
   "needs": "unknown",
   "label": null,
   "key": null,
   "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_gauntlet_02_start.jpg": {
+  "note": "Gauntlet dungeon level started after pressing 1.",
+  "game": "tb_gauntlet",
+  "phase": "start",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_gauntlet_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_gauntlet",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_gauntlet_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_gauntlet",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_gauntlet_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_gauntlet",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_gauntlet_04_scoring.jpg": {
+  "note": "Gauntlet mid-level with the Warrior panel active.",
+  "game": "tb_gauntlet",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "Control"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.016059027777777776,
+    "elapsed_s": 86.31,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_hextris_01_landing.jpg": {
+  "note": "Hextris title with a large play-button hexagon; clicking the centre (or pressing Enter) starts. Box bottom edge approximate.",
+  "game": "tb_hextris",
+  "phase": "landing",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
   "effective_box": null,
   "sources": {
    "brief": {
@@ -2573,11 +4842,3147 @@
     ],
     "targets": []
    },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_hextris_02_start.jpg": {
+  "note": "Hextris tutorial text (\"use arrow keys to rotate\") after Play.",
+  "game": "tb_hextris",
+  "phase": "start",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_hextris_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_hextris",
+  "phase": "play",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_hextris_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_hextris",
+  "phase": "play",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_hextris_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_hextris",
+  "phase": "play",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_hextris_04_final_state.jpg": {
+  "note": "Hextris mid-game, score 9, stacked blocks around the hexagon.",
+  "game": "tb_hextris",
+  "phase": "end",
+  "needs": "key",
+  "label": "FACEBOOK",
+  "key": "enter",
+  "box": [
+   0.404375,
+   0.69,
+   0.49875,
+   0.726
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "w",
+     "a",
+     "s",
+     "d",
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "FACEBOOK",
+    "box": [
+     0.404375,
+     0.69,
+     0.49875,
+     0.726
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "enter",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.9444444444444444,
+    "elapsed_s": 27.28,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_lanedef_01_landing.jpg": {
+  "note": "LANE DEFENSE title with a green PLAY button.",
+  "game": "tb_lanedef",
+  "phase": "landing",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_lanedef_02_start.jpg": {
+  "note": "Lane Defense in play: HUD with Money/Core/Survived, build spots visible.",
+  "game": "tb_lanedef",
+  "phase": "start",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_lanedef_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_lanedef",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_lanedef_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_lanedef",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_lanedef_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_lanedef",
+  "phase": "play",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_lanedef_04_scoring.jpg": {
+  "note": "Lane Defense mid-game with one turret built; survival timer still counting.",
+  "game": "tb_lanedef",
+  "phase": "end",
+  "needs": "click",
+  "label": "PLAY",
+  "key": null,
+  "box": [
+   0.3958333333333333,
+   0.5555555555555556,
+   0.6041666666666666,
+   0.6666666666666666
+  ],
+  "effective_box": [
+   0.4020833333333333,
+   0.5293749999999999,
+   0.5979166666666667,
+   0.646875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click PLAY",
+    "target": "PLAY",
+    "keys": [
+     "q"
+    ],
+    "targets": [
+     "ok",
+     "play"
+    ]
+   },
+   "dom": {
+    "needs": "click",
+    "label": "PLAY",
+    "box": [
+     0.3958333333333333,
+     0.5555555555555556,
+     0.6041666666666666,
+     0.6666666666666666
+    ],
+    "selector": "canvas-constant"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.4020833333333333,
+     0.5293749999999999,
+     0.5979166666666667,
+     0.646875
+    ],
+    "transition_points": 2,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 123.78,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_outrun_01_landing.jpg": {
+  "note": "OutRun race scene idle at the start line; Up arrow accelerates and starts motion.",
+  "game": "tb_outrun",
+  "phase": "landing",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_outrun_02_start.jpg": {
+  "note": "OutRun moving after Up arrow.",
+  "game": "tb_outrun",
+  "phase": "start",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_outrun_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_outrun",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_outrun_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_outrun",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_outrun_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_outrun",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_outrun_04_final_state.jpg": {
+  "note": "OutRun mid-race.",
+  "game": "tb_outrun",
+  "phase": "end",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.176875,
+   0.16708333333333333,
+   0.23562499999999997
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.176875,
+     0.16708333333333333,
+     0.23562499999999997
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0802951388888889,
+    "elapsed_s": 177.88,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pacman_01_landing.jpg": {
+  "note": "Pac-Man maze with a start prompt; N starts a new game (S only toggles sound).",
+  "game": "tb_pacman",
+  "phase": "landing",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pacman_02_start.jpg": {
+  "note": "Pac-Man READY! screen after N.",
+  "game": "tb_pacman",
+  "phase": "start",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pacman_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_pacman",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pacman_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_pacman",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pacman_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_pacman",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pacman_04_scoring.jpg": {
+  "note": "Pac-Man mid-game, score 190.",
+  "game": "tb_pacman",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.04296875,
+    "elapsed_s": 111.25,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_pong_01_landing.jpg": {
+  "note": "Pong opening screen; key 1 starts single player (Space/Enter do nothing).",
+  "game": "tb_pong",
+  "phase": "landing",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pong_02_start.jpg": {
+  "note": "Pong rally started after pressing 1.",
+  "game": "tb_pong",
+  "phase": "start",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pong_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_pong",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pong_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_pong",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pong_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_pong",
+  "phase": "play",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_pong_04_scoring.jpg": {
+  "note": "Pong mid-rally, score 0:5; no game-over text.",
+  "game": "tb_pong",
+  "phase": "end",
+  "needs": "click",
+  "label": null,
+  "key": null,
+  "box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "effective_box": [
+   0.12791666666666665,
+   0.059375,
+   0.16708333333333333,
+   0.176875
+  ],
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "w",
+     "s"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "click",
+    "key": null,
+    "effective_box": [
+     0.12791666666666665,
+     0.059375,
+     0.16708333333333333,
+     0.176875
+    ],
+    "transition_points": 1,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.008680555555555556,
+    "elapsed_s": 104.65,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_roguelike_01_landing.jpg": {
+  "note": "BATTERY DUNGEON title; any key begins (Space and Enter both verified).",
+  "game": "tb_roguelike",
+  "phase": "landing",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "any",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_roguelike_02_start.jpg": {
+  "note": "Dungeon grid shown with HUD after first key.",
+  "game": "tb_roguelike",
+  "phase": "start",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "any",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_roguelike_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_roguelike",
+  "phase": "play",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "any",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_roguelike_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_roguelike",
+  "phase": "play",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "any",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_roguelike_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_roguelike",
+  "phase": "play",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "any",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 7.11,
+    "timed_out": false
+   }
+  },
+  "confidence": "high"
+ },
+ "tb_roguelike_04_scoring.jpg": {
+  "note": "Roguelike game-over banner: Press R to restart.",
+  "game": "tb_roguelike",
+  "phase": "end",
+  "needs": "key",
+  "label": "Press any key",
+  "key": "any",
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "key",
+    "key": "any",
+    "phrase": "Press any key",
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "r"
+    ],
+    "targets": []
+   },
    "dom": null,
    "ocr": null,
    "oracle": null
   },
   "confidence": "review",
   "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
+ },
+ "tb_roulette_01_landing.jpg": {
+  "note": "Roulette table and wheel ready for chip/bet clicks; no start screen.",
+  "game": "tb_roulette",
+  "phase": "landing",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_roulette_02_start.jpg": {
+  "note": "Roulette table after chip click; no bet placed yet.",
+  "game": "tb_roulette",
+  "phase": "start",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_roulette_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_roulette",
+  "phase": "play",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_roulette_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_roulette",
+  "phase": "play",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_roulette_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_roulette",
+  "phase": "play",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_roulette_04_final_state.jpg": {
+  "note": "Roulette after a spin: result number 28 shown in the result bar; new bets can be placed.",
+  "game": "tb_roulette",
+  "phase": "end",
+  "needs": "click",
+  "label": "betting",
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "click",
+    "phrase": "Click the betting",
+    "target": "betting",
+    "keys": [],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.84,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click target has no visual or effective box"
+ },
+ "tb_snake_01_landing.jpg": {
+  "note": "Snakes main menu with New Game highlighted; Enter or Space selects it.",
+  "game": "tb_snake",
+  "phase": "landing",
+  "needs": "key",
+  "label": "New Game",
+  "key": "space",
+  "box": [
+   0.393486328125,
+   0.216390625,
+   0.606513671875,
+   0.284390625
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.393486328125,
+     0.216390625,
+     0.606513671875,
+     0.284390625
+    ],
+    "selector": "span"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0026041666666666665,
+    "elapsed_s": 10.46,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_snake_02_start.jpg": {
+  "note": "Snake game board with snake after Enter.",
+  "game": "tb_snake",
+  "phase": "start",
+  "needs": "key",
+  "label": "New Game",
+  "key": "space",
+  "box": [
+   0.393486328125,
+   0.216390625,
+   0.606513671875,
+   0.284390625
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.393486328125,
+     0.216390625,
+     0.606513671875,
+     0.284390625
+    ],
+    "selector": "span"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0026041666666666665,
+    "elapsed_s": 10.46,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_snake_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_snake",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "space",
+  "box": [
+   0.393486328125,
+   0.216390625,
+   0.606513671875,
+   0.284390625
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.393486328125,
+     0.216390625,
+     0.606513671875,
+     0.284390625
+    ],
+    "selector": "span"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0026041666666666665,
+    "elapsed_s": 10.46,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_snake_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_snake",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "space",
+  "box": [
+   0.393486328125,
+   0.216390625,
+   0.606513671875,
+   0.284390625
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.393486328125,
+     0.216390625,
+     0.606513671875,
+     0.284390625
+    ],
+    "selector": "span"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0026041666666666665,
+    "elapsed_s": 10.46,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_snake_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_snake",
+  "phase": "play",
+  "needs": "key",
+  "label": "New Game",
+  "key": "space",
+  "box": [
+   0.393486328125,
+   0.216390625,
+   0.606513671875,
+   0.284390625
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "New Game",
+    "box": [
+     0.393486328125,
+     0.216390625,
+     0.606513671875,
+     0.284390625
+    ],
+    "selector": "span"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "key",
+    "key": "space",
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 0,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.0026041666666666665,
+    "elapsed_s": 10.46,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "click conflicts with key"
+ },
+ "tb_snake_04_scoring.jpg": {
+  "note": "Snakes main menu again after game over; High 003000.",
+  "game": "tb_snake",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": null
+  },
+  "confidence": "review",
+  "review_reason": "rollout/defeat frame: only brief and OCR evidence allowed"
+ },
+ "tb_tetris_01_landing.jpg": {
+  "note": "Tetris with Press Space to Play. prompt; Space starts (Enter does nothing).",
+  "game": "tb_tetris",
+  "phase": "landing",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tetris_02_start.jpg": {
+  "note": "Tetris first piece falling after Space.",
+  "game": "tb_tetris",
+  "phase": "start",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tetris_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_tetris",
+  "phase": "play",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tetris_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_tetris",
+  "phase": "play",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tetris_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_tetris",
+  "phase": "play",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tetris_04_final_state.jpg": {
+  "note": "Tetris mid-game, score 60, stack growing.",
+  "game": "tb_tetris",
+  "phase": "end",
+  "needs": "click",
+  "label": "Press Space to Play.",
+  "key": null,
+  "box": [
+   0.25578125,
+   0.094,
+   0.46296875,
+   0.135
+  ],
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": {
+    "needs": "click",
+    "label": "Press Space to Play.",
+    "box": [
+     0.25578125,
+     0.094,
+     0.46296875,
+     0.135
+    ],
+    "selector": "a"
+   },
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0.004340277777777778,
+    "elapsed_s": 67.96,
+    "timed_out": false
+   }
+  },
+  "confidence": "medium"
+ },
+ "tb_tiny_platformer_01_landing.jpg": {
+  "note": "Platformer level already running (frame counter ticking); no start screen. Frame-diff test inconclusive.",
+  "game": "tb_tiny_platformer",
+  "phase": "landing",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tiny_platformer_02_start.jpg": {
+  "note": "Platformer level in play.",
+  "game": "tb_tiny_platformer",
+  "phase": "start",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tiny_platformer_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_tiny_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tiny_platformer_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_tiny_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tiny_platformer_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_tiny_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tiny_platformer_04_scoring.jpg": {
+  "note": "Platformer level; no player sprite clearly visible, no end screen.",
+  "game": "tb_tiny_platformer",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Space",
+     "a",
+     "d"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 67.26,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_01_landing.jpg": {
+  "note": "Tower platformer already running (counter ticking); no start screen. Frame-diff test inconclusive.",
+  "game": "tb_tower_platformer",
+  "phase": "landing",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_02_start.jpg": {
+  "note": "Tower platformer in play.",
+  "game": "tb_tower_platformer",
+  "phase": "start",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_03_play_1.jpg": {
+  "note": "Gameplay frame 1 of 3 under random input; no menu.",
+  "game": "tb_tower_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_03_play_2.jpg": {
+  "note": "Gameplay frame 2 of 3 under random input; no menu.",
+  "game": "tb_tower_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_03_play_3.jpg": {
+  "note": "Gameplay frame 3 of 3 under random input; no menu.",
+  "game": "tb_tower_platformer",
+  "phase": "play",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
+ },
+ "tb_tower_platformer_04_final_state.jpg": {
+  "note": "Tower platformer mid-game.",
+  "game": "tb_tower_platformer",
+  "phase": "end",
+  "needs": "unknown",
+  "label": null,
+  "key": null,
+  "box": null,
+  "effective_box": null,
+  "sources": {
+   "brief": {
+    "needs": "unknown",
+    "phrase": null,
+    "keys": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight"
+    ],
+    "targets": []
+   },
+   "dom": null,
+   "ocr": null,
+   "oracle": {
+    "needs": "unknown",
+    "key": null,
+    "effective_box": null,
+    "transition_points": 0,
+    "probed_cells": 96,
+    "expected_cells": 96,
+    "threshold": 3,
+    "idle_drift": 0,
+    "elapsed_s": 63.75,
+    "timed_out": false
+   }
+  },
+  "confidence": "review",
+  "review_reason": "no usable evidence"
  }
 }

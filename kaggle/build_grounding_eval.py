@@ -354,7 +354,7 @@ def build(root: Path = ROOT, output: Path = DEFAULT_OUTPUT,
         setup, source_metadata = _osatlas_setup(root)
         metadata = dict(source_metadata)
         kernel_id = OSATLAS_KERNEL_ID
-        title = 'GGA Grounding Eval OS-Atlas'
+        title = 'GGA Grounding Eval OSAtlas'
         eval_cell = _osatlas_eval_cell(_genre_map(root))
     else:
         for required in (starter_path, metadata_path):
